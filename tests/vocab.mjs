@@ -1,0 +1,46 @@
+// node tests/vocab.mjs  (needs playwright)
+import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import {createRequire} from 'node:module';
+const pw=createRequire((process.env.NODE_PATH||'.')+'/x')('playwright');
+const s=http.createServer((q,r)=>{let f=path.join('.',q.url.split('?')[0]);if(f==='.'||f.endsWith('/'))f=path.join(f,'index.html');fs.readFile(f,(e,d)=>{r.writeHead(e?404:200,{'content-type':{'.js':'text/javascript','.html':'text/html','.css':'text/css'}[path.extname(f)]||'application/octet-stream'});r.end(d)})}).listen(8125);
+const b=await pw.chromium.launch(),c=await b.newContext(),p=await c.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());await c.route(/fonts\.(googleapis|gstatic)\.com/,r=>r.abort());
+let bad=0;const ok=(v,n)=>{console.log(v?'PASS':'FAIL',n);if(!v)bad++};
+const db=(fn,a)=>p.evaluate(async([fn,a])=>{const D=await import('/js/db.js');return new Function('D','a','return ('+fn+')(D,a)')(D,a)},[fn.toString(),a]);
+const count=()=>db(D=>D.all('vocab').then(x=>x.length)),U='http://localhost:8125/';
+await p.goto(U+'#vocabulary');await p.waitForSelector('.vocab');
+await db(D=>D.put('vocab',{word:'legacy',status:'learned'}));await p.reload();
+const N=await p.evaluate(async()=>(await import('/js/vocab.js')).STARTER.length);
+await p.click('[data-a=seed]');await p.waitForSelector('.wc >> nth=50');await p.click('[data-a=seed]');await p.waitForTimeout(500);
+ok(N>=300&&await count()===N,'starter pack ('+N+' words) added once; existing legacy record kept, not duplicated');
+await p.fill('#vq','heritage');ok(await p.locator('.wc').count()===1,'search');
+await p.click('.wc-main');await p.click('[data-a=star]');await p.waitForSelector('text=★');await p.fill('#vq','');await p.selectOption('#vset','bookmarked');ok(await p.locator('.wc').count()===1,'bookmark filter');
+await p.selectOption('#vset','all');await p.selectOption('#vtopic','Crime');ok(await p.locator('.wc').count()===(await db(D=>D.all('vocab').then(x=>x.filter(v=>v.topic==='Crime').length))),'topic filter');await p.selectOption('#vtopic','');
+await p.click('[data-a=add]');await p.fill('[name=word]','Quillon');await p.click('[data-a=save]');await p.waitForSelector('text=Quillon');
+await p.click('.wc:has-text("Quillon") .wc-main');await p.click('.wc:has-text("Quillon") [data-a=edit]');await p.click('summary:has-text("More details")');await p.fill('[name=def]','eagerness');await p.click('[data-a=save]');await p.waitForSelector('#vq');await p.waitForTimeout(200);
+ok((await db(D=>D.all('vocab'))).some(v=>v.word==='Quillon'&&v.def==='eagerness'),'add and edit');
+await p.click('.wc:has-text("Quillon") [data-a=del]');await p.click('.wc:has-text("Quillon") [data-a=del]');await p.waitForTimeout(300);ok(await count()===N,'delete');
+await p.click('[data-tab=cards]');await p.click('[data-a=deck]');await p.click('[data-a=flip]');await p.click('[data-m=difficult]');await p.waitForSelector('text=2 / '+N);
+ok((await db(D=>D.all('vocab'))).some(v=>v.status==='difficult'&&v.due>Date.now()),'flashcard marking schedules review');
+const sch=await p.evaluate(async()=>{const V=await import('/js/vocab.js'),a=V.schedule({},'learned',0),z=V.schedule(a,'learned',0);return [a.due,z.due,V.schedule(z,'unfamiliar',0).due]});
+ok(sch.join()===[864e5,3*864e5,0].join(),'spaced-repetition intervals');
+await p.click('[data-tab=quiz]');
+for(const t of ['enbn','bnen','def','blank','syn','context','spell','coll','family']){await p.selectOption('#qt',t);await p.click('[data-a=quiz]');
+  if(await p.locator('#ans').count()){await p.fill('#ans','zzz');await p.click('[data-a=check]')}else await p.click('[data-c="0"]');
+  ok(await p.locator('[data-a=next]').count()===1,'quiz '+t);await p.selectOption('#vset','difficult');await p.selectOption('#vset','all')}
+const saved=await db(D=>D.exportAll().then(async x=>{await D.clearAll();await D.importAll(x);return (await D.all('vocab')).length}));ok(saved===N,'backup and restore');
+// synonyms / antonyms: pills, add modal, export, import of old and long-name files
+await p.goto(U+'#vocabulary');await p.reload();await p.waitForSelector('.vocab');await p.fill('#vq','mitigate');
+await p.click('.wc:has-text("mitigate") .wc-main');
+ok(await p.locator('.wc.open .pills.syn li').count()>=3&&await p.locator('.wc.open .pills.ant li').count()>=3,'synonym and antonym pills show');
+await p.fill('#vq','');await p.fill('#vq','Band');await p.fill('#vq','');
+await p.click('[data-a=add]');await p.fill('[name=word]','Plain');await p.click('[data-a=save]');await p.fill('#vq','plain');await p.click('.wc:has-text("Plain") .wc-main');
+ok(await p.locator('.wc.open .pills').count()===0,'pill rows hidden when a word has none');
+await p.click('.wc.open [data-a=edit]');await p.click('summary:has-text("More details")');await p.fill('[name=syn]','plain, simple');await p.fill('[name=ant]','complex;ornate');await p.click('[data-a=save]');await p.waitForTimeout(200);
+const pl=(await db(D=>D.all('vocab'))).find(v=>v.word==='Plain');ok(pl.syn==='plain; simple'&&pl.ant==='complex; ornate','modal saves comma-separated synonyms and antonyms');
+const imp=await p.evaluate(async()=>{const V=await import('/js/vocab.js');return [V.norm({word:'x1',bengali:'ক',partOfSpeech:'noun',example:'e',synonyms:['a','b'],antonyms:[],band:8}),V.norm({word:'x2'})]});
+ok(imp[0].bn==='ক'&&imp[0].pos==='noun'&&imp[0].ex==='e'&&imp[0].syn==='a; b'&&!('ant' in imp[0])&&imp[0].band==='8'&&imp[1].word==='x2'&&imp[1].syn==null,'import accepts long field names and older records without synonyms');
+await db(D=>D.clearAll());
+await p.goto(U+'#reading');await p.reload();await p.click('[data-unit="c10-r1"]');await p.click('[data-start]');await p.waitForSelector('#nums button');
+await p.evaluate(()=>{const t=document.querySelector('[data-p="0"]').firstChild,r=document.createRange(),i=t.data.indexOf('inhabitants');r.setStart(t,i);r.setEnd(t,i+11);getSelection().removeAllRanges();getSelection().addRange(r);document.querySelector('article').dispatchEvent(new PointerEvent('pointerup',{bubbles:true,clientX:200,clientY:200}))});
+await p.click('#sv');await p.waitForSelector('#sv:has-text("Saved")');const w=(await db(D=>D.all('vocab'))).find(v=>v.word==='inhabitants');
+ok(w?.source.passage===1&&w.source.sentence.includes('inhabitants'),'save word from Reading with source');
+ok(!errs.length,'no page errors '+errs.join(';'));console.log(bad?bad+' FAILED':'ALL PASSED');await b.close();s.close();process.exit(bad?1:0);

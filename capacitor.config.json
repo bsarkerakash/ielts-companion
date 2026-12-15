@@ -1,0 +1,8 @@
+{
+  "appId": "com.ieltscompanion.app",
+  "appName": "IELTS Companion",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#F8FAFC"
+  }
+}

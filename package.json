@@ -1,0 +1,16 @@
+{
+  "name": "ielts-companion",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "sync": "powershell -NoProfile -ExecutionPolicy Bypass -File sync-www.ps1 && cap sync android",
+    "android": "npm run sync && cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.7.1",
+    "@capacitor/core": "^8.7.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.1"
+  }
+}
