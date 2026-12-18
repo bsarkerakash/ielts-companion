@@ -2,6 +2,7 @@ import * as DB from './db.js';
 import * as Bank from './qbank/index.js';
 import {renderAnswer,renderMatch,readAnswer} from './qbank/answer-ui.js';
 import {enterSub} from './nav.js';
+import {saveReadingErrors} from './reading-notebook.js';
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const {isAnswered}=Bank.Marking;
 export const right=(q,a)=>Bank.mark(q,a).correct;
@@ -146,8 +147,9 @@ function workspace(el,s,{unit:U,Q}){
     const n=res.reduce((t,r)=>t+r.m.score,0),total=res.reduce((t,r)=>t+r.m.max,0),types={};
     for(const r of res){const t=Q[r.i].typeLabel;types[t]??=[0,0];types[t][1]++;if(r.ok)types[t][0]++}
     // No "band" field: one passage is not a band score, so the dashboard ignores it.
-    await DB.put('attempts',{module:'reading',full:U.full,title:U.title,flags:s.flags,byPassage:parts.map(u=>res.filter(r=>Q[r.i].unitId===u.id).reduce((t,r)=>t+r.m.score,0)),part:U.number,passage:U.legacyId||U.id,testId:U.testId,unitId:U.id,qids:s.qids||Q.map(q=>q.id),mode:exam?'exam':'practice',score:n,total,date:new Date().toISOString(),seconds:Math.round((Date.now()-s.start)/1000),answers:s.answers,marks:s.marks,byType:types});
+    const attemptKey=await DB.put('attempts',{module:'reading',full:U.full,title:U.title,flags:s.flags,byPassage:parts.map(u=>res.filter(r=>Q[r.i].unitId===u.id).reduce((t,r)=>t+r.m.score,0)),part:U.number,passage:U.legacyId||U.id,testId:U.testId,unitId:U.id,qids:s.qids||Q.map(q=>q.id),mode:exam?'exam':'practice',score:n,total,date:new Date().toISOString(),seconds:Math.round((Date.now()-s.start)/1000),answers:s.answers,marks:s.marks,byType:types});
     for(const i of s.wrong){const t=Q[i].typeLabel,id='reading:'+t,old=await DB.get('mistakes',id);await DB.put('mistakes',{id,category:'Reading: '+t,frequency:(old?.frequency||0)+1})}
+    saveReadingErrors({res,Q,answers:s.answers,attemptKey,mode:exam?'exam':'practice',getUnit:Bank.getUnit});
     el.innerHTML=`<h1>${name} result (${exam?'exam':'practice'})</h1><div class="card"><p><b>${n} / ${total}</b> correct (${Math.round(n/total*100)}%). ${U.full?`Unanswered: ${total-s.ids.reduce((t,i)=>t+filled(i),0)}. Time used: ${Math.min(60,Math.round((Date.now()-s.start)/6e4))} min. Raw score only; no band is estimated.<br>${parts.map((u,k)=>`Passage ${k+1}: ${res.filter(r=>Q[r.i].unitId===u.id&&r.ok).length}/${res.filter(r=>Q[r.i].unitId===u.id).length}`).join(' · ')}`:'A single passage does not give an IELTS band.'}</p>
     <table><tr><th>Question type</th><th>Score</th></tr>${Object.entries(types).map(([t,[a,b]])=>`<tr><td>${t}</td><td>${a}/${b}</td></tr>`).join('')}</table></div>
     ${res.map(({i,ok,m},k)=>`<div class="card"><h3>${exam?num(i):k+1}. ${ok?'Correct':'Incorrect'}</h3><p>${esc(Q[i].prompt)}</p><p>Your answer: ${esc([].concat(s.answers[i]??[]).join(', '))||'none'}<br>Correct: ${esc(m.expected)}<br>${esc(Q[i].explanation)}</p></div>`).join('')}<button id="back">Back to Reading</button>`;

@@ -1,7 +1,10 @@
 import * as DB from './db.js';
+import {bandRound} from './bands-core.js';
 import {MOCKS} from './bank.js';
-import {library} from './library.js';
+import {library,resetLibraryUi} from './library.js';
+import {iconById,getIconId,setIconId,iconAccent,ICONS,DEFAULT_ICON} from './appicon.js';
 import {init as initNav,go} from './nav.js';
+import {notebook as errorNotebook} from './notebook-core.js';
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toast=(m,t='')=>{const e=document.createElement('div');e.className='toast '+t;e.textContent=m;$('#toasts').append(e);setTimeout(()=>e.remove(),3800)};
@@ -9,8 +12,12 @@ const debounce=(f,ms)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>f(
 const dayKey=d=>new Date(d).toLocaleDateString('en-CA');
 const MODS=['listening','reading','writing','speaking'];
 // Official rule: mean of four module bands, rounded to nearest half band (x.25 -> x.5, x.75 -> next whole).
-const bandRound=a=>Math.round(a*2)/2;
-const badge=p=>{const b=document.querySelector('.brand b');if(b){b.textContent=+p.target?(+p.target).toFixed(1):'–';b.title=+p.target?'Target band':'Target band not set'}};
+// Sidebar badge = live SVG: the chosen icon (style + colour, Settings) + target band and progress arc (Profile).
+let lastTarget=0;
+const badge=p=>{if(p)lastTarget=+p.target||0;const b=document.querySelector('.brand b');if(b){b.classList.add('bsvg');b.innerHTML=iconById(getIconId(),{score:lastTarget,text:false});b.title=lastTarget?'Target band '+lastTarget.toFixed(1):'Target band not set'}};
+// Android app only: the native AppIcon plugin swaps the home-screen icon. In a browser it does not exist.
+const nativeIcon=()=>globalThis.Capacitor?.isNativePlatform?.()?globalThis.Capacitor.Plugins?.AppIcon:null;
+async function applyLauncherIcon(id){const P=nativeIcon();if(!P?.setIcon)return 'web';const{style,theme}=ICONS[id]||ICONS[DEFAULT_ICON];try{await P.setIcon({id,style,theme});return 'ok'}catch{return 'fail'}}
 const PLAN=[['listening','Listening','About 30 min + transfer time where applicable'],['reading','Reading','60 min'],['writing','Writing','60 min'],['speaking','Speaking','11–14 min']];
 const ready=()=>MOCKS.filter(m=>MODS.every(k=>m[k]));
 const results=async()=>(await DB.all('attempts')).filter(a=>typeof a.band==='number'&&a.date).sort((a,b)=>b.date.localeCompare(a.date));
@@ -45,13 +52,13 @@ const SECTIONS=[
 ['speaking','Speaking Practice',2,'Parts 1–3 simulator with microphone recording.'],
 ['tips','Tips & Tricks',1,'Practical strategies for Listening, Reading, Writing and Speaking.'],
 ['masterclass','IELTS Masterclass',3,'Strategy lessons for every question type, with sample answers.'],
-['pronunciation','Pronunciation Academy',3,'IPA, sounds, stress, intonation and connected speech.'],
+['pronunciation','Pronunciation Academy',1,'IPA, sounds, stress, intonation and connected speech.'],
 ['vocabulary','Vocabulary Bank',1,'Flashcards, spaced repetition and your own word lists.'],
 ['grammar','Grammar Academy',1,'Lessons and exercises, with mistakes saved to your notebook.'],
 ['tutor','Personal AI Tutor',4,'Offline tutoring tools; optional AI connection for feedback.'],
-['bands','Band Score Engine',5,'Transparent estimated bands from official public criteria.'],
-['notebook','Error & Revision Notebook',4,'Every mistake you make, collected into revision quizzes.'],
-['planner','Study Planner',4,'Daily and weekly targets driven by your weaknesses.'],
+['bands','Band Score Engine',1,'Transparent estimated bands from official public criteria.'],
+['notebook','Error & Revision Notebook',1,'Every mistake you make, collected into revision quizzes.'],
+['planner','Study Planner',1,'Daily and weekly targets driven by your weaknesses.'],
 ['analytics','Progress & Analytics',5,'Band history, accuracy by question type and study time.'],
 ['library','Personal Library',6,'Your saved materials and added test packages.'],
 ['history','Test History',1,'Every saved test attempt with answers and scores.'],
@@ -65,7 +72,7 @@ const ICON={dashboard:'M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z',liste
 const icon=r=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[r]}"/></svg>`;
 function buildNav(){
   const item=r=>{const [,l,s]=SECTIONS.find(x=>x[0]===r)||[r,'My Profile',1];return `<a href="#${r}" data-r="${r}" title="${esc(l)}"${s>1?' class="soon"':''}>${icon(r)}<span>${esc(l)}</span>${s>1?'<small>Soon</small>':''}</a>`};
-  $('#nav').innerHTML='<div class="brand"><b>–</b><span>IELTS Companion</span></div>'+GROUPS.map(([g,rs])=>`<h2>${g}</h2>${rs.split(' ').map(item).join('')}`).join('')+'<a class="who" href="#profile"><span id="who">My profile</span></a><button id="fold" type="button"></button>';
+  $('#nav').innerHTML='<div class="brand"><b>–</b><span>IELTS Companion<em class="credit">Built by Bishal</em></span></div>'+GROUPS.map(([g,rs])=>`<h2>${g}</h2>${rs.split(' ').map(item).join('')}`).join('')+'<a class="who" href="#profile"><span id="who">My profile</span></a><button id="fold" type="button"></button>';
   const fold=c=>{document.body.classList.toggle('folded',c);$('#fold').textContent=c?'»':'Collapse sidebar';$('#fold').setAttribute('aria-label',c?'Expand sidebar':'Collapse sidebar')};
   fold(localStorage.getItem('navFolded')==='1');
   $('#fold').onclick=()=>{const c=!document.body.classList.contains('folded');localStorage.setItem('navFolded',c?'1':'0');fold(c)};
@@ -151,11 +158,13 @@ async function profile(el){
 
 /* ---------- settings & backup ---------- */
 async function settings(el){
-  const [c,bk,est]=await Promise.all([DB.counts(),DB.get('kv','lastBackup'),navigator.storage?.estimate?.()]);
+  const [c,bk,est,prof]=await Promise.all([DB.counts(),DB.get('kv','lastBackup'),navigator.storage?.estimate?.(),getProfile()]);
   const persisted=await navigator.storage?.persisted?.();
   const th=localStorage.getItem('theme')||'auto';
   el.innerHTML=`<h1>Settings &amp; Backup</h1>
   <div class="card"><h2>Appearance</h2><label for="th">Theme</label><select id="th">${['auto','light','dark'].map(t=>`<option ${t===th?'selected':''}>${t}</option>`).join('')}</select></div>
+  <div class="card"><h2>App Icon</h2><div role="radiogroup" aria-label="App icon">${['Classic','Minimal','Bubble'].map(g=>`<div class="ic-grp"><h3>${g}</h3><div class="ict">${Object.entries(ICONS).filter(([,v])=>v.group===g).map(([k,v])=>`<label class="ic-opt"><input type="radio" name="ict" value="${k}"${k===getIconId()?' checked':''} aria-label="${g} — ${v.label}"><span class="ic-prev">${iconById(k,{score:+prof.target||0})}</span><span class="ic-name">${v.label}${k===DEFAULT_ICON?' <em>Default</em>':v.note?` <em>${v.note}</em>`:''}</span></label>`).join('')}</div></div>`).join('')}</div>
+   <p class="mute">Pick one of 7 icons: Classic (cap, score and name), Minimal (ring and score only) or Bubble (speech-bubble ring with cap, score and name). The sidebar badge and these previews show your target band (${+prof.target?(+prof.target).toFixed(1):'not set'}) and update when you change it in <a href="#profile">Profile</a>. On Android the home-screen icon switches too; it always shows 8.0.</p></div>
   <div class="grid"><div class="card"><h2>Backup</h2><p class="mute">Last backup: ${bk?new Date(bk.value).toLocaleString():'never'}</p><button id="ex">Download backup file</button>
    <label for="im">Restore from a backup file</label><input id="im" type="file" accept=".json,application/json"><p class="mute">Restoring replaces all current data. Download a backup first.</p></div>
   <div class="card"><h2>Storage</h2><p>${est?`${(est.usage/1048576).toFixed(2)} MB used`:'Usage unavailable'}</p><p class="mute">Protected from automatic clearing: <strong>${persisted?'yes':'not yet'}</strong></p>${persisted?'':'<button id="ps" class="alt">Request protection</button>'}</div>
@@ -164,6 +173,8 @@ async function settings(el){
   <div class="card"><h2>Erase everything</h2><p class="mute">This permanently deletes all learning history on this device. Type DELETE to enable the button.</p><div class="row"><input id="cf" aria-label="Type DELETE" autocomplete="off"><button id="cl" class="danger" disabled>Erase all data</button></div></div>
   <p class="mute">Note: audio recordings are not part of the backup file yet. That arrives with the Speaking module in Stage 2.</p>`;
   $('#th').onchange=e=>{localStorage.setItem('theme',e.target.value);applyTheme()};
+  el.querySelectorAll('input[name=ict]').forEach(r=>r.onchange=async()=>{setIconId(r.value);badge();document.documentElement.dataset.ic=iconAccent(r.value)==='mint'?'mint':'';const x=await applyLauncherIcon(r.value);
+    toast(x==='ok'?'Icon updated! It may take a moment to refresh on your home screen.':x==='web'?'Icon saved. The home-screen icon changes in the Android app.':'Icon saved in the app, but the home-screen icon could not be changed on this device.',x==='fail'?'err':'')});
   $('#ps')&&($('#ps').onclick=async()=>{const ok=await navigator.storage?.persist?.();toast(ok?'Storage protected.':'The browser declined. Back up regularly instead.',ok?'':'err');settings(el)});
   $('#ex').onclick=async()=>{try{const d=await DB.exportAll();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));
     a.download=`ielts-companion-backup-${dayKey(Date.now())}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e4);await DB.put('kv',{id:'lastBackup',value:d.exportedAt});toast('Backup downloaded.');settings(el)}catch(e){toast('Backup failed: '+e.message,'err')}};
@@ -178,17 +189,21 @@ function pending(el,[,label,stage,desc]){
   el.innerHTML=`<h1>${esc(label)}</h1><div class="card"><p><span class="tag">Planned for Stage ${stage}</span></p><p>${esc(desc)}</p><p class="mute">Not built yet. Nothing here is saved or scored.</p></div>`;
 }
 
+// Error & Revision Notebook API, available on every page (later steps call it from Reading, Grammar and Vocabulary).
+window.IELTSNotebook={addError:e=>errorNotebook.add(e)};
+
 /* ---------- router ---------- */
 function applyTheme(){const t=localStorage.getItem('theme')||'auto';t==='auto'?delete document.documentElement.dataset.theme:document.documentElement.dataset.theme=t}
 async function render(){
   const r=location.hash.slice(1)||'dashboard',old=$('#view'),el=old.cloneNode(false);old.replaceWith(el); // stale renders write to a detached node
   setActive(r);$('#nav').classList.remove('open');$('#menu').setAttribute('aria-expanded','false');
   try{
-    if(r==='dashboard')await dashboard(el);else if(r==='profile')await profile(el);else if(r==='settings')await settings(el);else if(r==='mocks')await mocks(el);else if(MODS.includes(r))await library(el,r);else if(r==='history')await historyPage(el);else if(r==='vocabulary')await (await import('./vocab.js')).vocab(el);else if(r==='tips'||r.startsWith('tips-'))await (await import('./tips.js')).tips(el,r.slice(5));else if(r==='grammar')await (await import('./grammar.js')).grammar(el);
+    if(r==='dashboard')await dashboard(el);else if(r==='profile')await profile(el);else if(r==='settings')await settings(el);else if(r==='mocks')await mocks(el);else if(MODS.includes(r)){resetLibraryUi();await library(el,r)}else if(r==='bands')await (await import('./bands.js')).bands(el,{toast,onTarget:badge});else if(r==='history')await historyPage(el);else if(r==='vocabulary')await (await import('./vocab.js')).vocab(el);else if(r==='tips'||r.startsWith('tips-'))await (await import('./tips.js')).tips(el,r.slice(5));else if(r==='grammar')await (await import('./grammar.js')).grammar(el);else if(r==='pronunciation')await (await import('./pronunciation.js')).pronunciation(el);else if(r==='notebook')await (await import('./notebook.js')).notebookPage(el,{toast});else if(r==='planner')await (await import('./planner.js')).planner(el,{toast,getProfile,onProfile:badge});
     else{const s=SECTIONS.find(x=>x[0]===r);s?pending(el,s):go('dashboard')}
   }catch(e){el.innerHTML=`<div class="notice"><strong>Something went wrong.</strong> ${esc(e.message)} Reload the page. Your saved data is not affected.</div>`}
   try{const p=await getProfile();badge(p);$('#who').textContent=p.name||'My profile'}catch(e){}
   el.focus();
+  if(!window.__appReady){window.__appReady=true;dispatchEvent(new Event('ielts:ready'))}
 }
 buildNav();
 $('#menu').onclick=()=>{const o=$('#nav').classList.toggle('open');$('#menu').setAttribute('aria-expanded',o)};

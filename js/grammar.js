@@ -2,6 +2,7 @@
 // Storage: IndexedDB kv record "grammar:progress"; wrong answers feed the "mistakes" store (category "Grammar: <lesson>"); filters in localStorage.
 import * as DB from './db.js';
 import {enterSub,subDepth} from './nav.js';
+import {canSpeak,speak,stop,getAccent,setAccent} from './speech.js';
 import {PILLARS,BANDS,SOURCES,BOOKS,CTX,LESSONS,byId,check} from './grammar-data.js';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -36,10 +37,15 @@ function filterLabel(f){
   const bits=[f.pillar&&PNAME[f.pillar],f.band&&'Band '+f.band,f.src&&SRC_LABEL[f.src],f.status&&(f.status==='done'?'Completed':'Not completed'),f.q&&'“'+f.q+'”'].filter(Boolean);
   return bits.length?bits.join(' · '):'All topics';
 }
+const SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>';
+const sayBtn=(what,label)=>canSpeak?`<button type="button" class="spk g-spk" data-say="${what}" aria-label="${label}" aria-pressed="false" title="${label}">${SPK}</button>`:'';
+const accentBtn=()=>canSpeak?`<button type="button" class="vaccent g-accent" title="Change voice accent" aria-label="Voice accent: ${getAccent()==='en-GB'?'British':'American'}. Change">${getAccent()==='en-GB'?'UK':'US'} voice</button>`:'';
 const bandTag=b=>`<span class="g-tag g-band">Band ${esc(b)}</span>`;
 const srcTag=s=>`<span class="g-tag g-src ${s}">${SRC_LABEL[s]}</span>`;
 
 export async function grammar(el){
+  // Every visit starts on the lesson list with All Pillars and no filters (the module stays loaded between visits, so reset its state here).
+  Object.assign(state,{view:'list',id:null,tab:'lesson',filters:{...F0}});try{localStorage.removeItem(FKEY)}catch{}
   const P=await load();
   const done=()=>LESSONS.filter(l=>P.lessons[l.id]?.done).length;
   const acc=()=>{let t=0,r=0;for(const v of Object.values(P.lessons)){t+=v.tries||0;r+=v.right||0}return pct(r,t)};
@@ -53,7 +59,7 @@ export async function grammar(el){
 
   /* ---------- list view ---------- */
   function listView(){
-    state.view='list';const f=state.filters;
+    stop();state.view='list';const f=state.filters;
     shell(`<div class="gfilters" role="search"><label class="gsearch"><span class="sr">Search lessons</span><input id="gq" type="search" placeholder="Search topics, rules or examples" value="${esc(f.q)}" autocomplete="off"></label>
       <select id="gb" aria-label="IELTS band">${[['','All bands'],...BANDS.map(b=>[b,'Band '+b])].map(([v,l])=>`<option value="${v}"${f.band===v?' selected':''}>${l}</option>`).join('')}</select>
       <select id="gs" aria-label="Source book">${[['','Both books'],...SOURCES.map(([v,l])=>[v,l==='Both Books'?'Covered in both':l])].map(([v,l])=>`<option value="${v}"${f.src===v?' selected':''}>${l}</option>`).join('')}</select>
@@ -89,7 +95,7 @@ export async function grammar(el){
   /* ---------- lesson view ---------- */
   function openLesson(id,tab='lesson'){if(state.view!=='lesson')enterSub();state.id=id;state.tab=tab;lessonView();window.scrollTo?.({top:0})}
   function lessonView(){
-    state.view='lesson';const l=byId(state.id);if(!l)return listView();
+    stop();state.view='lesson';const l=byId(state.id);if(!l)return listView();
     const v=lp(P,l.id),idx=LESSONS.findIndex(x=>x.id===l.id),prev=LESSONS[idx-1],next=LESSONS[idx+1];
     const tabs=[['lesson','Lesson'],['books','Compare books'],['practice',`Practice (${l.ex.length})`]];
     shell(`<div class="glesson"><div class="gnav"><button class="gbtn ghost sm" id="gback" type="button">← All lessons</button>
@@ -107,11 +113,16 @@ export async function grammar(el){
     el.querySelectorAll('.gtabs button').forEach(b=>b.onclick=()=>{state.tab=b.dataset.tab;lessonView()});
     const body=el.querySelector('#gbody');
     if(state.tab==='lesson')body.innerHTML=lessonHtml(l);else if(state.tab==='books')body.innerHTML=booksHtml(l);else practice(l,body);
+    wireVoice(l,body);
+  }
+  function wireVoice(l,body){
+    body.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>{const w=b.dataset.say;speak(w==='rule'?l.rule:w==='all'?l.examples.map(e=>e.en):l.examples[+w].en,b)});
+    const a=body.querySelector('.g-accent');if(a)a.onclick=()=>{stop();setAccent(getAccent()==='en-GB'?'en-US':'en-GB');a.outerHTML=accentBtn();wireVoice(l,body)};
   }
   const lessonHtml=l=>`<div class="gcols"><div class="gmain">
-    <section class="card"><h3>Rule summary</h3><p class="g-rule">${esc(l.rule)}</p><p class="bn gbn"><span class="g-lab">বাংলা</span>${esc(l.bn)}</p></section>
+    <section class="card"><div class="g-h"><h3>Rule summary</h3><span>${accentBtn()}${sayBtn('rule','Listen to the rule summary')}</span></div><p class="g-rule">${esc(l.rule)}</p><p class="bn gbn"><span class="g-lab">বাংলা</span>${esc(l.bn)}</p></section>
     <section class="g-formula" aria-label="Sentence pattern"><h3>Sentence pattern</h3>${l.formula.map(f=>`<code>${esc(f)}</code>`).join('')}</section>
-    <section class="card"><h3>IELTS example sentences</h3><ul class="g-ex">${l.examples.map(e=>`<li><span>${esc(e.en)}</span><em class="g-tag g-ctx">${esc(CTX[e.ctx]||e.ctx)}</em></li>`).join('')}</ul></section>
+    <section class="card"><div class="g-h"><h3>IELTS example sentences</h3>${sayBtn('all','Listen to all examples')}</div><ul class="g-ex">${l.examples.map((e,i)=>`<li><span>${esc(e.en)}</span><em class="g-tag g-ctx">${esc(CTX[e.ctx]||e.ctx)}</em>${sayBtn(i,'Listen to this example')}</li>`).join('')}</ul></section>
     <section class="card"><h3>Common mistakes</h3><div class="g-mist">${l.mistakes.map(m=>`<div class="g-pair"><p class="bad"><span aria-hidden="true">✗</span><span class="sr">Incorrect: </span>${esc(m.x)}</p><p class="good"><span aria-hidden="true">✓</span><span class="sr">Correct: </span>${esc(m.o)}</p><p class="why">${esc(m.why)}</p></div>`).join('')}</div></section></div>
     <aside class="gside"><section class="card g-ielts"><h3>IELTS relevance</h3><p><b>Writing</b>${esc(l.ielts.w)}</p><p><b>Speaking</b>${esc(l.ielts.s)}</p><p class="mute">Source: ${esc(Object.entries(l.refs).map(([k,x])=>SRC_LABEL[k]+' · '+x).join(' / '))}</p></section></aside></div>`;
   const booksHtml=l=>{

@@ -17,6 +17,8 @@ const bandOf=(score,total)=>total===40?(BANDS.find(([n])=>score>=n)?.[1]??null):
 const bandTxt=b=>b%1?b:b.toFixed(1);
 const sourceOf=t=>/^(.+?)\s·\s/.exec(t.title)?.[1]||'Original practice';
 const ui={mode:'exam',cat:'all',status:'all',src:'all',q:''};
+// Called by the router on each visit so Reading Practice opens with default mode and filters (returning from a test keeps them: it calls library() directly).
+export const resetLibraryUi=()=>Object.assign(ui,{mode:'exam',cat:'all',status:'all',src:'all',q:''});
 
 export async function library(el,m){
   const c=CFG[m],live=m==='reading';
@@ -40,7 +42,7 @@ export async function library(el,m){
   };
   const opts=(arr,all0)=>[[all0[0],all0[1]],...arr.map(x=>[x,x])].map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('');
   el.innerHTML=`<div class="lib" style="--m:${c.color}">
-   <header class="lhead"><span class="lic">${svg(c.key)}</span><div><small>IELTS Academic · ${c.name}</small><h1>${c.name} Tests</h1><p>${c.sub}</p></div><a class="btn sec tipsbtn" href="#tips-${m}">Tips &amp; Tricks</a></header>
+   <header class="lhead"><span class="lic">${svg(c.key)}</span><div><small>IELTS Academic · ${c.name}</small><h1>${c.name} Tests</h1><p>${c.sub}</p></div><a class="btn sec tipsbtn" href="#tips-${m}">Tips &amp; Tricks</a>${m==='speaking'?'<a class="btn sec tipsbtn pronbtn" href="#pronunciation">Pronunciation Academy</a>':''}</header>
    <div class="seg" role="group" aria-label="Mode"><button data-mode="exam">Exam Mode</button><button data-mode="practice">Practice Mode</button></div>
    <div class="ltabs" role="group" aria-label="Show"><button data-cat="all">All Tests</button><button data-cat="recent">Recent</button></div>
    <div class="lbar"><label class="sb">${svg('search')}<input type="search" placeholder="Search tests..." aria-label="Search tests"></label>

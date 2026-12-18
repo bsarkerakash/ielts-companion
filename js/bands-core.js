@@ -1,0 +1,21 @@
+// Pure scoring logic and rubric text for the Band Score Engine (no DOM, no storage).
+export const bandRound=a=>Math.round(a*2)/2; // .25 -> .5, .75 -> next whole
+export const mean=a=>a.reduce((s,n)=>s+n,0)/a.length;
+export const TABLES={ // [minimum raw score, band]
+  listening:[[39,9],[37,8.5],[35,8],[32,7.5],[30,7],[26,6.5],[23,6],[18,5.5],[16,5],[13,4.5],[11,4],[8,3.5],[6,3],[4,2.5],[2,2],[1,1],[0,0]],
+  reading:[[39,9],[37,8.5],[35,8],[33,7.5],[30,7],[27,6.5],[23,6],[19,5.5],[15,5],[13,4.5],[10,4],[8,3.5],[6,3],[4,2.5],[2,2],[1,1],[0,0]]};
+export const rawBand=(m,n)=>TABLES[m].find(([min])=>n>=min)[1];
+export const nextSteps=(m,n)=>TABLES[m].filter(([min])=>min>n).reverse().slice(0,3).map(([min,band])=>({band,min,more:min-n}));
+export const writingBand=(t1,t2)=>bandRound((t1+2*t2)/3);
+
+// Own-words summaries, "English|Bengali", for bands 4 to 9. Lower bands share LOW.
+const LOW=['No attempt to assess.|মূল্যায়নের মতো কিছু নেই।','Almost no usable English.|ব্যবহারযোগ্য ইংরেজি প্রায় নেই।','Only isolated words or phrases get through.|শুধু বিচ্ছিন্ন শব্দ বোঝা যায়।','Very limited; the message rarely gets through.|খুব সীমিত, বক্তব্য প্রায় বোঝা যায় না।'];
+const D={
+TA:['Misses key features; details are unclear or wrong.|মূল বৈশিষ্ট্য বাদ পড়ছে।','Gives details, but the overview is weak or missing.|পরিষ্কার overview দিন।','Has a relevant overview; some details are uneven.|তথ্য নির্ভুল ও তুলনামূলক করুন।','Clear overview and key features, could be developed more.|মূল বৈশিষ্ট্যগুলো আরও বিস্তারিত করুন।','Key features are well chosen and clearly presented.|ভালো; ছোট ফাঁকগুলো পূরণ করুন।','Fully meets the task with precise, selective detail.|টাস্ক পুরোপুরি পূরণ হয়েছে।'],
+TR:['Answers only partly; position is unclear.|প্রশ্নের সব অংশের উত্তর দিন।','Position is there but ideas are thin.|প্রতিটি যুক্তি ব্যাখ্যা করুন।','Covers the question; some support is weak.|উদাহরণ আরও প্রাসঙ্গিক করুন।','Clear position throughout; some ideas over-general.|সাধারণ কথা কমিয়ে নির্দিষ্ট হোন।','All parts well developed and supported.|ভালো; যুক্তি আরও গভীর করুন।','Deeply and fully developed response.|পূর্ণাঙ্গ ও সুগভীর উত্তর।'],
+CC:['Little clear order; linking is basic or wrong.|ধারণাগুলো সাজিয়ে লিখুন।','Some organisation; linkers repetitive or forced.|linking word-এর পুনরাবৃত্তি কমান।','Generally clear flow; linking can be mechanical.|প্রতি অনুচ্ছেদে একটি মূল ভাব রাখুন।','Logical progression with a range of linking.|referencing আরও স্বাভাবিক করুন।','Well sequenced and paragraphed.|প্রবাহ খুব ভালো।','Flows effortlessly; cohesion goes unnoticed.|সংযোগ একদম স্বাভাবিক।'],
+LR:['Basic, repetitive words limit meaning.|মৌলিক শব্দভান্ডার বাড়ান।','Enough for simple ideas; errors are noticeable.|বানান ও শব্দচয়ন ঠিক করুন।','Adequate range; some imprecise choices.|collocation শিখুন।','Flexible, with some less common words.|শব্দ আরও নিখুঁতভাবে বাছুন।','Wide, precise range with rare slips.|সমৃদ্ধ শব্দভান্ডার।','Natural, sophisticated control.|প্রায় নেটিভ পর্যায়ের দখল।'],
+GRA:['Mostly simple sentences with frequent errors.|সহজ বাক্য নির্ভুল করুন।','Tries complex forms, often inaccurately.|complex sentence অনুশীলন করুন।','Mix of forms; errors rarely block meaning.|tense ও article-এ নজর দিন।','Varied structures; many error-free sentences.|বারবার হওয়া ভুলগুলো ধরুন।','Wide range; most sentences error-free.|খুব ভালো নিয়ন্ত্রণ।','Full range, accurate apart from tiny slips.|প্রায় নির্ভুল।'],
+FC:['Frequent pauses; links only simple ideas.|থেমে না গিয়ে বলার অভ্যাস করুন।','Keeps going with repetition and self-correction.|উত্তর সহজ কিন্তু সাবলীল রাখুন।','Speaks at length, sometimes losing coherence.|ভাবনা গুছিয়ে বলুন।','Speaks at length with little effort.|দ্বিধা আরও কমান।','Fluent; hesitation is mainly for ideas.|খুব সাবলীল।','Effortless, fully developed speech.|সম্পূর্ণ স্বাভাবিক সাবলীলতা।'],
+P:['Often hard to understand.|প্রতিটি শব্দ স্পষ্ট করুন।','Some features work, but clarity slips.|word stress অনুশীলন করুন।','Generally understandable throughout.|intonation-এ বৈচিত্র্য আনুন।','Clear, with good but uneven control.|connected speech অনুশীলন করুন।','Easy to understand; accent rarely interferes.|উচ্চারণ খুব পরিষ্কার।','Precise, subtle and effortless to follow.|নিখুঁত ও স্বাভাবিক উচ্চারণ।']};
+export const describe=(k,b)=>(b<4?LOW[b]:D[k][b-4]).split('|');
