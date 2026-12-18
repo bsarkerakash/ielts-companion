@@ -511,3 +511,445 @@ h2+.tiles,.dash{margin-top:0}main>h2{font-size:1.05rem;margin:4px 0 12px}
 .tsx .thabit{margin:0}
 @media(max-width:900px){.ttop-grid{grid-template-columns:1fr}}
 @media(max-width:520px){.tnotes-w li{grid-template-columns:1fr;gap:0}}
+
+/* Grammar Academy voice buttons */
+.gram .g-h{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}.gram .g-h h3{margin:0}.gram .g-h>span{display:flex;align-items:center;gap:8px;margin-left:auto}
+.gram .g-spk{width:36px;height:36px;min-width:36px;padding:0;display:grid;place-items:center;flex:none;border:0;border-radius:50%;background:var(--acc-soft);color:var(--acc);cursor:pointer}
+.gram .g-spk:hover,.gram .g-spk.on{background:var(--acc);color:var(--acc-ink)}
+.gram .g-accent{cursor:pointer;font:inherit;font-size:.8rem;padding:6px 10px;border:1px solid currentColor;border-radius:999px;background:transparent;color:var(--acc)}
+.g-ex li>span:first-child{flex:1}@media(max-width:620px){.g-ex li .g-spk{align-self:flex-end}}
+
+.vocab .vbar[hidden]{display:none}.vocab .vtabs{flex-wrap:wrap}
+.phr .vclear[hidden]{display:none}
+
+/* Phrases & Idioms: register pill colours (same .badge style as Words topics) */
+.phr .tp-speaking{--tc:#D97706}.phr .tp-neutral{--tc:#0891B2}.phr .tp-academic-writing{--tc:#4F46E5}
+
+/* Band Score Engine */
+.be{max-width:1040px}.be-tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:18px;border-bottom:1px solid var(--line)}
+.be-tabs button{background:none;color:var(--mute);border-radius:0;border-bottom:3px solid transparent}.be-tabs button:hover:not(:disabled){background:var(--chip)}.be-tabs button[aria-pressed=true]{color:var(--acc);border-bottom-color:var(--acc)}
+.be-hero{display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px;border-top:4px solid var(--acc)}.be-hero strong{font:800 5rem/1 var(--f-head);color:var(--acc)}.be-hero input,.be-num{max-width:110px}
+.be-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:0 16px}.be-grid output,.be-band{display:block;font:800 1.6rem var(--f-head)}
+.be input.be-range{padding:0;border:0;background:none;accent-color:var(--c,var(--acc))}.be-crit p{font-size:.88rem;color:var(--ink2)}.be-crit span{display:block;font-family:var(--f-bn)}
+.be-saved,.be-speak{margin-top:20px}.be-saved li{display:flex;justify-content:space-between;align-items:center;gap:10px}.be-saved small{display:block;color:var(--mute)}
+
+/* Sidebar credit line under the brand title */
+.brand .credit{display:block;margin-top:1px;font:400 10.5px/1.3 var(--f-ui);font-style:normal;letter-spacing:.01em;color:var(--mute)}
+
+/* Study Planner · part 1: shell + header (js/planner.js, js/planner/). Classes are prefixed pl-; colours come from the tokens, so dark mode follows. */
+.pl{display:grid;gap:16px;max-width:1200px}.pl .card{margin:0}
+.plh{position:relative;overflow:hidden;padding:26px 24px 22px}
+.plh::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,#059669 0 25%,#2563eb 25% 50%,#d97706 50% 75%,#7c3aed 75%)} /* Listening, Reading, Writing, Speaking */
+.pl-top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap}
+.pl-hello{flex:1 1 320px;min-width:0}
+.pl-eye{display:block;font:600 .72rem var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
+.pl-hello h1{margin:0 0 6px;overflow-wrap:anywhere}.pl-sub{margin:0;color:var(--ink2);max-width:56ch}
+.pl-count{flex:0 1 300px;display:grid;gap:2px;justify-items:start;padding:14px 18px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.pl-count .k{font:600 .72rem var(--f-ui);letter-spacing:.07em;text-transform:uppercase;color:var(--mute)}
+.pl-count .n{font:800 2.4rem/1.15 var(--f-head);color:var(--ink)}.pl-count .n small{font:600 .95rem var(--f-ui);color:var(--ink2);margin-left:6px}
+.pl-count .d{color:var(--ink2);font-size:.88rem}.pl-count .bn{font:500 .9rem var(--f-bn);color:var(--mute)}
+.pl-count.none{border-style:dashed}.pl-count.none .n,.pl-count.pass .n{font-size:1.5rem}
+.pl-count.pass{background:var(--warn-bg);border-color:transparent}.pl-count.pass .n,.pl-count.pass .d{color:var(--warn)}
+.pl-count button{margin-top:8px;padding:6px 14px;font-size:.88rem}
+.pl-stats{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.pl-stats li{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);min-width:0}
+.pl-stats li>div{flex:1;min-width:0}
+.pl-stats .l{display:block;font-size:.78rem;font-weight:500;color:var(--mute)}
+.pl-stats b{display:block;font:800 1.4rem/1.25 var(--f-head);color:var(--ink)}.pl-stats small{display:block;font-size:.78rem;color:var(--mute)}
+.pl-pb{height:8px;border-radius:99px;background:var(--chip);overflow:hidden;margin:6px 0 4px}.pl-pb i{display:block;height:100%;border-radius:99px;background:var(--acc);transition:width .3s}
+.pl-ctl,.pl-days{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.pl-ctl h2,.pl-dh h2{margin:0 0 10px}.pl-dh h2{margin:0}
+.pl-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px 14px;align-items:start}
+.pl-fields label{margin:0;font-size:.78rem;font-weight:600;color:var(--mute)}.pl-fields input{margin-top:4px}
+.pl-fields input[aria-invalid=true]{border-color:var(--bad)}
+.pl-hint{display:block;margin-top:4px;font-size:.76rem;line-height:1.4;color:var(--mute)}
+.pl-err{display:block;margin-top:4px;font-size:.78rem;font-weight:600;color:var(--bad)}
+.pl-sp{display:block;font-size:.78rem}.pl-save button{margin-top:4px;width:100%}
+.pl-dh{display:flex;justify-content:space-between;align-items:baseline;gap:6px 16px;flex-wrap:wrap}.pl-dsum{margin:0;font-size:.84rem;color:var(--mute)}
+.pl-dl{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:12px 0 4px}
+.pl-day{position:relative;display:grid;gap:0;justify-items:center;padding:9px 0 11px;border-radius:10px;background:var(--panel);color:var(--ink2);border:1px solid var(--line);font-weight:600;font-size:.9rem;line-height:1.3}
+.pl-day small{font-size:.66rem;font-weight:500;letter-spacing:.03em;opacity:.85}
+.pl-day[aria-pressed=false]:hover{background:var(--chip);color:var(--ink)}
+.pl-day[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}.pl-day[aria-pressed=true]:hover{background:var(--acc-h);border-color:var(--acc-h)}
+.pl-day.today::after{content:"";position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:currentColor}
+.pl-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.pl-s-today{grid-column:span 7}.pl-s-timer{grid-column:span 5}.pl-s-week{grid-column:span 12}
+@media(max-width:1000px){.pl-s-today,.pl-s-timer{grid-column:span 12}}
+.pl-slot{display:flex;flex-direction:column;min-height:190px}
+.pl-sh{display:flex;align-items:center;gap:10px;margin-bottom:12px}.pl-sh h2{margin:0;flex:1}
+.pl-slot .empty{flex:1;display:grid;place-items:center;margin:0;border-radius:12px}
+@media(max-width:620px){.plh{padding:22px 16px 18px}.pl-count{flex-basis:100%}.pl-day small{font-size:.62rem}}
+/* ---------- Study Planner · part 2A: Today's Study Plan (prefix pl-; tokens only, so dark mode follows) ---------- */
+.pl-sact{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.pl-sact button{padding:6px 14px;font-size:.88rem;display:inline-flex;align-items:center;gap:6px}.pl-sact svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
+.pl-tb{display:flex;flex-direction:column;gap:14px;flex:1}
+.pl-sum p{margin:0;font-size:.86rem;color:var(--ink2)}.pl-sum p b{float:none;color:var(--ink)}.pl-sum .pl-pb{margin:6px 0 0}
+.pl-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.pl-task{display:flex;gap:12px;align-items:flex-start;padding:12px 12px 12px 14px;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;background:var(--bg);min-width:0}
+.pl-ck{flex:none;width:20px;height:20px;margin:2px 0 0;padding:0;accent-color:var(--fill);cursor:pointer}
+.pl-tx{flex:1;min-width:0}.pl-tt{display:block;margin:0;font-size:.95rem;font-weight:600;color:var(--ink);overflow-wrap:anywhere;cursor:pointer}
+.pl-meta{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-top:2px;font-size:.78rem;color:var(--mute)}
+.pl-mod{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--ink2)}.pl-mod i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.pl-td{margin:4px 0 0;font-size:.82rem;color:var(--ink2);overflow-wrap:anywhere}
+.pl-task.done .pl-tt{text-decoration:line-through;color:var(--mute);font-weight:500}.pl-task.done .pl-td{color:var(--mute)}.pl-task.done{background:transparent}
+.pl-ta{display:flex;gap:6px;flex:none}.pl-ib{display:grid;place-items:center;width:32px;height:32px;padding:0;border-radius:8px}.pl-ib svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
+.pl-af,.pl-ef{display:grid;gap:12px;width:100%}.pl-af{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.pl-ff{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 12px;align-items:start}.pl-ff .pl-f-title,.pl-ff .pl-f-description{grid-column:1/-1}
+.pl-ef .pl-ff{grid-template-columns:minmax(0,3fr) minmax(90px,1fr)}
+.pl-af label,.pl-ef label{margin:0 0 4px;font-size:.78rem;font-weight:600;color:var(--mute)}
+.pl-af [aria-invalid=true],.pl-ef [aria-invalid=true]{border-color:var(--bad)}
+.pl-fa{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.pl-fa button{padding:7px 16px}.pl-fa .pl-meta{margin:0 0 0 auto}
+.pl-del{display:flex;justify-content:space-between;align-items:center;gap:8px 14px;flex-wrap:wrap;width:100%;font-size:.9rem;font-weight:600;overflow-wrap:anywhere}
+.pl-task.editing{display:block}
+.pl-empty{gap:6px;padding:28px 18px}.pl-empty b{color:var(--ink);font-size:.95rem}.pl-empty button{margin-top:8px}
+@media(max-width:620px){.pl-slot .pl-sh{flex-wrap:wrap}.pl-sact{width:100%;justify-content:flex-start}.pl-ef .pl-ff{grid-template-columns:1fr}}
+@media(pointer:coarse){.pl-ib{width:44px;height:44px}.pl-ck{width:24px;height:24px}.pl-sact button,.pl-fa button{min-height:44px}}
+/* ---------- Study Planner · part 2C-2: recommendations (tokens only, so dark mode follows) ---------- */
+.pl-rec{display:inline-block;padding:0 8px;border-radius:99px;background:var(--acc-soft);color:var(--acc);font-weight:600;font-size:.72rem;line-height:18px}
+.pl-open{font-weight:600;color:var(--acc);text-decoration:none}.pl-open:hover{text-decoration:underline}
+.pl-notice{display:flex;gap:8px 14px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:12px;background:var(--acc-soft);font-size:.86rem;color:var(--ink2)}
+.pl-notice.warning{border-left-color:var(--warn);background:var(--warn-bg);color:var(--warn)}
+.pl-nb{flex:1;min-width:200px;display:grid;gap:2px;overflow-wrap:anywhere}.pl-nb b{color:var(--ink);font-size:.9rem}.pl-notice.warning .pl-nb b{color:var(--warn)}
+.pl-na{display:flex;gap:8px;align-items:center}.pl-nact{font-weight:700;color:var(--acc);text-decoration:none;padding:5px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}.pl-nact:hover{text-decoration:underline}
+.pl-ea{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.pl-ea button{margin-top:8px}
+@media(pointer:coarse){.pl-nact{min-height:44px;display:inline-flex;align-items:center}}
+
+/* Study Planner · part 2C-3: empty-data notice (Check again is a button styled like the notice link) */
+button.pl-nact{font:inherit;font-weight:700;cursor:pointer}
+button.pl-nact:disabled{opacity:.6;cursor:default}
+
+/* Study Planner · part 3A: Focus Timer (tokens only, so dark mode follows; module colours come from the shared .listening/.reading/.writing/.speaking classes) */
+.pl-tm{display:grid;gap:14px}
+.pl-tm-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.pl-tm-row label{font-weight:600;font-size:.86rem;color:var(--ink2)}.pl-tm-row select{flex:1;min-width:150px;max-width:260px}
+.pl-tm-pre{display:flex;gap:8px;flex-wrap:wrap}.pl-tm-pre button{padding:7px 14px;font-size:.88rem}
+.pl-tm-pre button[aria-pressed=true]{background:var(--acc-soft);color:var(--acc);border-color:var(--acc);font-weight:700}
+.pl-tm-cf{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pl-tm-cf label{font-weight:600;font-size:.86rem;color:var(--ink2)}.pl-tm-cf input{width:96px}.pl-tm-cf small{flex-basis:100%}
+.tm-accent{--c:var(--acc)}.tm-general{--c:var(--mute)}
+.pl-tm-face{border:1px solid var(--line);border-left:4px solid var(--c,var(--acc));border-radius:12px;background:var(--bg);padding:16px;display:grid;justify-items:center;gap:6px;text-align:center}
+.pl-tm-mt{display:inline-flex;align-items:center;gap:8px;font-size:.84rem;font-weight:600;color:var(--ink2)}.pl-tm-mt i{width:9px;height:9px;border-radius:50%;background:var(--c,var(--acc))}
+.pl-tm-time{font:800 clamp(2.4rem,7vw,3.4rem)/1.1 var(--f-head);color:var(--ink);letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.pl-tm-face.paused .pl-tm-time{color:var(--mute)}.pl-tm-st{font-size:.84rem;color:var(--mute);font-weight:600}.pl-tm-face.done .pl-tm-st{color:var(--c,var(--acc))}
+.pl-tm-bar{width:100%;max-width:320px;margin-top:6px}.pl-tm-bar i{background:var(--c,var(--acc))}
+.pl-tm-ctl{display:flex;gap:8px;flex-wrap:wrap}.pl-tm-ctl button{display:inline-flex;align-items:center;gap:6px;padding:9px 18px}.pl-tm-ctl svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
+@media(pointer:coarse){.pl-tm-pre button,.pl-tm-ctl button,.pl-tm-cf button{min-height:44px}}
+
+/* Study Planner · part 3B: focus log (totals, goal bar, completed sessions). Tokens only; badge colours come from the shared module classes. */
+.pl-fl{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);display:grid;gap:10px}
+.pl-fl h3{margin:0;font-family:var(--f-head);font-size:.95rem;color:var(--ink)}.pl-fl h3+.pl-fl-list,.pl-fl-empty{margin-top:0}
+.pl-fl-tot{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pl-fl-tot>div{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px;display:grid;gap:2px}
+.pl-fl-tot .l{font-size:.78rem;color:var(--mute);font-weight:600}.pl-fl-tot b{float:none;font:800 1.5rem/1.2 var(--f-head);color:var(--ink)}.pl-fl-tot small{font:600 .8rem var(--f-ui);color:var(--mute)}
+.pl-fl .pl-pb{margin:0}.pl-fl-n{margin:0;font-size:.82rem;color:var(--mute)}
+.pl-fl-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.pl-fl-list li{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--line);border-left:4px solid var(--c,var(--acc));border-radius:10px;background:var(--panel);padding:8px 12px}
+.pl-fl-b{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:.84rem;color:var(--ink);background:var(--chip);border-radius:99px;padding:2px 10px}.pl-fl-b i{width:8px;height:8px;border-radius:50%;background:var(--c,var(--acc))}
+.pl-fl-m{font-weight:700;font-size:.86rem;color:var(--ink)}.pl-fl-w{margin-left:auto;font-size:.8rem;color:var(--mute)}
+.pl-fl-empty{display:grid;gap:2px;justify-items:center;text-align:center;padding:16px;border:1px dashed var(--line);border-radius:12px;font-size:.86rem;color:var(--mute)}.pl-fl-empty b{color:var(--ink)}
+@media(max-width:420px){.pl-fl-tot{grid-template-columns:1fr}}
+
+
+/* Study Planner · part 4: Weekly Overview, weekly targets, quick navigation. Tokens only (dark mode follows); module colours come from the shared classes. */
+.pl-wk{display:grid;gap:16px}
+.pl-wtop{display:grid;gap:12px}
+.pl-wnav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pl-wrange{display:grid;min-width:150px;text-align:center;line-height:1.3}.pl-wrange b{float:none;font:700 1rem var(--f-head);color:var(--ink)}.pl-wrange span{font-size:.78rem;color:var(--mute)}
+.pl-wnav #pl-w-this{margin-left:auto}
+.pl-wsum{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.pl-wsum li,.pl-wst li{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px;display:grid;gap:2px}
+.pl-wsum span,.pl-wst span{font-size:.78rem;color:var(--mute);font-weight:600}.pl-wsum strong,.pl-wst strong{font:800 1.15rem/1.25 var(--f-head);color:var(--ink)}
+.pl-wgrid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.pl-wd{width:100%;height:100%;display:grid;gap:6px;align-content:start;text-align:left;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;box-shadow:none}
+.pl-wd:hover{border-color:var(--acc);background:var(--panel)}.pl-wd.sel{outline:2px solid var(--acc);outline-offset:1px;background:var(--acc-soft)}
+.pl-wd.s-completed{border-top-color:#059669}.pl-wd.s-partial{border-top-color:#d97706}.pl-wd.s-rest{border-top-color:var(--mute)}
+.pl-wd-h{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}.pl-wd-h b{float:none;font:700 .95rem var(--f-head)}.pl-wd-h small{color:var(--mute);font-size:.76rem}
+.pl-wd-h em{font-style:normal;font-size:.68rem;font-weight:700;color:var(--acc);background:var(--acc-soft);border-radius:99px;padding:1px 7px}
+.pl-wd.sel .pl-wd-h em{background:var(--panel)}
+.pl-wd-f{display:inline-flex;align-items:center;gap:6px;align-self:start;font-size:.78rem;font-weight:700;color:var(--ink);background:var(--chip);border-radius:99px;padding:2px 9px;max-width:100%}
+.pl-wd-f i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--c,var(--acc))}.pl-wd-f small{font-weight:500;color:var(--mute)}.pl-wd-f.none{color:var(--mute);font-weight:500}
+.pl-wd-m{display:flex;justify-content:space-between;gap:6px;font-size:.78rem;color:var(--mute)}.pl-wd-m strong{color:var(--ink);font-weight:700}
+.pl-wd-s,.pl-st{display:inline-block;align-self:start;font-size:.74rem;font-weight:700;border-radius:99px;padding:2px 9px;color:var(--mute);background:var(--chip)}
+.s-completed .pl-wd-s,.s-completed .pl-st{color:#047857;background:color-mix(in srgb,#059669 14%,var(--panel))}
+.s-partial .pl-wd-s,.s-partial .pl-st{color:var(--warn);background:var(--warn-bg)}
+.s-rest .pl-wd-s,.s-rest .pl-st{color:var(--acc);background:var(--acc-soft)}
+.pl-wdet{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:14px 16px;display:grid;gap:10px}
+.pl-wdet-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.pl-wdet-h h3{margin:0;font:700 1.02rem var(--f-head);margin-right:auto}
+.pl-wdet h4{margin:4px 0 0;font:700 .86rem var(--f-head);color:var(--ink2)}
+.pl-wst{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.pl-wdet .pl-pb{margin:0}
+.pl-wn{margin:0;font-size:.86rem;color:var(--mute)}
+.pl-wt,.pl-ws{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.pl-wt li,.pl-ws li{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--line);border-left:4px solid var(--c,var(--acc));border-radius:10px;padding:7px 12px;font-size:.86rem}
+.pl-wt-k{flex:none;width:18px;height:18px;border-radius:5px;border:1.5px solid var(--line);display:grid;place-items:center;font-size:.75rem;font-weight:800;color:#fff}.pl-wt li.done .pl-wt-k{background:var(--c,var(--acc));border-color:var(--c,var(--acc))}
+.pl-wt-t{flex:1;min-width:120px;font-weight:600;color:var(--ink)}.pl-wt li.done .pl-wt-t{text-decoration:line-through;color:var(--mute);font-weight:500}
+.pl-wt-m{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:.8rem;color:var(--ink);background:var(--chip);border-radius:99px;padding:2px 9px}.pl-wt-m i{width:8px;height:8px;border-radius:50%;background:var(--c,var(--acc))}
+.pl-wt-n{font-weight:700;color:var(--ink)}.pl-wt-s{margin-left:auto;font-size:.78rem;color:var(--mute)}
+.pl-wg{border-top:1px solid var(--line);padding-top:16px;display:grid;gap:12px}
+.pl-wg-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.pl-wg-h h3,.pl-wq h3{margin:0;font:700 1.02rem var(--f-head)}.pl-wg-h span{font-size:.82rem;color:var(--mute)}
+.pl-wg-b{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.pl-wgf{display:grid;gap:12px}.pl-wgg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 12px}.pl-wgg label{display:block;margin-bottom:3px}
+.pl-gp{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.pl-gp li{display:grid;gap:2px}.pl-gp-h{display:flex;justify-content:space-between;gap:8px;font-size:.86rem;font-weight:600;color:var(--ink)}.pl-gp-h strong{font-weight:800}.pl-gp-h small{font-weight:500;color:var(--mute)}
+.pl-gp .pl-pb{margin:4px 0 2px}.pl-gp li.listening .pl-pb i,.pl-gp li.reading .pl-pb i,.pl-gp li.writing .pl-pb i,.pl-gp li.speaking .pl-pb i{background:var(--c)}
+.pl-wq{border-top:1px solid var(--line);padding-top:16px;display:grid;gap:10px}
+.pl-wq ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.pl-wq a{display:grid;gap:2px;height:100%;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:10px 12px;text-decoration:none;color:var(--ink)}
+.pl-wq a:hover{border-color:var(--acc);background:var(--acc-soft)}.pl-wq-t{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:.9rem}.pl-wq-t i{width:9px;height:9px;border-radius:50%;background:var(--c,var(--acc))}.pl-wq small{color:var(--mute);font-size:.78rem}
+@media(max-width:1100px){.pl-wgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:800px){.pl-wsum,.pl-wst{grid-template-columns:repeat(2,minmax(0,1fr))}.pl-wg-b{grid-template-columns:1fr}.pl-wgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.pl-wnav #pl-w-this{margin-left:0}.pl-wrange{min-width:120px}}
+@media(pointer:coarse){.pl-wd{min-height:44px}}
+
+/* Pronunciation Academy · part 1A: page shell (tokens only, so dark mode follows; Speaking purple comes from the shared .speaking class) */
+.pn{display:grid;gap:16px;max-width:1100px}.pn .card{margin:0}
+.pn-h{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.pn-h .ib{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,var(--panel));color:var(--c);flex:none}.pn-h .ib svg,.pn-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pn-t{flex:1 1 280px;min-width:0}.pn-t h1,.pn-t p{margin:0}.pn-t p{color:var(--ink2);max-width:62ch}
+.pn-links{display:flex;gap:8px;flex-wrap:wrap}.pn-links .btn{padding:7px 14px;font-size:.88rem}
+.pn-ov{border-left:4px solid var(--c);padding:14px 20px}.pn-ov ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pn-ov li{display:grid;gap:0}.pn-ov strong{font:800 1.6rem/1.2 var(--f-head);color:var(--c)}.pn-ov li span{font-size:.84rem;color:var(--ink2)}.pn-ov p{margin:8px 0 0;font-size:.84rem;color:var(--mute)}
+.pn-tabs{padding:0;overflow:hidden}.pn-tl{display:flex;gap:4px;padding:0 12px;border-bottom:1px solid var(--line);overflow-x:auto}
+.pn-tl [role=tab]{appearance:none;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;padding:13px 14px;font:600 .92rem var(--f-ui);color:var(--ink2);cursor:pointer;white-space:nowrap}
+.pn-tl [role=tab]:hover{color:var(--ink)}.pn-tl [role=tab][aria-selected=true]{color:var(--acc);border-bottom-color:var(--acc)}
+.pn-p{display:flex;gap:16px;align-items:flex-start;padding:22px 20px}.pn-p[hidden]{display:none}.pn-p h2{font-size:1.1rem;margin:0 0 .35rem}.pn-p p{max-width:62ch}
+.pn-ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--acc-soft);color:var(--acc);flex:none}
+.pn .bn{font-family:var(--f-bn);color:var(--ink2)}.pn-st{margin-top:14px!important;font-size:.86rem;color:var(--mute)}.pn-st .tag{margin-right:6px}
+@media(max-width:700px){.pn-ov ul{gap:8px}.pn-ov strong{font-size:1.3rem}.pn-p{flex-direction:column;gap:10px;padding:18px 16px}.pn-links .btn{flex:1}}
+.lhead .tipsbtn+.pronbtn{margin-left:8px}
+
+/* Pronunciation Academy · part 1B: Accent Preference + voice status */
+.pn-acc{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.pn-ag{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}.pn-al{font-size:.86rem;font-weight:600;color:var(--ink2);margin-right:2px}
+.pn-ag button{appearance:none;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:6px 14px;font:600 .88rem var(--f-ui);cursor:pointer}
+.pn-ag button small{font-weight:500;color:var(--mute);margin-left:2px}.pn-ag button:hover{background:var(--chip)}
+.pn-ag button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}.pn-ag button[aria-pressed=true] small{color:inherit;opacity:.85}
+.pn-vs{margin:0;font-size:.84rem;color:var(--mute);flex:1 1 260px}.pn-vs.warn{color:var(--warn)}
+@media(pointer:coarse){.pn-ag button{min-height:44px}}
+
+/* Pronunciation Academy · part 2A-1a-ii: IPA Sound Board vowel cards (tokens only; Speaking purple via --c) */
+.pn .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pn-p.pn-board{display:block}.pn-p.pn-board[hidden]{display:none}
+.pn-bd>p{max-width:70ch}.pn-nt{font-size:.86rem;color:var(--mute)}.pn-sh{margin:18px 0 10px;font-size:1rem;display:flex;gap:8px;align-items:center}
+.pn-vg{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.pn-vc{display:flex;flex-direction:column;gap:8px;padding:16px;border-top:3px solid var(--c)}
+.pn-vt{display:flex;gap:12px;align-items:center}.pn-vt h3{margin:0 0 2px;font-size:.95rem}.pn-vl{font-weight:500;color:var(--ink2)}
+.pn-ipa{font:600 1.9rem/1 "Segoe UI","Noto Sans","DejaVu Sans",system-ui,sans-serif;color:var(--c);min-width:72px;text-align:center;background:color-mix(in srgb,var(--c) 10%,var(--panel));border-radius:12px;padding:12px 6px}
+.pn-vw,.pn-va{margin:0;display:flex;gap:6px;flex-wrap:wrap}
+.pn-w{appearance:none;background:var(--chip);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:4px 12px;font:600 .88rem var(--f-ui);cursor:pointer}.pn-w:hover{border-color:var(--acc);color:var(--acc)}
+.pn-snd{padding:6px 12px;font-size:.84rem}
+.pn-vd{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:.84rem}.pn-vd dt{font-weight:600;color:var(--ink2)}.pn-vd dd{margin:0;color:var(--ink)}
+.pn-vc .bn{margin:0;font-size:.9rem}.pn-cs{margin:0;min-height:1.2em;font-size:.82rem;color:var(--warn)}
+.pn-vf{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:6px;border-top:1px solid var(--line)}
+.pn-tg{appearance:none;display:inline-flex;align-items:center;gap:6px;background:var(--panel);color:var(--ink2);border:1px solid var(--line);border-radius:99px;padding:6px 12px;font:600 .84rem var(--f-ui);cursor:pointer}
+.pn-tg svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.pn-tg:hover{background:var(--chip)}
+.pn-tg[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}.pn-tg[data-difficult][aria-pressed=true] svg{fill:currentColor}
+@media(pointer:coarse){.pn-w,.pn-snd,.pn-tg{min-height:44px}}
+@media(max-width:700px){.pn-vg{grid-template-columns:1fr}.pn-p.pn-board{padding:18px 16px}}
+
+/* Pronunciation Academy · part 2A-3: Sound Board filters, search, empty state (tokens only) */
+.pn-fb{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:14px 0 4px}
+.pn-fp{display:flex;gap:6px;flex-wrap:wrap}
+.pn-fp button{appearance:none;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:6px 14px;font:600 .88rem var(--f-ui);cursor:pointer}
+.pn-fp button:hover{background:var(--chip)}.pn-fp button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.pn-fs{display:flex;gap:8px;align-items:center;flex:1 1 240px;min-width:0}
+.pn-fs input{flex:1 1 auto;min-width:0;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:500 .92rem var(--f-ui)}
+.pn-fs .btn{padding:7px 14px;font-size:.86rem}.pn-fs .btn[hidden]{display:none}
+.pn-fc{flex:1 1 100%;margin:0;min-height:1.2em;font-size:.84rem;color:var(--mute)}
+.pn-vc[hidden],.pn-sec[hidden],.pn-em[hidden]{display:none}
+.pn-em{margin:14px 0;padding:18px;border:1px dashed var(--line);border-radius:12px;text-align:center;color:var(--ink2)}.pn-em p{margin:0 0 10px;max-width:none}
+@media(pointer:coarse){.pn-fp button,.pn-fs input,.pn-fs .btn,.pn-em .btn{min-height:44px}}
+
+/* Pronunciation Academy · part 2B-1: Articulation Guide (collapsible, tokens only) */
+.pn-gd{margin:14px 0;padding:0;background:var(--panel);border:1px solid var(--line)}
+.pn-gd>summary{cursor:pointer;list-style:none;padding:12px 16px;font:700 1rem var(--f-head);color:var(--ink);display:flex;gap:8px;align-items:center}
+.pn-gd>summary::-webkit-details-marker{display:none}.pn-gd>summary::before{content:"";width:8px;height:8px;border-right:2px solid var(--acc);border-bottom:2px solid var(--acc);transform:rotate(-45deg);transition:transform .15s}
+.pn-gd[open]>summary::before{transform:rotate(45deg)}.pn-gd>summary:focus-visible{outline:2px solid var(--acc);outline-offset:-2px;border-radius:12px}
+.pn-gb{padding:4px 16px 16px;border-top:1px solid var(--line);display:grid;gap:18px}
+.pn-gb h3{margin:14px 0 8px;font-size:.95rem}.pn-gb h4{margin:10px 0 4px;font-size:.84rem;color:var(--ink2)}
+.pn-gl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.pn-gl li{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;border-top:3px solid var(--c)}
+.pn-gl strong{font-size:.9rem}.pn-gl li>span:not(.pn-gc):not(.bn){font-size:.84rem;color:var(--ink2)}.pn-gl .bn{font-size:.86rem}
+.pn-gc{display:flex;gap:5px;flex-wrap:wrap}
+.pn-gs{font:600 1rem/1 "Segoe UI","Noto Sans","DejaVu Sans",system-ui,sans-serif;color:var(--c);background:color-mix(in srgb,var(--c) 10%,var(--panel));border-radius:8px;padding:5px 9px}
+.pn-gp{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.pn-gp li{display:flex;gap:6px;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:10px}.pn-gp small{color:var(--mute);font-size:.76rem;margin-right:6px}
+.pn-gv{background:var(--c);color:#fff}
+.pn-gn{margin:8px 0 0;font-size:.86rem;color:var(--ink2);max-width:70ch}.pn-gb .bn{margin:8px 0 0;font-size:.9rem}
+@media(max-width:700px){.pn-gl{grid-template-columns:1fr}}
+
+/* Pronunciation Academy part 2B-2: contrast diagrams (inline SVG, tokens only) */
+.pn-defs{position:absolute;width:0;height:0;overflow:hidden}.pn-arrp{fill:var(--acc)}
+.pn-ct{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.pn-ct li{display:flex;flex-direction:column;gap:8px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;border-top:3px solid var(--c)}
+.pn-ct h4{display:flex;gap:8px;align-items:center;margin:0;font-size:.9rem;color:var(--ink)}.pn-ct .pn-gn,.pn-ct .bn{margin:0}
+.pn-dr{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pn-dr figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+.pn-dr figcaption{font-size:.78rem;color:var(--ink2);text-align:center;line-height:1.35}.pn-dr figcaption small{display:block;color:var(--mute);font-size:.72rem}
+.pn-dg{width:100%;max-width:190px;height:auto}
+.pn-dg .a{fill:none;stroke:var(--mute);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.pn-dg .tooth{fill:var(--panel)}.pn-dg .lip{fill:var(--chip);stroke:var(--mute);stroke-width:1.4}
+.pn-dg .t{fill:color-mix(in srgb,var(--c) 22%,var(--panel));stroke:var(--c);stroke-width:1.8;stroke-linejoin:round}
+.pn-dg .f{fill:none;stroke:var(--acc);stroke-width:1.8;stroke-dasharray:4 3}.pn-dg .fw{stroke-width:3.2}.pn-dg .ff{opacity:.55}
+.pn-dg .x{stroke:var(--bad);stroke-width:2.4;stroke-linecap:round}.pn-dg .dot{fill:var(--acc)}
+.pn-dg .vb{fill:none;stroke:var(--c);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:700px){.pn-ct{grid-template-columns:1fr}}
+
+/* Pronunciation Academy · part 3A: Minimal Pairs (tokens only) */
+.pp h2{margin:0 0 .35rem;font-size:1.1rem}.pp>p{max-width:70ch}
+.pp-stats{margin:14px 0}.pp-sum{list-style:none;margin:0;padding:12px 16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px}
+.pp-sum li{display:grid}.pp-sum strong{font:800 1.5rem/1.2 var(--f-head);color:var(--c)}.pp-sum span{font-size:.84rem;color:var(--ink2)}
+.pp-note{margin:8px 0 0;font-size:.84rem;color:var(--mute)}
+.pp-per{margin-top:8px;font-size:.88rem}.pp-per summary{cursor:pointer;font-weight:600;color:var(--ink2)}.pp-per ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
+.pp-per li{display:flex;justify-content:space-between;gap:12px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}.pp-pl{font-weight:600}
+.pp-pills{margin:12px 0}
+.pp-body{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.pp-info{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.pp-chips{margin:0;display:flex;gap:8px;align-items:center}.pp-vs{color:var(--mute);font-size:.84rem}
+.pp-info>div{flex:1 1 260px;min-width:0}.pp-tip{margin:0 0 4px;color:var(--ink)}.pp-info .bn,.pp-body .bn{margin:0;font-size:.9rem}
+.pp-h{margin:18px 0 4px;font-size:1rem}.pp-sub{margin:0 0 8px;font-size:.86rem;color:var(--mute)}
+.pp-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.pp-list li{display:flex;gap:8px;align-items:center;justify-content:center;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.pp-id{margin-top:6px;padding-top:4px;border-top:1px solid var(--line)}.pp-pl2{margin:0 0 10px}
+.pp-ch{display:flex;gap:10px;flex-wrap:wrap}
+.pp-ans{appearance:none;flex:1 1 140px;background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:12px 16px;font:700 1.05rem var(--f-ui);cursor:pointer}
+.pp-ans:hover:not(:disabled){border-color:var(--acc);color:var(--acc)}.pp-ans:disabled{cursor:default;opacity:.6}
+.pp-ans.ok{opacity:1;border-color:var(--acc);background:var(--acc-soft);color:var(--acc)}.pp-ans.no{opacity:1;border-color:var(--bad);color:var(--bad)}
+.pp-fb{margin:10px 0;min-height:1.3em;font-size:.92rem;color:var(--ink)}
+.pp-audio-note{font-size:.84rem;color:var(--mute)}
+@media(pointer:coarse){.pp-ans,.pp-per summary{min-height:44px}}
+@media(max-width:700px){.pp-sum{gap:8px}.pp-sum strong{font-size:1.25rem}.pp-body{padding:14px}.pp-list{grid-template-columns:1fr 1fr}}
+
+/* Pronunciation Academy · part 3B: Word Stress, Sentence Stress & Intonation (prefix ps-, tokens only so dark mode follows) */
+.ps{margin-top:26px;padding-top:6px;border-top:1px solid var(--line)}
+.ps-sec{margin-top:6px}.ps-grp{margin:14px 0 4px;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.ps-grp h4{margin:0 0 4px;font:700 .98rem var(--f-head);color:var(--ink)}.ps-ar{color:var(--c,var(--acc));margin-left:4px}
+.ps-tip{margin:0 0 4px;color:var(--ink);font-size:.92rem}.ps-grp .bn{margin:0 0 10px;font-size:.9rem}.ps>.bn,.ps-sec>.bn{margin:0 0 6px;font-size:.9rem}
+.ps-set{list-style:none;margin:0 0 10px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ps-wd{display:grid;gap:4px;justify-items:center;text-align:center;padding:10px 8px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.ps-syl{display:flex;align-items:flex-end;justify-content:center;gap:6px;flex-wrap:wrap}
+.ps-sy{display:grid;justify-items:center;gap:3px}.ps-sy i{width:7px;height:7px;border-radius:50%;background:var(--line)}.ps-sy.on i{width:14px;height:14px;background:var(--c,var(--acc))}
+.ps-sy b{font:600 1.02rem var(--f-ui);color:var(--mute)}.ps-sy.on b{font-weight:800;color:var(--c,var(--acc))}
+.ps-wl{margin:0;font-size:.82rem;color:var(--mute)}.ps-ex{margin:0;font-size:.82rem;color:var(--ink2)}.ps-pb{padding:6px 14px;font-size:.86rem}
+.ps-sl{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ps-s{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.ps-line{display:flex;flex:1 1 280px;min-width:0;overflow-x:auto}
+.ps-w{flex:1 1 auto;min-width:2.8rem;display:grid;gap:2px;text-align:center}
+.ps-pt{position:relative;display:block;height:44px}.ps-pt svg{display:block;width:100%;height:100%;overflow:visible}
+.ps-pt path{fill:none;stroke:var(--mute);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
+.ps-w.st .ps-pt path{stroke:var(--c,var(--acc));stroke-width:2.5}.ps-w.nuc .ps-pt path{stroke:var(--c,var(--acc));stroke-width:4}
+.ps-pt i{position:absolute;left:50%;width:11px;height:11px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--c,var(--acc))}
+.ps-tx{font:500 .95rem var(--f-ui);color:var(--ink2);padding:0 4px;white-space:nowrap}.ps-w.st .ps-tx{font-weight:800;color:var(--c,var(--acc))}
+.ps-tx em{font-style:normal;margin-left:3px;font-weight:800}
+@media(pointer:coarse){.ps-pb{min-height:44px}}
+@media(max-width:700px){.ps-set{grid-template-columns:1fr 1fr}.ps-grp{padding:12px}.ps-tx{font-size:.88rem}}
+
+/* Pronunciation Academy · part 4A-1: Shadowing Studio prompts (prefix sh-, tokens only so dark mode follows) */
+.pn-p.pn-sh{display:block}.pn-p.pn-sh[hidden]{display:none}
+.sh-sp{display:inline-flex;align-items:center;gap:6px;margin:6px 0 4px;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--panel)}
+.sh-sl{padding:0 8px;font-size:.84rem;color:var(--mute)}
+.sh-sp button{border:0;border-radius:999px;padding:6px 14px;font:600 .88rem var(--f-ui);background:transparent;color:var(--ink2);cursor:pointer}
+.sh-sp button[aria-pressed=true]{background:var(--c,var(--acc));color:#fff}
+.sh-sp button:focus-visible,.sh-pb:focus-visible{outline:2px solid var(--c,var(--acc));outline-offset:2px}
+.sh-key{margin:6px 0 10px;font-size:.88rem;color:var(--ink2)}
+.sh-l{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.sh-p{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.sh-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}.sh-q{margin:0;font:700 .98rem var(--f-head);color:var(--ink)}
+.sh-m{display:grid;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.sh-ln{margin:0;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:flex-end}
+.sh-w{display:inline-grid;justify-items:center;gap:3px}.sh-w i{width:7px;height:7px;border-radius:50%;background:var(--line)}.sh-w.st i{width:13px;height:13px;background:var(--c,var(--acc))}
+.sh-w b{font:500 .98rem var(--f-ui);color:var(--ink2)}.sh-w.st b{font-weight:800;color:var(--c,var(--acc))}
+.sh-w.nuc b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}.sh-w em{font-style:normal;font-weight:800;color:var(--c,var(--acc));line-height:1}
+.sh-bn{margin:8px 0 10px;font-size:.9rem}.sh-pb{padding:6px 16px;font-size:.88rem}.sh-pb.on{background:var(--c,var(--acc));color:#fff}
+@media(pointer:coarse){.sh-pb,.sh-sp button{min-height:44px}}
+@media(max-width:700px){.pn-p.pn-sh{padding:18px 16px}.sh-p{padding:12px}.sh-w b{font-size:.9rem}}
+
+/* Pronunciation Academy · part 4A-2: Shadowing Studio Voice Recorder (prefix sh-, tokens only) */
+.sh-priv{margin:6px 0 4px;font-size:.88rem;color:var(--ink2)}
+.sh-cmp{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;align-items:start}.sh-col{min-width:0}
+.sh-rec{padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}.sh-rec[data-state=recording]{border-color:var(--c,var(--acc));box-shadow:0 0 0 2px var(--line)}
+.sh-rh{margin:0 0 8px;font:700 .88rem var(--f-head);color:var(--ink)}.sh-ra{display:flex;gap:8px;flex-wrap:wrap}
+.sh-rb{padding:6px 14px;font-size:.88rem}.sh-rb[hidden]{display:none}.sh-stop{background:var(--c,var(--acc));color:#fff}.sh-rb:disabled{opacity:.55}
+.sh-rb:focus-visible{outline:2px solid var(--c,var(--acc));outline-offset:2px}
+.sh-rpl audio{display:block;width:100%;margin-top:10px}.sh-rs{margin:8px 0 0;font-size:.84rem;color:var(--ink2)}
+@media(pointer:coarse){.sh-rb{min-height:44px}}
+@media(max-width:760px){.sh-cmp{grid-template-columns:1fr}}
+
+/* Pronunciation Academy · part 4B: overview shows four real numbers (tokens only) */
+.pn-ov ul{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:700px){.pn-ov ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Error & Revision Notebook · Step 1A (tokens only, so dark mode follows) */
+.nb-h{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:16px}.nb-h .ib{width:44px;height:44px;border-radius:12px;background:color-mix(in srgb,var(--c) 12%,var(--panel))}.nb-h .ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nb-t{flex:1 1 280px;min-width:0}.nb-t h1{margin:0 0 2px;font-family:var(--f-head)}.nb-t p{margin:0;color:var(--ink2);max-width:62ch}.nb .bn{font-family:var(--f-bn);color:var(--ink2)}
+.nb-ov{border-left:4px solid var(--c);padding:14px 20px}.nb-ov ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.nb-ov li{display:grid;gap:0}.nb-ov strong{font:800 1.6rem/1.2 var(--f-head);color:var(--c)}.nb-ov li span{font-size:.84rem;color:var(--ink2)}
+.nb-body h2{margin:0 0 10px;font:700 1.05rem var(--f-head)}
+.nb-empty{text-align:center;padding:22px 12px;border:1px dashed var(--line);border-radius:12px}.nb-empty h2{margin-bottom:6px}.nb-empty p{margin:0 auto 10px;max-width:52ch;color:var(--ink2)}
+.nb-l{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.nb-sk{font:600 .72rem/1 var(--f-ui);padding:4px 9px;border-radius:99px;background:color-mix(in srgb,var(--c,var(--acc)) 13%,var(--panel));color:var(--c,var(--acc))}.nb-more{margin:10px 0 0;font-size:.84rem;color:var(--mute)}
+.nb-b{display:inline-flex;align-items:center;gap:6px;border-radius:10px;padding:9px 16px;font:600 .9rem/1.2 var(--f-ui);cursor:pointer;border:1px solid transparent;white-space:nowrap}.nb-b.pri{background:var(--acc);color:var(--acc-ink);box-shadow:0 1px 2px rgba(79,70,229,.3)}.nb-b.pri:hover{background:var(--acc-h)}.nb-b.ghost{background:var(--panel);color:var(--ink2);border-color:var(--line)}.nb-b.ghost:hover{background:var(--chip);color:var(--ink)}.nb-b:focus-visible,.nb-x:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.nb-modal{width:min(560px,94vw);max-height:90vh;padding:0;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);box-shadow:0 20px 50px rgba(15,23,42,.25);overflow:hidden}.nb-modal[open]{display:flex;flex-direction:column}.nb-modal::backdrop{background:rgba(15,23,42,.55)}
+.nb-form{display:flex;flex-direction:column;min-height:0}.nb-mh{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid var(--line)}.nb-mh h2{margin:0;font:700 1.1rem var(--f-head)}.nb-x{background:none;border:0;color:var(--mute);width:32px;height:32px;padding:0;border-radius:8px;font-size:18px;cursor:pointer}.nb-x:hover{background:var(--chip);color:var(--ink)}
+.nb-mb{padding:6px 22px 18px;overflow:auto}.nb-mb label{display:block;margin:14px 0 5px;font-size:.82rem;font-weight:600;color:var(--ink2)}.nb-mb label small{font-weight:400;color:var(--mute)}.nb-mb textarea{min-height:4.5rem;resize:vertical}
+.nb-mf{display:flex;justify-content:flex-end;gap:8px;padding:14px 22px;border-top:1px solid var(--line);background:var(--bg)}.nb-mf [role=alert]{margin:0 auto 0 0;color:var(--bad);font-size:.85rem;font-weight:600;align-self:center}
+/* Step 1B: row status, actions, delete confirmation */
+.nb-st{font:600 .72rem/1 var(--f-ui);padding:4px 9px;border-radius:99px;border:1px solid var(--line);color:var(--ink2);background:var(--panel)}.nb-st.ok{color:var(--good,var(--acc));border-color:currentColor}
+.nb-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.nb-b.sm{padding:6px 12px;font-size:.82rem}.nb-b.dng{color:var(--bad)}.nb-b.dng:hover{background:var(--chip);color:var(--bad)}.nb-b.dng-pri{background:var(--bad);color:#fff;border-color:transparent}.nb-b.dng-pri:focus-visible{outline:2px solid var(--bad);outline-offset:2px}.nb-conf .nb-mb p{margin:14px 0 0;overflow-wrap:anywhere}
+/* Step 2A: filter pills + search */
+.nb-fc{display:grid;gap:10px;margin-bottom:14px}.nb-fc[hidden]{display:none}.nb-pills{display:flex;flex-wrap:wrap;gap:6px}.nb-pill{border:1px solid var(--line);background:var(--panel);color:var(--ink2);border-radius:99px;padding:6px 13px;font:600 .82rem/1.2 var(--f-ui);cursor:pointer}.nb-pill:hover{background:var(--chip);color:var(--ink)}.nb-pill[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}.nb-pill:focus-visible{outline:2px solid var(--acc);outline-offset:2px}.nb-q{width:100%;max-width:420px}.nb-cnt{margin:-4px 0 10px;font-size:.84rem;color:var(--mute)}
+/* Step 2B: error cards */
+.nb{--nb-good:#047857}:root[data-theme=dark] .nb{--nb-good:#6ee7b7}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .nb{--nb-good:#6ee7b7}}
+.nb-r{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--c,var(--acc));border-radius:12px;padding:12px 16px 12px;box-shadow:var(--sh)}.nb-r.is-mastered{border-left-color:var(--nb-good)}
+.nb-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:.76rem;color:var(--mute)}.nb-meta>*{white-space:nowrap}.nb-src{padding:3px 8px;border-radius:6px;background:var(--chip);color:var(--ink2);font-weight:600}.nb-rc{font-weight:600;color:var(--ink2)}.nb-dt{color:var(--mute)}.nb-dt+.nb-dt::before{content:"\00b7";margin-right:8px}.nb-rc+.nb-dt{margin-left:auto}
+.nb-st.rev{background:var(--warn-bg);color:var(--warn);border-color:transparent}.nb-st.ok{background:color-mix(in srgb,var(--nb-good) 14%,var(--panel));color:var(--nb-good);border-color:transparent}
+.nb-ti{margin:8px 0 10px;font:700 1.02rem/1.35 var(--f-head);color:var(--ink);overflow-wrap:anywhere}
+.nb-cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px}.nb-cmp.solo{grid-template-columns:1fr}.nb-cmp>div{border-radius:10px;padding:10px 12px;border:1px solid transparent;min-width:0}.nb-cmp p{margin:4px 0 0;font-size:.95rem;line-height:1.5;color:var(--ink);overflow-wrap:anywhere;white-space:pre-wrap}
+.nb-bad{background:color-mix(in srgb,var(--bad) 9%,var(--panel));border-color:color-mix(in srgb,var(--bad) 35%,var(--line))!important;border-left:4px solid var(--bad)!important}.nb-bad .nb-lb{color:var(--bad)}
+.nb-good{background:color-mix(in srgb,var(--nb-good) 10%,var(--panel));border-color:color-mix(in srgb,var(--nb-good) 35%,var(--line))!important;border-left:4px solid var(--nb-good)!important}.nb-good .nb-lb{color:var(--nb-good)}.nb-good p{font-weight:600}
+.nb-lb{display:block;font:700 .7rem/1 var(--f-ui);letter-spacing:.05em;text-transform:uppercase}
+.nb-note{margin:10px 0 0;padding:9px 12px;border-radius:10px;background:color-mix(in srgb,var(--c,var(--acc)) 7%,var(--panel));border:1px solid color-mix(in srgb,var(--c,var(--acc)) 22%,var(--line));font-family:var(--f-bn);font-size:.95rem;line-height:1.7;color:var(--ink2);overflow-wrap:anywhere;white-space:pre-wrap}.nb-note .nb-lb{margin-bottom:4px;color:var(--c,var(--acc));font-family:var(--f-ui)}.nb-note[lang=bn]{line-height:1.85}
+@media(max-width:560px){.nb-cmp{grid-template-columns:1fr}.nb-rc+.nb-dt{margin-left:0}}
+@media(max-width:700px){.nb-q{max-width:none}.nb-ov ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.nb-ov strong{font-size:1.3rem}.nb-h>.nb-b{width:100%;justify-content:center}}
+@media(pointer:coarse){.nb-b,.nb-b.sm,.nb-pill{min-height:44px}}
+
+/* Pronunciation -> Notebook · Step 3A */
+.pn-nb{padding:6px 12px;font-size:.84rem}.pn-nb[hidden]{display:none}
+.pn-nbm{font:600 .84rem var(--f-ui);color:var(--acc);margin-left:8px}.pn-nbm.bad{color:var(--bad)}
+.pp-nb{margin:6px 0 10px}@media(pointer:coarse){.pn-nb{min-height:44px}}
+
+/* Error & Revision Notebook · Step 4A (Revision Quiz; tokens only) */
+.nb-tabs{display:flex;gap:6px;margin:14px 0 10px}.nb [hidden]{display:none!important}
+.nbq-start,.nbq-done{text-align:center;padding:14px 8px}.nbq-start p,.nbq-done p{max-width:52ch;margin:0 auto 12px;color:var(--ink2)}
+.nbq-sel{display:inline-grid;gap:4px;margin:0 auto 14px;text-align:left;font-weight:600;font-size:.88rem;color:var(--ink2)}.nbq-sel select{min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit}
+.nbq-p{margin-bottom:12px}.nbq-pt{display:flex;justify-content:space-between;font-size:.84rem;font-weight:600;color:var(--ink2);margin-bottom:6px}
+.nbq-bar{height:8px;border-radius:99px;background:var(--chip);overflow:hidden}.nbq-bar i{display:block;height:100%;background:var(--c,var(--acc));border-radius:99px;transition:width .2s}
+.nbq-c{border:1px solid var(--line);border-left:4px solid var(--c,var(--acc));border-radius:12px;background:var(--panel);padding:14px 16px}.nbq-c .nb-ti{margin:8px 0 10px;outline:none}
+.nbq-c .nb-bad,.nbq-c .nb-good{margin-top:8px}
+.nbq-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.nbq-start .nbq-acts,.nbq-done .nbq-acts{justify-content:center}.nbq-leave{margin-top:10px}
+.nbq-done h2{outline:none}.nbq-sum{list-style:none;display:flex;justify-content:center;gap:12px;padding:0;margin:0 0 14px}.nbq-sum li{min-width:110px;padding:10px;border:1px solid var(--line);border-radius:12px;display:grid}.nbq-sum strong{font-size:1.5rem}.nbq-sum span{font-size:.82rem;color:var(--ink2)}
+@media(max-width:700px){.nbq-acts .nb-b:not(.sm){flex:1 1 100%;justify-content:center}}
+
+/* Vocabulary Bank Progress: drill-down, quick actions, reset */
+.vocab button.vstat{appearance:none;font:inherit;text-align:left;color:var(--ink);cursor:pointer;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:var(--sh);transition:border-color .15s,background .15s,box-shadow .15s}
+.vocab button.vstat:hover{background:var(--panel);border-color:color-mix(in srgb,var(--acc) 40%,var(--line))}
+.vocab button.vstat:focus-visible,.vocab .pw select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.vocab button.vstat.on{background:var(--acc-soft);border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.vocab .vstat span{display:block}
+.vm-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}.vm-top h2{margin:0}
+.vocab .vbtn.danger{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,var(--line))}.vocab .vbtn.danger:hover{background:color-mix(in srgb,var(--bad) 10%,var(--panel));color:var(--bad)}
+.vdrill{margin:16px 0 0;text-align:left}.vdrill:focus{outline:none}.vdrill h2{margin-bottom:10px}
+.pwl{list-style:none;margin:0;padding:0;display:grid}
+.pw{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px 16px;padding:12px 0;border-top:1px solid var(--line)}.pw:first-child{border-top:0}
+.pw-main{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;min-width:0}.pw .hw{font-weight:700}.pw .bn{color:var(--ink2)}
+.pw-meta{display:flex;align-items:center;gap:10px}.pw-rev{font-size:.82rem;color:var(--mute);white-space:nowrap}
+.pw-act{display:flex;align-items:center;gap:8px}.pw-act select{width:auto;padding:5px 26px 5px 8px;font-size:.85rem;background:var(--bg)}
+.vdrill .vrow{margin-top:12px}
+.vwarn{margin:8px 0 12px;padding-left:20px}.vwarn li{margin:2px 0}
+@media(max-width:700px){.pw{grid-template-columns:1fr}.pw-act{flex-wrap:wrap}}
+
+/* App icon badge (sidebar) and the Settings "App Icon Theme" picker */
+.brand b.bsvg{display:block;width:38px;height:38px;min-width:0;padding:0;background:none;box-shadow:none;border-radius:0}
+.brand b.bsvg svg{display:block;width:100%;height:100%}
+.ict{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin:0 0 6px}
+.ic-grp h3{margin:14px 0 8px;font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;color:var(--mute)}
+.ic-opt{display:flex;align-items:center;gap:12px;margin:0;padding:10px 14px 10px 10px;border:1px solid var(--line);border-radius:12px;cursor:pointer;background:var(--panel);font-weight:600}
+.ic-opt:hover{border-color:color-mix(in srgb,var(--acc) 40%,var(--line))}
+.ic-opt:has(input:checked){border-color:var(--acc);background:var(--acc-soft);box-shadow:0 0 0 1px var(--acc)}
+.ic-opt:has(input:focus-visible){outline:2px solid var(--acc);outline-offset:2px}
+.ic-opt input{position:absolute;opacity:0;width:1px;height:1px}
+.ic-prev{display:block;width:64px;height:64px;flex:none}.ic-prev svg{display:block;width:100%;height:100%}
+.ic-name em{display:block;font-style:normal;font-weight:500;font-size:.78rem;color:var(--mute)}

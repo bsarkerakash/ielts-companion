@@ -4,9 +4,11 @@
   "private": true,
   "scripts": {
     "sync": "powershell -NoProfile -ExecutionPolicy Bypass -File sync-www.ps1 && cap sync android",
-    "android": "npm run sync && cap open android"
+    "android": "npm run sync && cap open android",
+    "capacitor:sync:after": "node native/apply-android.mjs"
   },
   "dependencies": {
+    "@capacitor-community/text-to-speech": "8.0.2",
     "@capacitor/android": "^8.7.1",
     "@capacitor/core": "^8.7.1"
   },

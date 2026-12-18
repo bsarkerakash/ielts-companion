@@ -199,3 +199,20 @@ test('answer interfaces: markup per answer kind (original markup kept for choice
 // Stage 2: Reading Test 2 content tests (run here so one command covers everything).
 await import('./reading-02.mjs');
 await import('./grammar.mjs');
+await import('./bands.mjs');
+await import('./planner.mjs');
+await import('./planner-summary.mjs');
+await import('./planner-recommend.mjs');
+await import('./planner-regen.mjs');
+await import('./planner-timer.mjs');
+await import('./planner-sessions.mjs');
+await import('./planner-week.mjs');
+await import('./pron-audio.mjs');
+await import('./pron-data.mjs');
+await import('./pron-board.mjs');
+await import('./pron-guide.mjs');
+await import('./pron-pairs.mjs');
+await import('./pron-stress.mjs');
+await import('./pron-shadow.mjs');
+await import('./pron-recorder.mjs');
+await import('./pron-overview.mjs');

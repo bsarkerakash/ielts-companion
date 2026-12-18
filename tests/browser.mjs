@@ -106,7 +106,7 @@ async function scenario() {
 const delta = (a, b) => Object.fromEntries(b.map(m => [m.id, m.frequency - (a.find(x => x.id === m.id)?.frequency || 0)]).filter(([, d]) => d));
 
 // listening/writing/speaking now share the redesigned module hub, so they are no longer byte-identical to the previous version
-const STATIC_ROUTES = ['mocks', 'masterclass', 'planner', 'bands', 'library', 'analytics'];
+const STATIC_ROUTES = ['mocks', 'masterclass', 'planner', 'library', 'analytics'];
 const staticPages = async () => {
   const out = {};
   for (const r of STATIC_ROUTES) { await page.goto(`${BASE}/#${r}`); await page.waitForSelector('#view h1'); await page.waitForTimeout(150); out[r] = await page.$eval('#view', e => e.innerHTML) }
