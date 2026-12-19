@@ -1,8 +1,9 @@
 import * as DB from './db.js';
 import {bandRound} from './bands-core.js';
+import {bandStepperHtml,bindBandSteppers,snapBand} from './band-stepper.js';
 import {MOCKS} from './bank.js';
 import {library,resetLibraryUi} from './library.js';
-import {iconById,getIconId,setIconId,iconAccent,ICONS,DEFAULT_ICON} from './appicon.js';
+import {iconById,getIconId,setIconId,getIconBg,setIconBg,ICON_SURFACES,iconAccent,ICONS,DEFAULT_ICON,scoreCode} from './appicon.js';
 import {init as initNav,go} from './nav.js';
 import {notebook as errorNotebook} from './notebook-core.js';
 const $=(s,r=document)=>r.querySelector(s);
@@ -12,12 +13,22 @@ const debounce=(f,ms)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>f(
 const dayKey=d=>new Date(d).toLocaleDateString('en-CA');
 const MODS=['listening','reading','writing','speaking'];
 // Official rule: mean of four module bands, rounded to nearest half band (x.25 -> x.5, x.75 -> next whole).
-// Sidebar badge = live SVG: the chosen icon (style + colour, Settings) + target band and progress arc (Profile).
+// Sidebar badge = live SVG: the chosen icon (style + colour + dark/white background, Settings) + target band and progress arc (Profile).
 let lastTarget=0;
-const badge=p=>{if(p)lastTarget=+p.target||0;const b=document.querySelector('.brand b');if(b){b.classList.add('bsvg');b.innerHTML=iconById(getIconId(),{score:lastTarget,text:false});b.title=lastTarget?'Target band '+lastTarget.toFixed(1):'Target band not set'}};
+const badge=p=>{if(p){lastTarget=+p.target||0;syncLauncher()}const b=document.querySelector('.brand b');if(b){b.classList.add('bsvg');b.innerHTML=iconById(getIconId(),{score:lastTarget,text:false,surface:getIconBg()});b.title=lastTarget?'Target band '+lastTarget.toFixed(1):'Target band not set'}};
 // Android app only: the native AppIcon plugin swaps the home-screen icon. In a browser it does not exist.
 const nativeIcon=()=>globalThis.Capacitor?.isNativePlatform?.()?globalThis.Capacitor.Plugins?.AppIcon:null;
-async function applyLauncherIcon(id){const P=nativeIcon();if(!P?.setIcon)return 'web';const{style,theme}=ICONS[id]||ICONS[DEFAULT_ICON];try{await P.setIcon({id,style,theme});return 'ok'}catch{return 'fail'}}
+// The home-screen icon shows the target band too: one pre-drawn icon per half band (4.0-9.0) plus "not set", so the plugin gets {score}.
+// 'iconApplied' remembers what is on the home screen, so nothing is switched unless the icon or the target really changed.
+// The key gets a '|white' tail only for the white background, so installs that never touch it keep their old 'id|score' value and are not re-applied.
+const appliedKey=id=>id+'|'+scoreCode(lastTarget)+(getIconBg()==='white'?'|white':'');
+async function applyLauncherIcon(id){const P=nativeIcon();if(!P?.setIcon)return 'web';const{style,theme}=ICONS[id]||ICONS[DEFAULT_ICON],score=scoreCode(lastTarget),bg=getIconBg();
+  try{await P.setIcon({id,style,theme,score,bg});try{localStorage.setItem('iconApplied',appliedKey(id))}catch{}return 'ok'}catch{return 'fail'}}
+let launcherTimer=0;
+function syncLauncher(now){if(!nativeIcon())return;clearTimeout(launcherTimer);
+  const run=()=>{let last=null;try{last=localStorage.getItem('iconApplied')}catch{}const id=getIconId();if(last!==appliedKey(id))applyLauncherIcon(id)};
+  if(now)run();else launcherTimer=setTimeout(run,2000)} // wait while the target is still being typed
+if(typeof document!=='undefined')document.addEventListener('visibilitychange',()=>{if(document.hidden)syncLauncher(true)});
 const PLAN=[['listening','Listening','About 30 min + transfer time where applicable'],['reading','Reading','60 min'],['writing','Writing','60 min'],['speaking','Speaking','11–14 min']];
 const ready=()=>MOCKS.filter(m=>MODS.every(k=>m[k]));
 const results=async()=>(await DB.all('attempts')).filter(a=>typeof a.band==='number'&&a.date).sort((a,b)=>b.date.localeCompare(a.date));
@@ -65,7 +76,9 @@ const SECTIONS=[
 ['settings','Settings & Backup',1]];
 
 const PROFILE0={id:'me',name:'',target:8,examDate:'',dailyMinutes:60,dailyWords:10,selfL:'',selfR:'',selfW:'',selfS:'',strengths:'',weaknesses:'',goals:''};
-const getProfile=async()=>({...PROFILE0,...(await DB.get('profile','me'))});
+// Older versions let people type any number (8.6, 7.3). Show and use the nearest half band; the file is only rewritten when the person saves.
+const getProfile=async()=>{const q={...PROFILE0,...(await DB.get('profile','me'))};const t=snapBand(q.target);q.target=t===null?'':t;
+  for(const k of ['selfL','selfR','selfW','selfS']){const v=snapBand(q[k],0,9);q[k]=v===null?'':v}return q};
 
 const GROUPS=[['Learning','dashboard listening reading writing speaking'],['Masterclass','masterclass tips pronunciation vocabulary grammar'],['Personal development','tutor notebook planner analytics'],['Examination','mocks history bands'],['Personal','library profile settings']];
 const ICON={dashboard:'M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z',listening:'M4 15v-3a8 8 0 0116 0v3M4 14h3v6H4zM17 14h3v6h-3z',reading:'M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zv14',writing:'M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3',speaking:'M9 6a3 3 0 016 0v5a3 3 0 01-6 0zM5 11a7 7 0 0014 0M12 18v3',masterclass:'M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5',pronunciation:'M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4',vocabulary:'M4 8h12v12H4zM8 4h12v12',tips:'M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0012 3z',grammar:'M4 6h16M4 12h10M4 18h7M15 17l2 2 4-5',tutor:'M4 5h16v11H9l-5 4z',notebook:'M6 3h13v18H6zM10 8h5M10 12h5M3 7h3M3 17h3',planner:'M4 6h16v15H4zM4 10h16M8 3v5M16 3v5',analytics:'M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6',mocks:'M12 8v5l3 2M12 5a8 8 0 100 16 8 8 0 000-16zM9 2h6',history:'M4 12a8 8 0 103-6L4 8M4 3v5h5M12 8v4l3 2',bands:'M4 18a8 8 0 1116 0M12 18l4-5',library:'M5 4v16M10 4v16M14 5l5 15',profile:'M12 4a4 4 0 100 8 4 4 0 000-8zM4 21c1-8 15-8 16 0',settings:'M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6'};
@@ -117,7 +130,7 @@ async function dashboard(el){
   const tile=m=>{const t=of(m),avg=t.length?t.reduce((s,x)=>s+x.band,0)/t.length:null,soon=m!=='reading';return `<section class="card tile ${m}"><h3><span class="ib">${icon(m)}</span>${cap(m)}${soon?'<small class="soonpill">Soon</small>':''}</h3><p class="avg">${avg!=null?avg.toFixed(1):'—'}<small>average</small>${target?`<span class="tgt">Target ${target.toFixed(1)}</span>`:''}</p>${scale(avg)}<p class="mute help">${t.length?`${t.length} test${t.length>1?'s':''} saved.`:soon?'':'No tests yet.'}${soon?' Practice is not built yet.':''}</p><a class="btn pb" href="#${m}">Practice →</a><a class="tlink" href="#tips-${m}">Tips &amp; Tricks for ${cap(m)}</a></section>`};
   const activity=[...tests.map(t=>[t.date.slice(0,10),`${esc(cap(t.module||'test'))} test, band ${t.band}`]),...ses.map(s=>[s.day,`${esc(cap(s.area))} study, ${s.minutes} min`])].sort((x,y)=>y[0].localeCompare(x[0])).slice(0,6);
   el.innerHTML=`<header class="head"><div class="hl"><h1>${p.name?`Welcome back, ${esc(p.name)}!`:'Welcome!'}</h1><div class="hmeta"><span class="streak" title="Consecutive days with a logged study session"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 01-10 0c0-2 1-3 2-4 .3 1.5 1 2 2 2-.5-3 .5-5 1-8z"/></svg>${streak} day study streak</span>${left>0?`<span class="mute">${left} days until your exam</span>`:left===0?'<span class="mute">Your exam is today</span>':''}</div></div>
-   <form id="gf" class="gctl"><label>Target band<input id="gt" type="number" min="4" max="9" step="0.5" value="${target||''}" placeholder="Not set"></label><label>Exam date<input id="gd" type="date" value="${esc(p.examDate)}"></label><button>Save</button></form></header>
+   <form id="gf" class="gctl"><label>Target band${bandStepperHtml({id:'gt',value:target,label:'Target band'})}</label><label>Exam date<input id="gd" type="date" value="${esc(p.examDate)}"></label><button>Save</button></form></header>
   ${mockCard([...tests].reverse())}
   <h2>Individual module practice</h2><div class="tiles">${MODS.map(tile).join('')}</div>
   <div class="dash">
@@ -137,6 +150,7 @@ async function dashboard(el){
     box.innerHTML=`<div class="month"><button class="alt" data-s="-1" aria-label="Previous month">‹</button><b>${f.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</b><button class="alt" data-s="1" aria-label="Next month">›</button></div><div class="cal">${'MTWTFSS'.split('').map(x=>`<i>${x}</i>`).join('')}${'<span></span>'.repeat((f.getDay()+6)%7)}${[...Array(new Date(y,mo+1,0).getDate())].map((_,i)=>{const k=`${y}-${pad(mo+1)}-${pad(i+1)}`;return `<span class="${studied.has(k)?'on ':''}${k===today?'now ':''}${k===p.examDate?'exam':''}" title="${k}">${i+1}</span>`}).join('')}</div>`;
     box.querySelectorAll('button').forEach(b=>b.onclick=()=>{shift+=+b.dataset.s;drawCal();box.querySelector(`[data-s="${b.dataset.s}"]`).focus()})};
   drawCal();
+  bindBandSteppers(el);
   $('#gf').onsubmit=async e=>{e.preventDefault();await DB.put('profile',{...await getProfile(),target:$('#gt').value===''?'':+$('#gt').value,examDate:$('#gd').value});toast('Goals saved.');dashboard(el)};
   $('#sf').onsubmit=async e=>{e.preventDefault();const m=Math.round(+$('#smin').value);if(!(m>=1&&m<=720))return toast('Enter minutes between 1 and 720.','err');
     await DB.put('sessions',{day:dayKey(Date.now()),area:$('#sm').value,minutes:m,note:$('#sn').value.trim()});toast('Session saved.');dashboard(el)};
@@ -146,13 +160,16 @@ async function dashboard(el){
 async function profile(el){
   const p=await getProfile();
   const f=(k,l,t='text',x='')=>`<div><label for="${k}">${l}</label><input id="${k}" data-k="${k}" type="${t}" value="${esc(p[k])}" ${x}></div>`;
+  const band=(k,l,min,max,start)=>`<div><label for="${k}">${l}</label>${bandStepperHtml({id:k,k,value:p[k],min,max,start,label:l})}</div>`;
   const ta=(k,l)=>`<label for="${k}">${l}</label><textarea id="${k}" data-k="${k}">${esc(p[k])}</textarea>`;
   el.innerHTML=`<h1>My Profile</h1><p class="mute">Changes save automatically. <span id="st" class="tag">Saved</span></p>
-  <div class="card"><h2>Goals</h2><div class="row">${f('name','Name')}${f('target','Target band (optional)','number','min="4" max="9" step="0.5"')}${f('examDate','Exam date (optional)','date')}${f('dailyMinutes','Daily study minutes','number','min="5" max="720"')}${f('dailyWords','Daily new words','number','min="0" max="100"')}</div>${ta('goals','Personal study goals')}</div>
-  <div class="card"><h2>Your own level estimate</h2><p class="mute">Self-reported starting point. Test-based estimates are stored separately.</p><div class="row">${['L','R','W','S'].map(k=>f('self'+k,{L:'Listening',R:'Reading',W:'Writing',S:'Speaking'}[k],'number','min="0" max="9" step="0.5"')).join('')}</div>${ta('strengths','Strengths')}${ta('weaknesses','Weaknesses')}</div>`;
+  <div class="card"><h2>Goals</h2><div class="row">${f('name','Name')}${band('target','Target band (optional)',4,9,7)}${f('examDate','Exam date (optional)','date')}${f('dailyMinutes','Daily study minutes','number','min="5" max="720"')}${f('dailyWords','Daily new words','number','min="0" max="100"')}</div>${ta('goals','Personal study goals')}</div>
+  <div class="card"><h2>Your own level estimate</h2><p class="mute">Self-reported starting point. Test-based estimates are stored separately.</p><div class="row">${['L','R','W','S'].map(k=>band('self'+k,{L:'Listening',R:'Reading',W:'Writing',S:'Speaking'}[k],0,9,5)).join('')}</div>${ta('strengths','Strengths')}${ta('weaknesses','Weaknesses')}</div>`;
   const save=debounce(async()=>{try{await DB.put('profile',p);badge(p);$('#st').textContent='Saved'}catch(e){$('#st').textContent='Not saved';toast('Could not save: '+e.message,'err')}},400);
+  bindBandSteppers(el);
   el.oninput=e=>{const k=e.target.dataset.k;if(!k)return;let v=e.target.value;
-    if(e.target.type==='number'){if(v==='')v='';else{v=+v;const lo=+e.target.min,hi=+e.target.max;if(isNaN(v)||v<lo||v>hi){e.target.setCustomValidity('Out of range');return}}}
+    if(e.target.dataset.band!==undefined)v=v===''?'':+v; // band stepper: always a valid half band
+    else if(e.target.type==='number'){if(v==='')v='';else{v=+v;const lo=+e.target.min,hi=+e.target.max;if(isNaN(v)||v<lo||v>hi){e.target.setCustomValidity('Out of range');return}}}
     e.target.setCustomValidity('');p[k]=v;$('#st').textContent='Saving…';save()};
 }
 
@@ -163,8 +180,8 @@ async function settings(el){
   const th=localStorage.getItem('theme')||'auto';
   el.innerHTML=`<h1>Settings &amp; Backup</h1>
   <div class="card"><h2>Appearance</h2><label for="th">Theme</label><select id="th">${['auto','light','dark'].map(t=>`<option ${t===th?'selected':''}>${t}</option>`).join('')}</select></div>
-  <div class="card"><h2>App Icon</h2><div role="radiogroup" aria-label="App icon">${['Classic','Minimal','Bubble'].map(g=>`<div class="ic-grp"><h3>${g}</h3><div class="ict">${Object.entries(ICONS).filter(([,v])=>v.group===g).map(([k,v])=>`<label class="ic-opt"><input type="radio" name="ict" value="${k}"${k===getIconId()?' checked':''} aria-label="${g} — ${v.label}"><span class="ic-prev">${iconById(k,{score:+prof.target||0})}</span><span class="ic-name">${v.label}${k===DEFAULT_ICON?' <em>Default</em>':v.note?` <em>${v.note}</em>`:''}</span></label>`).join('')}</div></div>`).join('')}</div>
-   <p class="mute">Pick one of 7 icons: Classic (cap, score and name), Minimal (ring and score only) or Bubble (speech-bubble ring with cap, score and name). The sidebar badge and these previews show your target band (${+prof.target?(+prof.target).toFixed(1):'not set'}) and update when you change it in <a href="#profile">Profile</a>. On Android the home-screen icon switches too; it always shows 8.0.</p></div>
+  <div class="card"><h2>App Icon</h2><div class="ic-bg" role="radiogroup" aria-label="Icon background"><span class="ic-bg-l">Background</span>${Object.entries(ICON_SURFACES).map(([b,v])=>`<label class="ic-bgopt"><input type="radio" name="icbg" value="${b}"${b===getIconBg()?' checked':''}><span>${v.label}</span></label>`).join('')}</div><div role="radiogroup" aria-label="App icon">${['Classic','Minimal','Bubble'].map(g=>`<div class="ic-grp"><h3>${g}</h3><div class="ict">${Object.entries(ICONS).filter(([,v])=>v.group===g).map(([k,v])=>`<label class="ic-opt"><input type="radio" name="ict" value="${k}"${k===getIconId()?' checked':''} aria-label="${g} — ${v.label}"><span class="ic-prev">${iconById(k,{score:+prof.target||0,surface:getIconBg()})}</span><span class="ic-name">${v.label}${k===DEFAULT_ICON?' <em>Default</em>':v.note?` <em>${v.note}</em>`:''}</span></label>`).join('')}</div></div>`).join('')}</div>
+   <p class="mute">Pick one of 7 icons: Classic (cap, score and name), Minimal (ring and score only) or Bubble (speech-bubble ring with cap, score and name), on a dark or a white background. The sidebar badge and these previews show your target band (${+prof.target?(+prof.target).toFixed(1):'not set'}) and update when you change it in <a href="#profile">Profile</a>. On Android the home-screen icon switches too and shows your target band.</p></div>
   <div class="grid"><div class="card"><h2>Backup</h2><p class="mute">Last backup: ${bk?new Date(bk.value).toLocaleString():'never'}</p><button id="ex">Download backup file</button>
    <label for="im">Restore from a backup file</label><input id="im" type="file" accept=".json,application/json"><p class="mute">Restoring replaces all current data. Download a backup first.</p></div>
   <div class="card"><h2>Storage</h2><p>${est?`${(est.usage/1048576).toFixed(2)} MB used`:'Usage unavailable'}</p><p class="mute">Protected from automatic clearing: <strong>${persisted?'yes':'not yet'}</strong></p>${persisted?'':'<button id="ps" class="alt">Request protection</button>'}</div>
@@ -173,16 +190,20 @@ async function settings(el){
   <div class="card"><h2>Erase everything</h2><p class="mute">This permanently deletes all learning history on this device. Type DELETE to enable the button.</p><div class="row"><input id="cf" aria-label="Type DELETE" autocomplete="off"><button id="cl" class="danger" disabled>Erase all data</button></div></div>
   <p class="mute">Note: audio recordings are not part of the backup file yet. That arrives with the Speaking module in Stage 2.</p>`;
   $('#th').onchange=e=>{localStorage.setItem('theme',e.target.value);applyTheme()};
-  el.querySelectorAll('input[name=ict]').forEach(r=>r.onchange=async()=>{setIconId(r.value);badge();document.documentElement.dataset.ic=iconAccent(r.value)==='mint'?'mint':'';const x=await applyLauncherIcon(r.value);
-    toast(x==='ok'?'Icon updated! It may take a moment to refresh on your home screen.':x==='web'?'Icon saved. The home-screen icon changes in the Android app.':'Icon saved in the app, but the home-screen icon could not be changed on this device.',x==='fail'?'err':'')});
+  const iconToast=x=>toast(x==='ok'?'Icon updated! It may take a moment to refresh on your home screen.':x==='web'?'Icon saved. The home-screen icon changes in the Android app.':'Icon saved in the app, but the home-screen icon could not be changed on this device.',x==='fail'?'err':'');
+  el.querySelectorAll('input[name=ict]').forEach(r=>r.onchange=async()=>{setIconId(r.value);badge();document.documentElement.dataset.ic=iconAccent(r.value)==='mint'?'mint':'';iconToast(await applyLauncherIcon(r.value))});
+  // Dark / White background: redraw every preview in place (no page rebuild), then switch the home-screen icon.
+  el.querySelectorAll('input[name=icbg]').forEach(r=>r.onchange=async()=>{setIconBg(r.value);badge();
+    el.querySelectorAll('.ic-opt').forEach(l=>{l.querySelector('.ic-prev').innerHTML=iconById(l.querySelector('input').value,{score:+prof.target||0,surface:r.value})});
+    iconToast(await applyLauncherIcon(getIconId()))});
   $('#ps')&&($('#ps').onclick=async()=>{const ok=await navigator.storage?.persist?.();toast(ok?'Storage protected.':'The browser declined. Back up regularly instead.',ok?'':'err');settings(el)});
   $('#ex').onclick=async()=>{try{const d=await DB.exportAll();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));
     a.download=`ielts-companion-backup-${dayKey(Date.now())}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e4);await DB.put('kv',{id:'lastBackup',value:d.exportedAt});toast('Backup downloaded.');settings(el)}catch(e){toast('Backup failed: '+e.message,'err')}};
   $('#im').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());
     if(!confirm(`Replace all current data with this backup (exported ${d.exportedAt||'unknown date'})?`)){e.target.value='';return}
-    await DB.importAll(d);toast('Backup restored.');settings(el)}catch(err){toast(err instanceof SyntaxError?'That file is not valid JSON.':err.message,'err');e.target.value=''}};
+    await DB.importAll(d);badge(await getProfile());toast('Backup restored.');settings(el)}catch(err){toast(err instanceof SyntaxError?'That file is not valid JSON.':err.message,'err');e.target.value=''}};
   $('#cf').oninput=e=>$('#cl').disabled=e.target.value!=='DELETE';
-  $('#cl').onclick=async()=>{await DB.clearAll();toast('All data erased.');settings(el)};
+  $('#cl').onclick=async()=>{await DB.clearAll();badge(await getProfile());toast('All data erased.');settings(el)};
 }
 
 function pending(el,[,label,stage,desc]){

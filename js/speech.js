@@ -23,10 +23,30 @@ export function stop(){
   if(n)n.stop().catch(()=>{});else if(web)speechSynthesis.cancel();
 }
 
-const sayNative=async(n,text,lang,rate)=>{
-  try{await n.speak({text,lang,rate})}
-  catch(e){if(lang==='en-US')throw e;await n.speak({text,lang:'en-US',rate})} // accent not installed
+// Android: the plugin only calls tts.setLanguage(), which many engines ignore (they keep their default voice, often en-US or the
+// phone's own region). So a voice is chosen by index from getSupportedVoices() and sent with every request, for BOTH accents.
+let nvoices=null,nload=null;
+const tag=v=>String(v?.lang||'').replace('_','-').toLowerCase();
+export const loadNativeVoices=()=>{
+  const n=native();if(!n?.getSupportedVoices)return Promise.resolve([]);
+  if(nvoices?.length)return Promise.resolve(nvoices);
+  return nload||(nload=n.getSupportedVoices().then(r=>nvoices=r?.voices||[],()=>[]).finally(()=>{nload=null}));
 };
+// Index of the best voice for an accent: exact en-GB / en-US, local (offline) voices first. -1 = none installed.
+export const pickVoice=(voices,lang)=>{
+  const want=String(lang).toLowerCase();let best=-1;
+  (voices||[]).forEach((v,i)=>{if(tag(v)!==want)return;if(best<0||(v.localService&&!voices[best].localService))best=i});
+  return best;
+};
+// true / false once the voice list is known, null while it is not.
+export const nativeHas=lang=>nvoices?.length?pickVoice(nvoices,lang)>=0:null;
+const sayNative=async(n,text,lang,rate)=>{
+  const vs=await loadNativeVoices(),i=pickVoice(vs,lang);
+  const go=(l,voice)=>n.speak({text,lang:l,rate,...(voice>=0?{voice}:{})});
+  try{await go(lang,i)}
+  catch(e){if(lang==='en-US')throw e;await go('en-US',pickVoice(vs,'en-US'))} // accent not installed: American instead
+};
+if(native())loadNativeVoices(); // warm the voice list
 const sayWeb=(text,lang,rate)=>new Promise((res,rej)=>{
   const u=keep=new SpeechSynthesisUtterance(text),vs=speechSynthesis.getVoices();u.lang=lang;u.rate=rate;
   const m=vs.find(x=>x.lang.replace('_','-')===lang)||vs.find(x=>x.lang.toLowerCase().startsWith('en'));if(m)u.voice=m;

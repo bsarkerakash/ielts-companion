@@ -6,7 +6,7 @@
 // Part 3A: Pronunciation Practice tab = Minimal Pairs drills (js/pron-pairs.js). Part 3B adds Word Stress and Sentence Stress & Intonation below it (js/pron-stress.js, listen-only, nothing saved). Part 4A-1: Shadowing Studio = IELTS Speaking-style prompts with Play Model, 0.75x/1x speed and stress cues (js/pron-shadow.js, listen-only, nothing saved). Part 4A-2: local-only Voice Recorder beside each model (js/pron-recorder.js; memory only, never uploaded or saved, cleaned up on stop, re-record, tab and route exit).
 // Part 4B: the compact overview above the tabs shows four real saved numbers (Sounds practiced, Marked difficult, Minimal-pair answers, Pair accuracy) and repaints after every saved change on the board or in the Minimal Pairs drill.
 // Part 2B-1: collapsible Articulation Guide (text only; js/pron-guide.js). Not built yet: guide diagrams and contrasts (2B-2), practice and shadowing tools.
-import {audio,ACCENTS,BUNDLED,bundledPath,getAccent,setAccent} from './pron-audio.js';
+import {audio,ACCENTS,BUNDLED,bundledPath,getAccent,setAccent,loadNativeVoices} from './pron-audio.js';
 import {listPhonemes,PHONEMES} from './pron-data.js';
 import {pronState} from './pron-state.js';
 import {guideHtml} from './pron-guide.js';
@@ -147,6 +147,7 @@ export async function pronunciation(el){
   bindStress(el.querySelector('.pn-prac .ps'),{au:audio});
   const shadow=bindShadow(el.querySelector('.pn-sh .sh'),{au:audio});
   paint();
+  loadNativeVoices().then(()=>{if(el.isConnected)paint()});
   if(typeof speechSynthesis!=='undefined'&&speechSynthesis.addEventListener){const h=()=>{if(el.isConnected)paint();else speechSynthesis.removeEventListener('voiceschanged',h)};speechSynthesis.addEventListener('voiceschanged',h)}
   const tabs=[...el.querySelectorAll('[role=tab]')],panels=[...el.querySelectorAll('[role=tabpanel]')];
   const pick=(i,focus)=>{audio.stop();if(shadow)shadow.rec.dispose();tabs.forEach((t,j)=>{const on=i===j;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;panels[j].hidden=!on});if(focus)tabs[i].focus()};

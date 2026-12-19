@@ -3,8 +3,8 @@
 // Isolated IPA phonemes are never sent to speech synthesis: generated speech is not a reliable model for a bare sound.
 // No audio files are shipped yet, so BUNDLED is empty; add entries only for files that really exist in the app.
 // Accent: the same localStorage setting the Vocabulary and Grammar voices use (js/speech.js, key "vocabAccent").
-import {canSpeak,speak,stop as stopSpeech,getAccent,setAccent} from './speech.js';
-export {getAccent,setAccent};
+import {canSpeak,speak,stop as stopSpeech,getAccent,setAccent,nativeHas,loadNativeVoices} from './speech.js';
+export {getAccent,setAccent,loadNativeVoices};
 
 export const ACCENTS={'en-GB':'British','en-US':'American'};
 // id -> {'en-GB'?:path,'en-US'?:path,any?:path}; paths are relative to index.html, and each file must also be listed in sw.js FILES.
@@ -25,9 +25,13 @@ export function createAudio(d={}){
   function status(accent){
     const name=ACCENTS[accent]||'English';
     if(!can)return {code:'no-speech',level:'warn',message:'Speech is not available on this device or browser. Recorded audio will play where it exists; otherwise read the text.'};
-    if(native())return accent==='en-GB'
-      ?{code:'native',level:'info',message:'Using the Android text-to-speech voice. If a British voice is not installed, American English is used.'}
-      :{code:'ok',level:'ok',message:'American English voice is ready.'};
+    if(native()){
+      const has=d.nativeHas?d.nativeHas(accent):nativeHas(accent);
+      if(has===false)return {code:'native-missing',level:'warn',message:accent==='en-GB'
+        ?'No British English voice is installed on this phone, so American English is used. Install one in Android Settings, under Text-to-speech.'
+        :'No American English voice is installed on this phone. Install one in Android Settings, under Text-to-speech.'};
+      return {code:has?'ok':'native',level:has?'ok':'info',message:has?`${name} English voice is ready.`:'Checking the Android text-to-speech voices.'};
+    }
     const vs=voices();
     if(!vs.length)return {code:'voices-pending',level:'info',message:'Voices are still loading.'};
     const lang=v=>String(v.lang||'').replace('_','-');
