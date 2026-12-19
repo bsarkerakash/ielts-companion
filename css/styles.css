@@ -253,6 +253,13 @@ dialog.vmodal[open]{display:flex;flex-direction:column}dialog.vmodal::backdrop{b
 .gctl{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--sh)}
 .gctl label{margin:0;font-size:.74rem;font-weight:600;color:var(--mute)}.gctl input{display:block;margin-top:4px;padding:7px 10px;width:150px}.gctl #gt{width:100px}
 .gctl button{padding:9px 20px}
+/* Band stepper (js/band-stepper.js): read-only field + up/down arrows, half-band steps */
+.bstep{position:relative;display:block}.bstep input{cursor:pointer;caret-color:transparent;padding-right:38px;width:100%}
+.bsb{position:absolute;right:3px;top:3px;bottom:3px;width:32px;display:flex;flex-direction:column;border-left:1px solid var(--line)}
+.bsb button{flex:1;display:grid;place-items:center;min-height:0;padding:0;border:0;background:transparent;color:var(--mute);cursor:pointer;border-radius:0}
+.bsb button:first-child{border-radius:0 8px 0 0}.bsb button:last-child{border-radius:0 0 8px 0}
+.bsb button:hover{background:var(--acc-soft);color:var(--acc)}.bsb button:active{background:color-mix(in srgb,var(--acc) 18%,transparent)}
+.gctl .bstep{width:120px;margin-top:4px}.gctl .bstep input{margin-top:0;width:100%}
 .btn{transition:background .15s}.btn:hover{background:var(--acc-h)}
 .btn.sec{background:var(--panel);color:var(--ink);border:1px solid var(--line)}.btn.sec:hover{background:var(--chip)}
 /* mock test card */
@@ -286,7 +293,7 @@ h2+.tiles,.dash{margin-top:0}main>h2{font-size:1.05rem;margin:4px 0 12px}
 .gbar{height:8px;border-radius:8px;background:var(--chip);overflow:hidden}.gbar i{display:block;height:100%;background:var(--acc);border-radius:8px;transition:width .3s}
 .glink{margin-top:16px}.glink a{font-weight:600;text-decoration:none}.glink a:hover{text-decoration:underline}
 @media(max-width:1150px){.mh-mods{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.mh-mods{grid-template-columns:1fr}.gctl{width:100%}.gctl label{flex:1 1 120px}.gctl input,.gctl #gt{width:100%}.mh-act{width:100%}.mh-act .btn{flex:1}}
+@media(max-width:560px){.mh-mods{grid-template-columns:1fr}.gctl{width:100%}.gctl label{flex:1 1 120px}.gctl input,.gctl #gt,.gctl .bstep{width:100%}.mh-act{width:100%}.mh-act .btn{flex:1}}
 
 /* Vocabulary: topic colour for Language & Thought, Band badge, Synonym/Antonym pills */
 .tp-language-thought{--tc:#9333EA}
@@ -944,6 +951,13 @@ button.pl-nact:disabled{opacity:.6;cursor:default}
 /* App icon badge (sidebar) and the Settings "App Icon Theme" picker */
 .brand b.bsvg{display:block;width:38px;height:38px;min-width:0;padding:0;background:none;box-shadow:none;border-radius:0}
 .brand b.bsvg svg{display:block;width:100%;height:100%}
+.ic-bg{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 4px}
+.ic-bg-l{margin-right:4px;font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--mute)}
+.ic-bgopt{display:inline-flex;margin:0;padding:7px 18px;border:1px solid var(--line);border-radius:999px;cursor:pointer;background:var(--panel);font-weight:600}
+.ic-bgopt:hover{border-color:color-mix(in srgb,var(--acc) 40%,var(--line))}
+.ic-bgopt:has(input:checked){border-color:var(--acc);background:var(--acc-soft);box-shadow:0 0 0 1px var(--acc)}
+.ic-bgopt:has(input:focus-visible){outline:2px solid var(--acc);outline-offset:2px}
+.ic-bgopt input{position:absolute;opacity:0;width:1px;height:1px}
 .ict{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin:0 0 6px}
 .ic-grp h3{margin:14px 0 8px;font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;color:var(--mute)}
 .ic-opt{display:flex;align-items:center;gap:12px;margin:0;padding:10px 14px 10px 10px;border:1px solid var(--line);border-radius:12px;cursor:pointer;background:var(--panel);font-weight:600}
