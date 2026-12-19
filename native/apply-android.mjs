@@ -1,8 +1,8 @@
 // Runs automatically after "cap sync" / "cap add" (package.json script "capacitor:sync:after"), so the GitHub Actions
 // workflow needs no change. It adds the app's native extras to the generated android/ project:
-//   1. launcher icons (Classic, Minimal and Bubble: 7 icons) + splash/launch colours   (resources only)
+//   1. launcher icons (Classic, Minimal and Bubble: 7 icons, each on a dark and a white background) + splash/launch colours   (resources only)
 //   2. theme-aware launch background (light #F8FAFC / dark #0D1726)     (styles.xml)
-//   3. the AppIcon plugin + seven launcher aliases for icon switching     (Java + AndroidManifest.xml)
+//   3. the AppIcon plugin + 168 launcher aliases (7 icons x 2 backgrounds x 12 target bands) for icon switching     (Java + AndroidManifest.xml)
 // Every step is independent, safe to run twice, and never fails the build: if the generated template looks different
 // from what is expected, that step is skipped with a warning and the app still builds with the default Blue-Violet icon.
 import fs from 'node:fs';
@@ -68,15 +68,22 @@ step('launcher icon aliases', () => {
   const f = path.join(main, 'AndroidManifest.xml');
   let s = read(f);
   // [alias name, icon resource suffix, enabled]. Classic Blue-Violet is the default launcher entry.
-  const ALIASES = [['IconVioletAlias', 'violet', 'true'], ['IconMintAlias', 'mint', 'false'], ['IconMinVioletAlias', 'min_violet', 'false'], ['IconMinMintAlias', 'min_mint', 'false'],
+  const BASE = [['IconVioletAlias', 'violet', 'true'], ['IconMintAlias', 'mint', 'false'], ['IconMinVioletAlias', 'min_violet', 'false'], ['IconMinMintAlias', 'min_mint', 'false'],
     ['IconBubbleAlias', 'bubble', 'false'], ['IconBubbleMintAlias', 'bubble_mint', 'false'], ['IconBubbleVioletAlias', 'bubble_violet', 'false']];
+  // The same 7 on a white background: alias IconWhite<Name>Alias, resources ic_launcher_w_<res> (js/appicon.js launcherRes).
+  const WHITE = BASE.map(([n, r]) => [n.replace(/^Icon/, 'IconWhite'), 'w_' + r, 'false']);
+  const BASES = [...BASE, ...WHITE];
+  // Target-band variants: 14 icons x (4.0 .. 9.0 except 8.0, plus "not set") = 154 more aliases, all disabled until the app switches to one
+  // (the plugin keeps exactly one enabled). Names/resources must match js/appicon.js (scoreCode) and AppIconPlugin.
+  const CODES = ['40', '45', '50', '55', '60', '65', '70', '75', '85', '90', 'x'];
+  const ALIASES = [...BASES, ...BASES.flatMap(([n, r]) => CODES.map(c => [n.replace(/Alias$/, '') + 'S' + c.toUpperCase() + 'Alias', r + '_s' + c, 'false']))];
   const alias = (name, res, enabled) =>
     `\n        <activity-alias\n            android:name=".${name}"\n            android:enabled="${enabled}"\n            android:exported="true"\n            android:icon="@mipmap/ic_launcher_${res}"\n            android:roundIcon="@mipmap/ic_launcher_${res}_round"\n            android:label="@string/title_activity_main"\n            android:targetActivity=".MainActivity">\n            <intent-filter>\n                <action android:name="android.intent.action.MAIN" />\n                <category android:name="android.intent.category.LAUNCHER" />\n            </intent-filter>\n        </activity-alias>\n`;
   if (!s.includes('IconVioletAlias')) {
     // The default launcher entry moves from MainActivity to the Blue-Violet alias.
     const re = /(<activity\b[^>]*android:name="\.MainActivity"[^>]*>)\s*<intent-filter>\s*<action android:name="android\.intent\.action\.MAIN"\s*\/>\s*<category android:name="android\.intent\.category\.LAUNCHER"\s*\/>\s*<\/intent-filter>\s*(<\/activity>)/;
     if (!re.test(s)) throw new Error('AndroidManifest.xml has an unexpected layout');
-    s = s.replace(re, '$1\n        $2' + alias(...ALIASES[0]));
+    s = s.replace(re, '$1\n        $2' + alias(...BASE[0]));
   }
   // Any alias still missing is added (also upgrades a project that has fewer aliases).
   const missing = ALIASES.filter(([n]) => !s.includes('.' + n + '"'));
