@@ -54,7 +54,8 @@ await step('fresh install: summary is empty (0 / null), defaults are labelled, a
 
 await step('Dashboard goal form: a saved target becomes the summary target (source "profile")', async () => {
   await go('#dashboard');
-  await page.locator('#gt').fill('7.5'); await page.locator('#gf button').click();
+  for (let i = 0; i < 12 && await page.locator('#gt').inputValue() !== '7.5'; i++) await page.locator('#gf [data-bd="-1"]').click(); // the target is a stepper: nothing can be typed
+  await page.locator('#gf > button').click();
   await until(async () => (await dbGet('profile', 'me'))?.target === 7.5, 'target saved');
   const s = await summary(); assert.deepEqual(s.bands.target, { value: 7.5, source: 'profile' });
 });
