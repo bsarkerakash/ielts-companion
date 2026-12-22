@@ -21,6 +21,7 @@ const ui={mode:'exam',cat:'all',status:'all',src:'all',q:''};
 export const resetLibraryUi=()=>Object.assign(ui,{mode:'exam',cat:'all',status:'all',src:'all',q:''});
 
 export async function library(el,m){
+  if(m==='speaking')return (await import('./speaking.js')).speakingHub(el); // Speaking has its own shell + storage (js/speaking.js); same hub markup and classes
   const c=CFG[m],live=m==='reading';
   if(live)await Bank.load('reading'); // content comes from the question bank, not from this file
   // One card per Reading TEST (not per passage). A test with several passages is one 60-minute exam; Practice Mode lets you pick a passage inside it.

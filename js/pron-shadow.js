@@ -5,6 +5,7 @@ import { SHADOW_PROMPTS, PART_LABEL, SPEEDS, DEFAULT_SPEED, SHADOW_BN, speedLabe
 import { parseSentence, plainText } from './pron-stress-data.js';
 import { createRecorder, MESSAGES } from './pron-recorder.js';
 export { SHADOW_PROMPTS, SPEEDS, DEFAULT_SPEED };
+const SPK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const REC_BN = 'রেকর্ড করে নিজের কণ্ঠ শুনুন ও মডেলের সঙ্গে মিলিয়ে দেখুন। রেকর্ডিং আপলোড বা সেভ হয় না; ট্যাব ছাড়লে মুছে যায়।';
@@ -23,9 +24,9 @@ export const recorderHtml = id => `<div class="sh-rec" data-sh-recbox="${esc(id)
       <div class="sh-rpl" data-sh-player></div><p class="sh-rs" data-sh-rs role="status" aria-live="polite"></p></div>`;
 export function promptHtml(p) {
   return `<li class="sh-p" data-sh-item="${esc(p.id)}"><div class="sh-top"><span class="tag">${PART_LABEL[p.part]}</span><h4 class="sh-q">${esc(p.q)}</h4></div>
-    <div class="sh-cmp"><div class="sh-col"><div class="sh-m" role="group" aria-label="Model answer with stress cues">${p.model.map(s => `<p class="sh-ln" role="img" aria-label="${esc(cueLabel(s))}">${cueLineHtml(s)}</p>`).join('')}</div>
+    <div class="sh-cmp"><div class="sh-col"><div class="sh-m" role="group" aria-label="Model answer with stress cues">${p.model.map((s, i) => `<div class="sh-lr"><p class="sh-ln" role="img" aria-label="${esc(cueLabel(s))}">${cueLineHtml(s)}</p><button type="button" class="spk sm sh-spk" data-sh-line="${esc(p.id)}|${i}" aria-label="Hear this sentence" title="Hear this sentence">${SPK}</button></div>`).join('')}</div>
     <p class="bn sh-bn" lang="bn">${esc(p.bn)}</p>
-    <button type="button" class="btn sec sh-pb" data-sh-play="${esc(p.id)}" aria-label="Play model answer: ${esc(p.q)}">Play Model</button></div>
+    <button type="button" class="btn sec sh-pb" data-sh-play="${esc(p.id)}" aria-label="Play model answer: ${esc(p.q)}">${SPK}Play Model</button></div>
     ${recorderHtml(p.id)}</div></li>`;
 }
 
@@ -48,7 +49,7 @@ export function paintRecorder(box, view, note, { supported = true, doc = globalT
 export const speedHtml = (cur = DEFAULT_SPEED) => `<div class="sh-sp" role="group" aria-label="Model speed"><span class="sh-sl">Speed</span>${SPEEDS.map(r => `<button type="button" data-sh-spd="${r}" aria-pressed="${r === cur}">${speedLabel(r)}</button>`).join('')}</div>`;
 
 export const shadowHtml = () => `<div class="sh pp"><h2>Shadowing Studio</h2>
-  <p>Shadowing means speaking right after a model, copying its rhythm, stress and intonation. Press <strong>Play Model</strong>, listen, then say the answer aloud in the same way. Use <strong>0.75x</strong> while you learn the rhythm and <strong>1x</strong> when you are ready.</p>
+  <p>Shadowing means speaking right after a model, copying its rhythm, stress and intonation. Press <strong>Play Model</strong> (or the speaker beside a single sentence), listen, then say the answer aloud in the same way. Use <strong>0.75x</strong> while you learn the rhythm and <strong>1x</strong> when you are ready.</p>
   <p class="bn" lang="bn">${esc(SHADOW_BN)}</p>
   <p class="bn" lang="bn">${esc(REC_BN)}</p>
   <p class="sh-priv">Voice Recorder: press <strong>Record</strong> next to a model, say the answer, press <strong>Stop</strong>, then play your recording and the model to compare. Your recording stays on this device, in memory only. It is never uploaded or saved, and it is deleted when you leave this tab.</p>
@@ -87,6 +88,13 @@ export function bindShadow(root, { au, rec = createRecorder(), win = globalThis 
       const box = b.closest('[data-sh-recbox]'), id = box && box.dataset.shRecbox; if (!id) return;
       if (b.matches('[data-sh-stop]')) rec.stop(); else if (b.matches('[data-sh-del]')) rec.discard(id);
       else { au.stop?.(); await rec.start(id); } // the model must not be playing into the microphone
+      return;
+    }
+    if (b.matches('[data-sh-line]')) {
+      const [pid, ix] = b.dataset.shLine.split('|'), p = items.get(pid), line = p && p.model[Number(ix)]; if (!line) return;
+      rec.stop(); say('');
+      const r = await au.play({ id: 'sh-' + pid + '-' + ix, kind: 'sentence', text: plainText(line), rate: st.speed, btn: b });
+      if (!r.ok) say(r.notice || 'This sentence could not be played.');
       return;
     }
     if (!b.matches('[data-sh-play]')) return;

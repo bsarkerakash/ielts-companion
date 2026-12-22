@@ -1,9 +1,13 @@
 // Tips & Tricks: strategy cards for each module. Route #tips or #tips-<module>.
 // Storage: IndexedDB kv record "tips:progress" = {id, done:{[tipId]:true}} (included in backup/restore).
 import * as DB from './db.js';
+import {canSpeak,speak,stop as stopSpeech} from './speech.js';
 import {TIPS,ORDER,SPEAKING_EXTRA,WRITING_EXTRA,READING_EXTRA} from './tips-data.js';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='tips:progress';
+const SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>';
+// Listen button for a speaking model answer. It sits inside <summary>, so the click handler must stop the <details> from toggling.
+const listenBtn=id=>canSpeak?`<button type="button" class="spk tspk" data-say="${esc(id)}" aria-pressed="false" aria-label="Listen to this model answer" title="Listen to this model answer">${SPK}<span class="t-go">Listen</span><span class="t-stop">Stop</span></button>`:'';
 const IC={listening:'M4 15v-3a8 8 0 0116 0v3M4 14h3v6H4zM17 14h3v6h-3z',reading:'M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zv14',writing:'M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3',speaking:'M9 6a3 3 0 016 0v5a3 3 0 01-6 0zM5 11a7 7 0 0014 0M12 18v3'};
 const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
 // Speaking tab only: four criteria cards (under the banner), and a pronunciation block (under the tips). Read-only; no saved state.
@@ -32,7 +36,7 @@ const speakingTopics=()=>{const T=SPEAKING_EXTRA.topics;
 const spExCard=e=>`<article class="card tex tsx"><div class="tex-h"><span class="tex-task">Part ${e.part}</span><span class="tex-type">${esc(e.type)}</span></div>
   ${e.cue?`<div class="tq tcue"><b>${esc(e.cue.topic)}</b><span>You should say:</span><ul>${e.cue.points.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:`<p class="tq">${esc(e.q)}</p>`}
   ${e.thin?`<div class="tthin"><p class="tlabel">Too short</p><p>${esc(e.thin)}</p></div>`:''}
-  <details class="tmodel"><summary>${e.thin?'Extended model answer':'Model answer'}<small>${wc(e.answer)} words</small></summary><div class="tmodel-b">${e.answer.map(a=>`<p>${esc(a)}</p>`).join('')}</div></details>
+  <details class="tmodel"><summary>${e.thin?'Extended model answer':'Model answer'}${listenBtn(e.id)}<small>${wc(e.answer)} words</small></summary><div class="tmodel-b">${e.answer.map(a=>`<p>${esc(a)}</p>`).join('')}</div></details>
   <div class="tnotes tnotes-w"><p class="tlabel">${e.cue?'How the answer is built':'How the answer grows'}</p><ul>${e.notes.map(n=>`<li><b>${esc(n[0])}</b><span>${esc(n[1])}</span></li>`).join('')}</ul></div>
   <p class="thabit"><b>Make it yours</b>${esc(e.own)}</p><p class="bn tbn" lang="bn">${esc(e.bn)}</p></article>`;
 const speakingExamples=()=>{const X=SPEAKING_EXTRA.examples,g=n=>X.filter(e=>e.part===n).map(spExCard).join('');
@@ -61,6 +65,7 @@ export async function tips(el,initial){
   let P=(await DB.get('kv',KEY))||{id:KEY,done:{}};P.done||={};
   let cur=ORDER.includes(initial)?initial:'listening';const subs={...SUB0};
   const draw=()=>{
+    stopSpeech();
     const m=TIPS[cur],n=m.tips.filter(t=>P.done[t.id]).length,sw=SUBS[cur],sub=subs[cur],listOn=!sw||sub===SUB0[cur];
     el.innerHTML=`<div class="tips ${cur}"><header class="thead"><span class="g-badge">Masterclass · Module</span><h1>Tips &amp; Tricks</h1><p>Practical strategies for each IELTS module. Read a tip, try it in practice, then mark it as done.</p></header>
     <div class="ttabs" role="group" aria-label="Module">${ORDER.map(k=>`<button type="button" data-m="${k}" class="${k}" aria-pressed="${k===cur}">${ico(k)}<span>${TIPS[k].name}</span><i>${TIPS[k].tips.filter(t=>P.done[t.id]).length}/${TIPS[k].tips.length}</i></button>`).join('')}</div>
@@ -70,6 +75,7 @@ export async function tips(el,initial){
     ${cur==='speaking'&&sub==='pron'?speakingPron():''}<div class="tcta"><a class="btn" href="#${cur}">Practise ${m.name} →</a><a class="btn sec" href="#grammar">Grammar Academy</a></div></div>`;
     el.querySelectorAll('.ttabs button').forEach(b=>b.onclick=()=>{cur=b.dataset.m;draw();el.querySelector(`.ttabs [data-m="${cur}"]`).focus()});
     el.querySelectorAll('.tsub button').forEach(b=>b.onclick=()=>{subs[cur]=b.dataset.sub;draw();el.querySelector(`.tsub [data-sub="${subs[cur]}"]`).focus()});
+    el.querySelectorAll('[data-say]').forEach(b=>b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();const x=SPEAKING_EXTRA.examples.find(e=>e.id===b.dataset.say);if(x)speak(x.answer,b)});
     el.querySelectorAll('.tip button').forEach(b=>b.onclick=async()=>{const id=b.dataset.t;P.done[id]?delete P.done[id]:P.done[id]=true;try{await DB.put('kv',P)}catch{}draw();el.querySelector(`[data-t="${id}"]`)?.focus()});
   };
   draw();

@@ -45,7 +45,8 @@ export const AIRFLOW_BN = 'বাতাস মুখ দিয়ে যায�
 export const symbolsIn = s => String(s).split(/\s+/).filter(Boolean);
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const chips = s => `<span class="pn-gc">${symbolsIn(s).map(x => `<span class="pn-gs">${esc(x)}</span>`).join('')}</span>`;
+const sym = (x, cls = '') => `<button type="button" class="pn-gs${cls}" data-ipa="${esc(x)}" aria-label="Hear the sound ${esc(x)}" title="Hear /${esc(x)}/">${esc(x)}</button>`;
+const chips = s => `<span class="pn-gc">${symbolsIn(s).map(x => sym(x)).join('')}</span>`;
 const rows = (l, withText = true) => `<ul class="pn-gl">${l.map(([n, t, sym, bn]) => `<li><strong>${esc(n)}</strong>${withText ? `<span>${esc(t)}</span>` : ''}${chips(sym)}${bn ? `<span class="bn" lang="bn">${esc(bn)}</span>` : ''}</li>`).join('')}</ul>`;
 const simple = l => `<ul class="pn-gl">${l.map(([n, sym]) => `<li><strong>${esc(n)}</strong>${chips(sym)}</li>`).join('')}</ul>`;
 
@@ -86,9 +87,9 @@ export function diagramSvg(d) {
     + (d.voiced ? `<path class="vb" d="M9 42l4 4-4 4 4 4-4 4"/>` : '')
     + `</svg>`;
 }
-const side = d => `<figure><span class="pn-gs${d.voiced ? ' pn-gv' : ''}">${esc(d.ipa)}</span>${diagramSvg(d)}<figcaption>${esc(d.cap)}<small>${d.voiced ? 'voiced' : 'voiceless'}</small></figcaption></figure>`;
+const side = d => `<figure>${sym(d.ipa, d.voiced ? ' pn-gv' : '')}${diagramSvg(d)}<figcaption>${esc(d.cap)}<small>${d.voiced ? 'voiced' : 'voiceless'}</small></figcaption></figure>`;
 export const contrastsHtml = () => `<svg class="pn-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><marker id="pn-arr" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="pn-arrp" d="M0 0L8 4L0 8Z"/></marker></defs></svg>`
-  + `<ul class="pn-ct">${CONTRASTS.map(c => `<li id="pn-ct-${c.id}"><h4><span class="pn-gs">${esc(c.a.ipa)}</span> vs <span class="pn-gs">${esc(c.b.ipa)}</span></h4><div class="pn-dr">${side(c.a)}${side(c.b)}</div><p class="pn-gn">${esc(c.tip)}</p><p class="bn" lang="bn">${esc(c.bn)}</p></li>`).join('')}</ul><p class="pn-gn">Schematic side views, face to the right: purple is the tongue, the dashed arrow is the air, the zigzag at the throat is the voice buzz.</p>`;
+  + `<ul class="pn-ct">${CONTRASTS.map(c => `<li id="pn-ct-${c.id}"><h4>${sym(c.a.ipa)} vs ${sym(c.b.ipa)}</h4><div class="pn-dr">${side(c.a)}${side(c.b)}</div><p class="pn-gn">${esc(c.tip)}</p><p class="bn" lang="bn">${esc(c.bn)}</p></li>`).join('')}</ul><p class="pn-gn">Schematic side views, face to the right: purple is the tongue, the dashed arrow is the air, the zigzag at the throat is the voice buzz.</p>`;
 
 // Collapsible guide, closed by default. Native <details>, so it needs no script.
 export function guideHtml() {
@@ -97,7 +98,7 @@ export function guideHtml() {
     <section aria-labelledby="pn-g1"><h3 id="pn-g1">Place of articulation: where the sound is made</h3>${rows(PLACES)}<p class="pn-gn">${esc(PLACE_NOTE)}</p></section>
     <section aria-labelledby="pn-g2"><h3 id="pn-g2">Manner of articulation: how the air is shaped</h3>${rows(MANNERS)}</section>
     <section aria-labelledby="pn-g3"><h3 id="pn-g3">Voiced and voiceless pairs</h3>
-      <ul class="pn-gp">${PAIRS.map(([a, b]) => `<li><span class="pn-gs">${esc(a)}</span><small>voiceless</small><span class="pn-gs pn-gv">${esc(b)}</span><small>voiced</small></li>`).join('')}</ul>
+      <ul class="pn-gp">${PAIRS.map(([a, b]) => `<li>${sym(a)}<small>voiceless</small>${sym(b, ' pn-gv')}<small>voiced</small></li>`).join('')}</ul>
       <p class="pn-gn">${esc(VOICING.tip)}</p><p class="pn-gn">${esc(VOICING.other)}</p><p class="bn" lang="bn">${esc(VOICING.tipBn)}</p></section>
     <section aria-labelledby="pn-g4"><h3 id="pn-g4">Vowels: tongue height, backness and lip rounding</h3>
       <h4>Tongue height</h4>${simple(VOWEL_HEIGHT)}<h4>Tongue backness</h4>${simple(VOWEL_BACK)}<h4>Lips</h4>${simple(VOWEL_ROUND)}

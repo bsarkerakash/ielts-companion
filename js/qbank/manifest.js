@@ -8,4 +8,6 @@ export const PACKS = [
   { id: 'c10-r4', module: 'reading', load: () => import('./data/c10-r4.js') },
   { id: 'reading-01', module: 'reading', load: () => import('./data/reading-01.js') },
   { id: 'reading-02', module: 'reading', load: () => import('./data/reading-02.js') },
+  { id: 'speaking-cp1', module: 'speaking', load: () => import('./data/speaking-cp1.js') },
+  { id: 'speaking-cp2', module: 'speaking', load: () => import('./data/speaking-cp2.js') },
 ];

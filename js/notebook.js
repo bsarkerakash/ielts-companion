@@ -13,6 +13,11 @@ export const statsHtml=s=>`<ul>${STATS.map(([k,l])=>`<li><strong data-stat="${k}
 const date=iso=>{const d=new Date(iso);return Number.isNaN(+d)?'':d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})};
 // Step 2B card: compact metadata row, then the mistake and the correct form side by side in strong contrast, then an optional note.
 // Notes use the hint font (Hind Siliguri); a note containing Bengali script is also tagged lang="bn". Last-reviewed is not stored yet (Step 4), so the dates are created and, when different, updated.
+// Step 4A: Save to Library. Copies the card into the Personal Library (kind note); the notebook entry, its status and review data are never written.
+const libFb=new Map(),LIB_MSG={saved:'Saved',exists:'Already in Library',error:'Could not save',off:'Library unavailable'};
+const LIB_SKILL={listening:'Listening',reading:'Reading',writing:'Writing',speaking:'Speaking',grammar:'Grammar',vocabulary:'Vocabulary',pronunciation:'Speaking'};
+const libItem=e=>({kind:'note',skill:LIB_SKILL[e.skill]||'General',title:e.title,content:['Mistake: '+e.myMistake,e.correction&&'Correction: '+e.correction,e.note&&'Explanation: '+e.note].filter(Boolean).join('\n\n'),tags:['mistake'],sourceModule:'notebook',sourceId:e.id});
+const libSave=e=>{let r;try{r=window.IELTSLibrary?window.IELTSLibrary.saveMaterial(libItem(e)):{status:'off'}}catch{r={status:'error'}}const s=LIB_MSG[r.status]?r.status:'error';libFb.set(e.id,s);return s};
 const BN=/[\u0980-\u09FF]/,nice=t=>cap(String(t||'').replace(/[-_]+/g,' ').trim());
 const row=e=>{const m=e.status==='mastered',ed=e.updatedAt!==e.createdAt,src=nice(e.sourceModule);
   return `<li class="nb-r ${MODS.includes(e.skill)?e.skill:''}${m?' is-mastered':''}" data-id="${esc(e.id)}">
@@ -20,7 +25,7 @@ const row=e=>{const m=e.status==='mastered',ed=e.updatedAt!==e.createdAt,src=nic
   <h3 class="nb-ti">${esc(e.title)}</h3>
   <div class="nb-cmp${e.correction?'':' solo'}"><div class="nb-bad"><span class="nb-lb">\u2715 My mistake</span><p>${esc(e.myMistake)}</p></div>${e.correction?`<div class="nb-good"><span class="nb-lb">\u2713 Correct form</span><p>${esc(e.correction)}</p></div>`:''}</div>
   ${e.note?`<p class="nb-note"${BN.test(e.note)?' lang="bn"':''}><span class="nb-lb">Note</span>${esc(e.note)}</p>`:''}
-  <div class="nb-acts"><button type="button" class="nb-b ghost sm" data-a="toggle">${m?'Mark needs review':'Mark mastered'}</button><button type="button" class="nb-b ghost sm" data-a="edit">Edit</button><button type="button" class="nb-b ghost sm dng" data-a="delete">Delete</button></div></li>`};
+  <div class="nb-acts"><button type="button" class="nb-b ghost sm" data-a="toggle">${m?'Mark needs review':'Mark mastered'}</button><button type="button" class="nb-b ghost sm" data-a="edit">Edit</button><button type="button" class="nb-b ghost sm dng" data-a="delete">Delete</button><button type="button" class="nb-b ghost sm" data-a="tolib">Save to Library</button><span class="lib-fb ${libFb.get(e.id)||''}" role="status">${libFb.has(e.id)?LIB_MSG[libFb.get(e.id)]:''}</span></div></li>`};
 const STATUS_PILLS=[['all','All'],['needs-review','Needs Review'],['mastered','Mastered']];
 const SKILL_PILLS=[['all','All Skills'],...['listening','reading','writing','speaking','grammar','vocabulary','pronunciation'].map(k=>[k,cap(k)])];
 const pills=(name,list,cur,label)=>`<div class="nb-pills" role="group" aria-label="${label}">${list.map(([v,l])=>`<button type="button" class="nb-pill" data-a="pill" data-f="${name}" data-v="${v}" aria-pressed="${v===cur}">${l}</button>`).join('')}</div>`;
@@ -101,6 +106,7 @@ export async function notebookPage(el,{toast=()=>{}}={}){
       toast(r.ok?'Error deleted.':r.code==='not-found'?'That error was already deleted.':(r.message||'Could not delete.'));
     }else if(!id)return;
     else if(!en){paint();toast('That error no longer exists.')}
+    else if(a==='tolib'){const s=libSave(en),fb=b.parentElement.querySelector('.lib-fb');fb.className='lib-fb '+s;fb.textContent=LIB_MSG[s]}
     else if(a==='edit')open(b,en);
     else if(a==='delete'){delId=id;show(confirmHtml(en),b,'[data-a=close].ghost')}
     else if(a==='toggle'){

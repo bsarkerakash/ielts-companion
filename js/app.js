@@ -6,6 +6,7 @@ import {library,resetLibraryUi} from './library.js';
 import {iconById,getIconId,setIconId,getIconBg,setIconBg,ICON_SURFACES,iconAccent,ICONS,DEFAULT_ICON,scoreCode} from './appicon.js';
 import {init as initNav,go} from './nav.js';
 import {notebook as errorNotebook} from './notebook-core.js';
+import {library as personalLibrary} from './personal-library-core.js';
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toast=(m,t='')=>{const e=document.createElement('div');e.className='toast '+t;e.textContent=m;$('#toasts').append(e);setTimeout(()=>e.remove(),3800)};
@@ -60,7 +61,7 @@ const SECTIONS=[
 ['listening','Listening Practice',2,'Section-by-section practice with replayable audio and automatic marking.'],
 ['reading','Reading Practice',1,'Passages and all question types with evidence highlighting.'],
 ['writing','Writing Practice',2,'Timed Task 1 and Task 2 with word count, planning area and autosave.'],
-['speaking','Speaking Practice',2,'Parts 1–3 simulator with microphone recording.'],
+['speaking','Speaking Practice',1,'Parts 1–3 simulator with microphone recording.'],
 ['tips','Tips & Tricks',1,'Practical strategies for Listening, Reading, Writing and Speaking.'],
 ['masterclass','IELTS Masterclass',3,'Strategy lessons for every question type, with sample answers.'],
 ['pronunciation','Pronunciation Academy',1,'IPA, sounds, stress, intonation and connected speech.'],
@@ -70,8 +71,8 @@ const SECTIONS=[
 ['bands','Band Score Engine',1,'Transparent estimated bands from official public criteria.'],
 ['notebook','Error & Revision Notebook',1,'Every mistake you make, collected into revision quizzes.'],
 ['planner','Study Planner',1,'Daily and weekly targets driven by your weaknesses.'],
-['analytics','Progress & Analytics',5,'Band history, accuracy by question type and study time.'],
-['library','Personal Library',6,'Your saved materials and added test packages.'],
+['analytics','Progress & Analytics',1,'Band history, accuracy by question type and study time.'],
+['library','Personal Library',1,'Your saved materials and added test packages.'],
 ['history','Test History',1,'Every saved test attempt with answers and scores.'],
 ['settings','Settings & Backup',1]];
 
@@ -212,6 +213,7 @@ function pending(el,[,label,stage,desc]){
 
 // Error & Revision Notebook API, available on every page (later steps call it from Reading, Grammar and Vocabulary).
 window.IELTSNotebook={addError:e=>errorNotebook.add(e)};
+window.IELTSLibrary={saveMaterial:i=>personalLibrary.saveMaterial(i)};
 
 /* ---------- router ---------- */
 function applyTheme(){const t=localStorage.getItem('theme')||'auto';t==='auto'?delete document.documentElement.dataset.theme:document.documentElement.dataset.theme=t}
@@ -219,7 +221,7 @@ async function render(){
   const r=location.hash.slice(1)||'dashboard',old=$('#view'),el=old.cloneNode(false);old.replaceWith(el); // stale renders write to a detached node
   setActive(r);$('#nav').classList.remove('open');$('#menu').setAttribute('aria-expanded','false');
   try{
-    if(r==='dashboard')await dashboard(el);else if(r==='profile')await profile(el);else if(r==='settings')await settings(el);else if(r==='mocks')await mocks(el);else if(MODS.includes(r)){resetLibraryUi();await library(el,r)}else if(r==='bands')await (await import('./bands.js')).bands(el,{toast,onTarget:badge});else if(r==='history')await historyPage(el);else if(r==='vocabulary')await (await import('./vocab.js')).vocab(el);else if(r==='tips'||r.startsWith('tips-'))await (await import('./tips.js')).tips(el,r.slice(5));else if(r==='grammar')await (await import('./grammar.js')).grammar(el);else if(r==='pronunciation')await (await import('./pronunciation.js')).pronunciation(el);else if(r==='notebook')await (await import('./notebook.js')).notebookPage(el,{toast});else if(r==='planner')await (await import('./planner.js')).planner(el,{toast,getProfile,onProfile:badge});
+    if(r==='dashboard')await dashboard(el);else if(r==='profile')await profile(el);else if(r==='settings')await settings(el);else if(r==='mocks')await mocks(el);else if(MODS.includes(r)){resetLibraryUi();await library(el,r)}else if(r==='bands')await (await import('./bands.js')).bands(el,{toast,onTarget:badge});else if(r==='history')await historyPage(el);else if(r==='vocabulary')await (await import('./vocab.js')).vocab(el);else if(r==='tips'||r.startsWith('tips-'))await (await import('./tips.js')).tips(el,r.slice(5));else if(r==='grammar')await (await import('./grammar.js')).grammar(el);else if(r==='pronunciation')await (await import('./pronunciation.js')).pronunciation(el);else if(r==='library')await (await import('./personal-library.js')).personalLibraryPage(el,{toast});else if(r==='notebook')await (await import('./notebook.js')).notebookPage(el,{toast});else if(r==='analytics')await (await import('./analytics.js')).analyticsPage(el,SECTIONS);else if(r==='planner')await (await import('./planner.js')).planner(el,{toast,getProfile,onProfile:badge});
     else{const s=SECTIONS.find(x=>x[0]===r);s?pending(el,s):go('dashboard')}
   }catch(e){el.innerHTML=`<div class="notice"><strong>Something went wrong.</strong> ${esc(e.message)} Reload the page. Your saved data is not affected.</div>`}
   try{const p=await getProfile();badge(p);$('#who').textContent=p.name||'My profile'}catch(e){}
