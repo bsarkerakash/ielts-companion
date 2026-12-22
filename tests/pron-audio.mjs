@@ -9,9 +9,9 @@ const code = f => src(f).split('\n').filter(l => !l.trim().startsWith('//')).joi
 const mk = (o = {}) => { const spoken = []; const a = P.createAudio({ canSpeak: true, native: false, speak: async (t, b, l) => { spoken.push([t, l]); }, stop() {}, ...o }); return { a, spoken }; };
 const V = (...l) => l.map(x => ({ lang: x, name: 'Voice ' + x }));
 
-test('accents: British en-GB and American en-US; no bundled audio is shipped', () => {
+test('accents: British en-GB and American en-US; 44 single-sound clips are bundled', () => {
   assert.deepEqual(Object.keys(P.ACCENTS), ['en-GB', 'en-US']);
-  assert.deepEqual(P.BUNDLED, {});
+  assert.equal(Object.keys(P.BUNDLED).length, 44);
   assert.equal(P.bundledPath('x', 'en-GB', { x: { 'en-US': 'a.mp3', any: 'b.mp3' } }), 'b.mp3');
   assert.equal(P.bundledPath('x', 'en-US', { x: { 'en-US': 'a.mp3' } }), 'a.mp3');
   assert.equal(P.bundledPath('nope', 'en-US', {}), null);
@@ -52,7 +52,17 @@ test('play: bundled audio is tried first; a missing or failing file falls back t
   assert.equal((await mk({ bundled: t, Audio: ok }).a.play({ id: 'ph', kind: 'phoneme', accent: 'en-US' })).source, 'bundled');
   const m = mk({ bundled: t, Audio: bad, voices: () => V('en-GB') });
   assert.equal((await m.a.play({ id: 'w1', kind: 'word', text: 'x', accent: 'en-GB' })).source, 'speech');
-  assert.equal((await m.a.play({ id: 'ph', kind: 'phoneme' })).code, 'phoneme-no-audio');
+  assert.equal((await m.a.play({ id: 'ph', kind: 'phoneme' })).code, 'clip-failed');
+  assert.equal((await m.a.play({ id: 'none', kind: 'phoneme' })).code, 'phoneme-no-audio'); // no clip registered at all
+});
+
+test('play: a phoneme clip that cannot load says whether the file is missing (404) or unplayable', async () => {
+  const bad = class { play() { return Promise.reject(new Error('x')); } pause() {} };
+  const t = { ph: { any: 'audio/sounds/ph.mp3' } };
+  const miss = await mk({ bundled: t, Audio: bad, fetch: async () => ({ ok: false, status: 404 }) }).a.play({ id: 'ph', kind: 'phoneme' });
+  assert.equal(miss.ok, false); assert.match(miss.notice, /was not found.*audio folder/);
+  const dead = await mk({ bundled: t, Audio: bad, fetch: async () => ({ ok: true, status: 200 }) }).a.play({ id: 'ph', kind: 'phoneme' });
+  assert.match(dead.notice, /could not be played/);
 });
 
 test('play: no speech API, empty text and a throwing speaker give notices, never exceptions', async () => {

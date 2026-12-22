@@ -41,8 +41,10 @@ test('scope: IndexedDB layer unchanged (v1, same 11 stores); Pronunciation never
   const db = src('js/db.js'); assert.match(db, /VERSION=1/); assert.match(db, /STORES=\['profile','kv','attempts','sessions','mistakes','vocab','writing','speaking','evaluations','plans','notes'\]/);
   const pron = readdirSync(new URL('../js/', import.meta.url)).filter(f => /^pron/.test(f)).concat(['pronunciation.js']);
   const keys = new Set();
-  for (const f of pron) { const c = code('js/' + f); assert.doesNotMatch(c, /indexedDB|from '\.\/db\.js'|from '\.\.\/db\.js'|sessionStorage|fetch\(|XMLHttpRequest/, f); for (const k of c.matchAll(/(?:KEY_\w+\s*=\s*|getItem\(|setItem\()\s*'([^']+)'/g)) keys.add(k[1]); }
+  for (const f of pron) { const c = code('js/' + f); assert.doesNotMatch(c, /indexedDB|from '\.\/db\.js'|from '\.\.\/db\.js'|sessionStorage|XMLHttpRequest/, f);
+    // No network: the only fetch allowed is reading the app's own bundled clip (a relative `path` or the injected test fetch) in pron-audio.js.
+    for (const m of c.matchAll(/fetch\(([^)]*)\)/g)) assert.ok(f === 'pron-audio.js' && /^path\b/.test(m[1].trim()), f + ': ' + m[0]); for (const k of c.matchAll(/(?:KEY_\w+\s*=\s*|getItem\(|setItem\()\s*'([^']+)'/g)) keys.add(k[1]); }
   assert.deepEqual([...keys].sort(), ['pron:difficult', 'pron:pairs', 'pron:practiced']);
-  assert.match(code('js/speech.js'), /vocabAccent/); assert.match(src('sw.js'), /ielts-v74/);
+  assert.match(code('js/speech.js'), /vocabAccent/); assert.match(src('sw.js'), /ielts-v\d+/);
   const exp = src('js/db.js').match(/exportAll[\s\S]*?\n\}/)[0]; assert.doesNotMatch(exp, /localStorage|pron/);
 });

@@ -210,5 +210,5 @@ test('Settings + app wire the background: toggle, previews, badge, sync key, plu
   assert.match(app, /localStorage\.setItem\('iconApplied',appliedKey\(id\)\)/); assert.match(app, /if\(last!==appliedKey\(id\)\)/);
   assert.match(java, /call\.getString\("bg", "dark"\)/); assert.match(java, /baseFor\(theme, style, bg\)/); assert.match(java, /ret\.put\("bg", bg\)/);
   assert.match(fs.readFileSync(root + 'native/res/values/ic_launcher_background.xml', 'utf8'), /ic_launcher_background_white">#FFFFFF</);
-  assert.match(fs.readFileSync(root + 'sw.js', 'utf8'), /const V='ielts-v80'/);
+  assert.match(fs.readFileSync(root + 'sw.js', 'utf8'), /const V='ielts-v90'/);
 });

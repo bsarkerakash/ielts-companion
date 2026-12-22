@@ -83,5 +83,5 @@ test('scope: no network, storage, IndexedDB or base64 in the recorder; wired int
   const code = f => src(f).split('\n').filter(l => !l.trim().startsWith('//')).join('\n');
   assert.doesNotMatch(code('js/pron-recorder.js') + code('js/pron-shadow.js'), /localStorage|sessionStorage|indexedDB|db\.js|fetch\(|XMLHttpRequest|sendBeacon|FileReader|readAsDataURL|btoa|\.upload/);
   assert.match(code('js/pronunciation.js'), /shadow\.rec\.dispose\(\)/); assert.doesNotMatch(code('js/pronunciation.js'), /indexedDB|localStorage/);
-  const sw = src('sw.js'); assert.match(sw, /'js\/pron-recorder\.js'/); assert.match(sw, /ielts-v74/);
+  const sw = src('sw.js'); assert.match(sw, /'js\/pron-recorder\.js'/); assert.match(sw, /ielts-v\d+/);
 });

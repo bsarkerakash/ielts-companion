@@ -70,3 +70,13 @@ test('speaking topics and examples are wired in tips.js',async()=>{
   assert.ok(src.includes("speaking:[['criteria','The 4 Speaking Criteria'],['pron','Pronunciation Tips & Common Mistakes'],['other','Other Tips'],['topics','Common Topics'],['examples','Examples']]"),'sub-tab order');
   assert.ok(src.includes("sub==='topics'")&&src.includes("sub==='examples'"));
 });
+
+test('speaking examples have a Listen button wired to speech.js',async()=>{
+  const {readFile}=await import('node:fs/promises');
+  const src=await readFile(new URL('../js/tips.js',import.meta.url),'utf8');
+  assert.ok(src.includes("from './speech.js'"),'imports speech');
+  assert.ok(src.includes('listenBtn(e.id)'),'button rendered in speaking example cards');
+  assert.ok(src.includes('ev.preventDefault()'),'click must not toggle the <details>');
+  assert.ok(src.includes('stopSpeech()'),'speech stops on redraw');
+  for(const e of SPEAKING_EXTRA.examples)assert.ok(Array.isArray(e.answer)&&e.answer.length&&e.id,e.id);
+});

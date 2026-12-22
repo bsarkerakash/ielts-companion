@@ -52,6 +52,6 @@ test('speech.js: rate is optional with the old .9 default; scope: no IndexedDB o
   const sp = src('js/speech.js'); assert.match(sp, /speak\(text,btn,lang=getAccent\(\),rate=\.9\)/); assert.ok(!/rate:\.9/.test(sp));
   const code = f => src(f).split('\n').filter(l => !l.trim().startsWith('//')).join('\n');
   for (const f of ['js/pron-shadow.js', 'js/pron-shadow-data.js']) assert.doesNotMatch(code(f), /localStorage|sessionStorage|indexedDB|MediaRecorder|getUserMedia|db\.js/);
-  const sw = src('sw.js'); assert.match(sw, /'js\/pron-shadow-data\.js'/); assert.match(sw, /'js\/pron-shadow\.js'/); assert.match(sw, /ielts-v74/);
+  const sw = src('sw.js'); assert.match(sw, /'js\/pron-shadow-data\.js'/); assert.match(sw, /'js\/pron-shadow\.js'/); assert.match(sw, /ielts-v\d+/);
   assert.match(code('js/pronunciation.js'), /bindShadow\(/);
 });

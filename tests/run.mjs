@@ -32,8 +32,8 @@ test('loading: manifest loads, is idempotent and safe when called concurrently',
   await Promise.all([Bank.load('reading'), Bank.load('reading'), Bank.load()]);
   await Bank.load('reading');
   const i = Bank.info();
-  assert.equal(i.items, 183); assert.equal(i.units, 14); assert.equal(i.tests, 6); // reading-01 (10) + reading-02 (13) + c10-r1 (40)
-  assert.deepEqual(Object.keys(i.packs).sort(), ['c10-r1', 'c10-r2', 'c10-r3', 'c10-r4', 'reading-01', 'reading-02']);
+  assert.equal(i.items, 231); assert.equal(i.units, 32); assert.equal(i.tests, 12); // Reading 183 items, 14 passages, 6 tests + Speaking 48 items, 18 parts, 6 sets (Step 1B-1)
+  assert.deepEqual(Object.keys(i.packs).sort(), ['c10-r1', 'c10-r2', 'c10-r3', 'c10-r4', 'reading-01', 'reading-02', 'speaking-cp1', 'speaking-cp2']);
 });
 
 test('migration: passage content is identical to the original', () => {
@@ -73,7 +73,7 @@ test('retrieval: by module, test, passage/part, type, difficulty, topic, ids, te
   assert.equal(Bank.query({ testId: 'reading-01', type: 'short-answer' }).length, 1);
   assert.equal(Bank.query({ testId: 'reading-01', difficulty: 'Medium' }).length, 10); // inherited from the passage
   assert.equal(Bank.query({ topic: 'History' }).length, 10); assert.equal(Bank.query({ topic: 'Environment' }).length, 13);
-  assert.equal(Bank.query({ difficulty: 'Hard' }).length, 0);
+  assert.equal(Bank.query({ module: 'reading', difficulty: 'Hard' }).length, 0);
   assert.deepEqual(Bank.query({ ids: ['reading-01.p1.q03', 'reading-01.p1.q01'] }).map(q => q.order), [1, 3]);
   assert.equal(Bank.query({ text: 'SUNDIAL' }).length, 2);
   assert.deepEqual(Bank.listTests({ module: 'reading' }).map(t => t.id).sort(), ['c10-r1', 'c10-r2', 'c10-r3', 'c10-r4', 'reading-01', 'reading-02']);
@@ -143,7 +143,7 @@ test('one structure carries all four modules (synthetic packs)', () => {
   assert.equal(Bank.register(F.listening).skipped, true); // registering twice is harmless
   assert.equal(Bank.query({ module: 'listening' }).length, 2);
   assert.equal(Bank.query({ module: 'writing' }).length, 2);
-  assert.equal(Bank.query({ module: 'speaking' }).length, 3);
+  assert.equal(Bank.query({ module: 'speaking' }).length, 51); // 48 bank items (Step 1B-1) + 3 synthetic
   assert.equal(Bank.query({ module: 'reading' }).length, 187); // 63 + 4 synthetic
   assert.deepEqual(Bank.query({ module: 'listening', part: 2 }).map(q => q.type), ['map-plan-labelling']);
   assert.equal(Bank.getUnit('fixture-listening.s1').media.audio.src, 'audio/fixture-s1.mp3');
@@ -216,3 +216,15 @@ await import('./pron-stress.mjs');
 await import('./pron-shadow.mjs');
 await import('./pron-recorder.mjs');
 await import('./pron-overview.mjs');
+await import('./speaking.mjs');
+await import('./speaking-bank.mjs');
+await import('./speaking-run.mjs');
+await import('./speaking-record.mjs');
+await import('./speaking-assess.mjs');
+await import('./speaking-attempts.mjs');
+await import('./speaking-bridge.mjs');
+await import('./vocab-upgrades.mjs');
+await import('./vocab-upgrades-data.mjs');
+await import('./vocab-upgrades-browse.mjs');
+await import('./vocab-upgrades-srs.mjs');
+await import('./vocab-upgrades-bridge.mjs');

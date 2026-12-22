@@ -28,7 +28,7 @@ test('board: 12 vowel + 8 diphthong + 24 consonant cards, filter pills + search 
 test('card: example words, honest sound label, Bengali, both toggles with saved state', () => {
   const p = PHONEMES[0], c = vowelCard(p, 0, { practiced: true, difficult: false, accent: 'en-US' });
   for (const w of p.words) assert.ok(c.includes(`data-w="${w}"`));
-  assert.match(c, /Sound: no recording yet/); assert.match(c, /lang="bn"/); assert.match(c, /American English/);
+  assert.match(c, />Play sound</); assert.match(c, /class="pn-ipa pn-ipab" data-snd/); assert.match(c, /lang="bn"/); assert.match(c, /American English/);
   assert.match(c, /data-practiced aria-pressed="true"/); assert.match(c, /data-difficult aria-pressed="false"/);
   assert.equal(sndLabel('x', 'en-GB', { x: { any: 'a.mp3' } }), 'Play sound');
   assert.equal(sndLabel('x', 'en-GB', {}), 'Sound: no recording yet');
@@ -70,7 +70,7 @@ test('audio: sound button asks for a phoneme (honest notice), word button asks f
 test('scope: no IndexedDB or direct localStorage in the page; sw cache bumped', () => {
   const code = src('js/pronunciation.js').split('\n').filter(l => !l.trim().startsWith('//')).join('\n');
   assert.doesNotMatch(code, /indexedDB|db\.js|localStorage/);
-  assert.match(src('sw.js'), /ielts-v74/);
+  assert.match(src('sw.js'), /ielts-v\d+/);
 });
 
 test('filters: pills and search (symbol, word, label), Practiced/Difficult from saved state', () => {
