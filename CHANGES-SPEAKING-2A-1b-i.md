@@ -1,0 +1,4 @@
+# Speaking Tests, Step 2A-1b-i: Recent attempts, Review Attempt, Delete Attempt
+New: js/speaking-attempts.js, tests/speaking-attempts.mjs
+Changed: js/speaking.js (Recent tab lists attempts; review dialog; confirmed delete), js/speaking-run.js and js/speaking-run-core.js (read-only wording flag), css/styles.css (Step 2A-1b-i block at the end), sw.js (web ielts-v92, Android ielts-v99; +js/speaking-attempts.js), tests/speaking-bank.mjs (empty-state string now checked in the new module), tests/run.mjs (+1 import), ARCHITECTURE.md
+Storage stays `ielts_speaking_v1` version 1; the only write is `removeSession` for the chosen attempt. IndexedDB, backup, Progress & Analytics, the Planner, the Notebook and the Library are untouched. Node tests only (plus a throwaway jsdom smoke run outside the project); no browser or device test was run.

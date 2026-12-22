@@ -1,0 +1,2 @@
+# CHANGES: Band Upgrades Step 5A (deterministic spaced repetition, Weak queue, favourites)
+See the "Band Upgrades Step 5A" section of ARCHITECTURE.md. New: js/vocab-upgrades-srs.js, tests/vocab-upgrades-srs.mjs. Modified: js/vocab-upgrades-store.js, js/vocab-upgrades-core.js, js/vocab-upgrades.js, css/styles.css, sw.js, tests/run.mjs, tests/vocab-upgrades.mjs, tests/vocab-upgrades-browse.mjs, ARCHITECTURE.md. Schedule +1/+3/+7/+14/+30 days, a miss resets to +1; only `ielts_vocabulary_upgrades_v1` is written. No cross-module storage touched (Step 5B).

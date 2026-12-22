@@ -1,0 +1,2 @@
+# CHANGES: Band Upgrades Step 5B (cross-module bridges)
+See the "Band Upgrades Step 5B" section of ARCHITECTURE.md. New: js/vocab-upgrades-bridge.js, tests/vocab-upgrades-bridge.mjs. Modified: js/vocab-upgrades.js, css/styles.css, sw.js, tests/run.mjs, ARCHITECTURE.md. Add to My Words (vocab.js addWords, no duplicates, no overwrites) and Log Pitfall to Notebook (IELTSNotebook.addError). No Study Planner task hook exists, so none was added; Progress & Analytics untouched.

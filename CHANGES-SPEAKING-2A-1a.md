@@ -1,0 +1,4 @@
+# Speaking Tests, Step 2A-1a: self-assessment and review
+New: tests/speaking-assess.mjs
+Changed: js/speaking-core.js (additive `selfAssessment.notes`, `LIMITS.critNote`), js/speaking-run-core.js (review model, ratings view, indicative lines), js/speaking-run.js (review, 4-criterion form with notes, saved ratings, indicative summary on both finish screens), css/styles.css (Step 2A-1a block at the end), sw.js (web ielts-v91, Android ielts-v98; cache bump only), tests/run.mjs (+1 import), ARCHITECTURE.md
+Storage stays `ielts_speaking_v1` version 1 (additive field; old rows read unchanged). IndexedDB, backup, Progress & Analytics and the Planner are untouched. No automated band or filler-word scoring; only the person’s ratings and notes and timer durations are used. Node tests only; no browser or device test was run.

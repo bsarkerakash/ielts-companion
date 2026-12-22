@@ -1,0 +1,2 @@
+# CHANGES: Band Upgrades Step 4B (lightweight practice drills)
+See the "Band Upgrades Step 4B" section of ARCHITECTURE.md. New: js/vocab-upgrades-drills-core.js. Modified: js/vocab-upgrades.js, js/vocab-upgrades-store.js, css/styles.css, sw.js, ARCHITECTURE.md. Added CHANGES-VOCAB-UPGRADES-4B.md. Six drill modes, saved only in the `drills` field of `ielts_vocabulary_upgrades_v1`; IndexedDB, Vocabulary Bank words and Analytics untouched.
