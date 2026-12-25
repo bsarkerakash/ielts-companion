@@ -920,3 +920,259 @@ UI only; no change to storage (`ielts_vocabulary_upgrades_v1`), the dataset, the
 
 ## Phrases & Idioms, Stage 4: delta import
 188 entries. Entries 139-188 are Speaking idioms appended after Stage 2B; no schema or storage changes. `sw.js` cache is now `ielts-v130` in this build.
+
+## Vocabulary Bank: Compound Words (cache ielts-v133, no database change)
+- Files: `js/compounds-data.js` (base rows by form), `js/compounds-extra.js` (relevance, IPA, collocations, variants), `js/compounds-core.js` (pure builder and counter), `js/compounds.js` (view).
+- View (cache ielts-v140): two-card word-count rule banner (1 word / each word counted); one toolbar (search, form, skill, part of speech incl. adverb, Traps toggle, count). Layout follows container width: single row from 760px, wraps between, at 560px and below the cards stack and the toolbar is a two-column grid. Rows reuse the Words `.wc` disclosure card with `{n}w · Form` and optional `Trap` pills plus US/UK audio. IPA, part of speech, skill, difficulty, trap note, variants, example and collocations are in the body.
+- Schema: `id` (stable, `cw-` + slug), `term`, `compoundForm` (closed|hyphenated|open|multiword), `partOfSpeech` (noun|adjective|verb|adverb), `wordCount`, `ipa`, `bn`, `ieltsRelevance` (listening|reading|both), `variants` ([{term,wordCount,use,kind,interchangeable:false}]), `trapNote`, `wordLimitTrap`, `example`, `collocations`, `difficulty`, `tags`. `difficulty` and `tags` are rule-derived.
+- `countIeltsWords(text)`: split on spaces and en/em dashes; hyphenated forms are 1 word; tokens without a letter or digit are ignored. `wordCount` is computed by it, never typed.
+- Variant `kind`: `spelling` (leading `=` in `compounds-extra.js`; orthographic form that IELTS keys may accept within the word limit) or `contrast` (different grammar or meaning; strict warning). Tags: `spelling-variant`, `contrast`. `interchangeable` stays false for both, so quizzes must read `kind`.
+- A spelling variant can still change the word count (`dataset` 1, `data set` 2), so such entries may also be Word-Limit Traps (`wordLimitTrap`, set by a leading `!` on the trap note).
+- Dedup ignores case, hyphens and spaces, so contrasting forms (check-in / check in) live in `variants`.
+- Storage: localStorage `ielts_compound_words_v1` = `{filter,rel,pos,traps}` (old `{filter}` still loads; old `filter:'traps'` becomes `traps:true`). Listening and Reading filters include `both`. No SRS, Progress, quiz or backup writes.
+- Future Spelling Bee / Word-Count Trap quizzes: import `COMPOUNDS` from the core module.
+
+Counts (150 entries):
+
+| Form | Entries | Word-Limit Traps |
+|---|---|---|
+| closed | 56 | 21 |
+| hyphenated | 40 | 39 |
+| open | 39 | 15 |
+| multiword | 15 | 15 |
+| Total | 150 | 90 |
+
+`open` is a form, not a length: `air conditioning unit` and `renewable energy source` are open with `wordCount` 3.
+
+## Spelling Bee (ielts-v134)
+- Entry: Vocabulary Bank > Quizzes > Spelling Bee pill (`js/vocab.js` flag `bee`; UI `js/spelling-bee.js`; pure logic `js/spelling-bee-core.js`).
+- Reads Words (IndexedDB `vocab`), Band Upgrades, Phrases (single words only) and Compound Words. Never writes to them. IDs are `source:id`; a session works on a cloned snapshot.
+- State: localStorage `ielts_spelling_bee_v1` = {version, items, prefs}. Like other localStorage keys it is not in backup/restore/erase.
+- UK/US acceptance uses curated word families in the core file; extend the lists there. Compound `kind:'spelling'` variants are accepted; `contrast` ones are not.
+- Not part of quiz history or Progress.
+
+## Spelling Bee: Notebook and Quiz History (ielts-v135)
+- A wrong answer calls `window.IELTSNotebook.addError` with sourceModule and attemptId `spelling-bee` and questionId `source:id`. The notebook's existing dedupe keeps one entry per item and never edits an existing one.
+- A finished session adds one row to `ielts_quiz_history_v1.spelling` (cap 50), apart from `sessions`, so Progress totals and the other quizzes' history cap are unaffected. Exited sessions are not recorded.
+- Rows show under "Quiz history" on the quiz setup screens, not on the Progress tab. Fields: sid, at, seconds, pool, difficulty, attempted, exact, variants, incorrect, accuracy, hints, longest.
+
+## Spelling Bee setup layout (cache ielts-v137)
+- `js/vocab.js` renders one `.vpanel.vq-setup` card (Quizzes heading, source tabs, `.sbee` host). `js/spelling-bee.js` renders its views inside the host; setup uses a two-column `.sb-grid` (one column at 420px and below), the open-compounds checkbox, the ready count, Start and Quiz history. Weak practice is the `Weak Spelling Items` pool. No grading or storage change.
+- Click delegation (cache ielts-v138): the `root.onclick` handler in `js/vocab.js` ignores detached buttons. A child view that re-renders on click detaches its button before the event reaches the root, where `.closest('.sbee')` no longer matches and `data-b` would be read as a Progress bucket.
+- Single open row (cache ielts-v139): in Words, Phrases & Idioms and Compound Words, expanding a `.wc` row collapses the previously open one.
+
+## IELTS Masterclass, Batch 1 (cache ielts-v141, no database change)
+- Files: `js/masterclass-data.js` (54-class registry: 12 L, 12 R, 16 W, 14 S; lessons), `js/masterclass.js` (hub, track list, lesson engine, inline SVG).
+- Routes: `#masterclass`, `#masterclass-<track>`, `#masterclass-<track>-<no>`.
+- Full lesson: listening-9. Preview only: writing-2. Other classes show Coming soon.
+- Storage: localStorage `ielts_masterclass_v1` = `{v,done,notes,practice,last}`; unreadable text is copied to `_bad`.
+- Revision: writes to the Error Notebook with `sourceModule:'masterclass'`.
+
+## Listening Masterclass (cache ielts-v142, no database change)
+- `js/masterclass-listening.js`: classes 01-08 and 10-12; class 09 stays in `masterclass-data.js`. Short answers are part of class 08.
+- Practice is script-based (no audio). `#vocabulary-compounds` opens the Vocabulary Bank on Compound Words.
+
+## Masterclass track views (cache ielts-v143, no database change)
+- `js/masterclass-track.js` renders `#masterclass-<track>`: hero, overview, searchable lesson list and a right rail that collapses below 900px container width.
+- Levels are assigned by position (thirds); Speaking filters by Part from the class title. In Progress = last opened, has notes or practice answers, and not completed.
+- Revision count reads Error Notebook entries with `sourceModule:'masterclass'`; schemas unchanged.
+
+## Masterclass right rail and bookmarks (cache ielts-v144)
+- `ielts_masterclass_v1` gains an additive `saved` map `{classId: isoDate}`; older data loads unchanged.
+- `#masterclass-revision` lists bookmarked lessons. The rail counts bookmarks, not Error Notebook entries.
+- Third card: milestone (Listening, Reading), band targets (Writing), assessment criteria (Speaking).
+
+## Masterclass syllabus status (cache ielts-v145, no route or component change)
+- `ielts_masterclass_v1` gains an additive `opened` map so In Progress survives opening another lesson.
+- Status order: Completed, In Progress, Start Class (Preview for preview-only); unbuilt lessons show Coming soon with no link.
+
+## Masterclass module shell, Part 3A (cache ielts-v146, no route or storage change)
+- Track rows are numbered with inline state icons; per-row art is removed (the hero banner stays). Tags are one line: level, minutes (Speaking adds Part).
+- `masterclass-data.js`: every class has `mins` (estimates); `reading-1..12` also have `focus` (3 points). Registry stays 54 classes: L12, R12, W16, S14.
+- Reading has syllabus metadata only, no lessons: rows show a Class outline disclosure instead of Coming soon. Writing and Speaking unbuilt rows still show Coming soon.
+
+## Reading Masterclass, Part 3B (cache ielts-v147, no route or storage change)
+- `js/masterclass-reading.js`: lessons `reading-1..12` (original passages, 3 checks each, inline SVG evidence maps, T/F/NG and Y/N/NG trees, flow chart). Uses the existing lesson engine; progress stays in `ielts_masterclass_v1`.
+- Reading lessons link to `#reading` and `#masterclass-revision`. This replaces the 3A note that Reading has metadata only; `focus` outlines are no longer shown for classes with lessons.
+
+## Writing Masterclass Task 1, Part 3C (cache ielts-v148, no route or storage change)
+- `js/masterclass-writing.js`: lessons `writing-1..8` with inline SVG/HTML charts, map and process, band 6.5 to 8.0 rewrites, model reports (150+ words, classes 2-8) and 3 checks each. Drafts go in the lesson notes (3000 characters).
+- Titles of classes 3, 4, 5 and 8 changed; ids did not. Class 8 was General Training Letters, which is no longer in the registry. `writing-2` is now a full lesson (replaces the preview).
+
+## Writing Masterclass Task 2 (cache ielts-v149, no route or storage change)
+- `js/masterclass-writing-t2.js`: lessons `writing-9..16` with SVG blueprints, band diffs, annotated essays (classes 10-14 and 16), 3 checks, a timed prompt and an Error Notebook link. Essays are illustrative, not examiner-scored.
+- Titles of classes 10-16 changed; ids and `ielts_masterclass_v1` did not.
+
+## Speaking Masterclass and Revision Centre (cache ielts-v150, no new route or store)
+- `js/masterclass-speaking.js`: lessons `speaking-1..14` (SVG answer maps, intonation figure in class 12, band diff, worked example, 2 checks). Samples are illustrative. Lessons link to `#pronunciation`, `#speaking`, `#notebook`.
+- `js/masterclass-revision.js`: `#masterclass-revision` with skill filter: bookmarks, notes, difficult concepts (unmastered Notebook entries with `sourceModule:'masterclass'`), check history. Replaces the bookmark-only list.
+- `ielts_masterclass_v1` gains an additive `history` map `{classId:[{at,score,total}]}` (last 10 full attempts). Earlier answers have no dates and show as current only.
+- Masterclass lessons now cover L, R, W (1-16) and S (1-14); this supersedes the unbuilt notes above for the Masterclass.
+
+## Masterclass lesson header and contents, Pass 1A-1 (mirrored on Android in cache ielts-v151; no route or storage change)
+- `js/masterclass-contents.js`: Learn / Practice / Revision switcher and Lesson Contents (sidebar above 860px, `<dialog>` drawer at 860px and below) for full lessons.
+- Modes only show or hide blocks. Learn: lesson + notes. Practice: Practice Zone + notes. Revision: introduction, core notes, Band Booster, Common Trap, notes. This replaces the side-by-side two-zone layout.
+- Mode, read progress and the folded sidebar are not saved; each lesson visit starts in Learn.
+
+## Masterclass callouts and worked blocks, Pass 1A-2 (cache ielts-v151; no route, storage or schema change)
+- `js/masterclass-blocks.js`: `callout()`, `calloutSection()`, `noteCards()`, `workedExample()`. Lesson data is unchanged.
+- Callouts: Band Booster (`booster`), Common Trap (`trap`), Remember (`takeaway`, previously shown only as "Key Takeaway" on previews), Examiner Insight (`insight`) and Pro Tip (`tip`). No lesson has `insight` or `tip` text yet, so those two do not render.
+- Worked examples are numbered steps with the answer behind a disclosure. Existing 4-item arrays and `['Worked task', …]` rows are adapted; `{steps, reveal, summary}` objects are also accepted.
+- Revision mode now also shows Remember (and Examiner Insight / Pro Tip when present).
+- Web and Android carry identical Masterclass JS and lesson CSS, including Pass 1A-1 (`js/masterclass-contents.js`).
+
+## Masterclass Practice Zone and Revision summaries, Pass 1B (web cache ielts-v146, Android ielts-v152)
+- `js/masterclass-drills.js`: `drills(L)`, `isRight()`, `drillZone()`, `takeaways()`, `summary()`. Drills are generated from lesson notes (right/wrong, name the idea, typed recall); lessons with fewer than 3 notes get none.
+- `lessonNav(box,start,onMode)`: the Learn / Practice / Revision mode is now restored per lesson (replaces the 1A-1 note that mode is not saved).
+- `ielts_masterclass_v1` gains additive `drills` `{classId:{key:answer}}`, `retried` `{classId:1}` and `view` `{classId:mode}`. `practice`, `notes`, `saved`, `done` and `history` keep their shapes. A check history entry is not added after a single-question retry until practice is reset.
+
+## Masterclass Pass 2, Listening Class 09 flagship (web cache ielts-v147, Android ielts-v153; no route, storage, schema or engine API change)
+- `listening-9` in `js/masterclass-data.js`: retitled "Recognising Distractors and Paraphrasing"; 6 core notes, 4 worked examples, Examiner Insight, Pro Tip, Remember, 8 lesson checks and two inline SVG diagrams.
+- The first 4 notes and first 4 checks keep their positions, because saved answers are stored by position. Append only.
+- Check history entries saved before this pass have a total of 4; new ones have 8.
+
+## Masterclass Practice Zone label fix (web cache ielts-v148, Android ielts-v154; no storage or API change)
+- The global `button` rule sets `color:var(--acc-ink)`. Any button rule that sets a panel background must also set `color`, or the label is invisible in light and dark themes.
+
+## Masterclass hero and right rail, Part 1 (web cache ielts-v149; Android NOT yet mirrored)
+- `hero()` in `js/masterclass.js`; the ring counts completed classes in the current track.
+- `lessonNav().frame(body,rail)`: the rail (My notes, Bookmark, Revision, Complete) sits under Lesson Contents in `.mc-side`, and stacks below the lesson at 860px and below. "My notes" is no longer a Contents entry.
+- No route, storage, schema or lesson data change.
+
+## Masterclass cards and callouts, Part 2 (web cache ielts-v150; Android NOT yet mirrored)
+- Worked examples have a header tab and a full-width explanation disclosure. Callouts are solid colour with white text. No storage, schema or lesson data change.
+
+
+## Masterclass SVG library, Part 3 (web cache ielts-v151, Android ielts-v155)
+- `js/masterclass-svg.js`: `timeline()`, `flow()`, `mapping()`, `badge()`, `scoreBars()`. Returns inline markup; not yet used by any lesson.
+- Parts 1 and 2 are now mirrored on Android (replaces the "NOT yet mirrored" notes).
+
+## Masterclass SVG library, Part 3 (web cache ielts-v151, Android ielts-v155)
+- `js/masterclass-svg.js`: `timeline()`, `flow()`, `mapping()`, `badge()`, `scoreBars()`. Returns inline markup; not yet used by any lesson.
+- Parts 1 and 2 are now mirrored on Android (replaces the "NOT yet mirrored" notes).
+
+## Masterclass Listening visuals, Part 4 (web cache ielts-v152, Android ielts-v156)
+- Classes 01-08 and 10-12 gain a figure built with `masterclass-svg.js`, a second worked example and a Remember callout, added by the `UP` table at the end of `js/masterclass-listening.js`. This replaces the "library not yet used" note.
+- Notes and lesson checks are unchanged, so saved answers stay valid.
+
+## Masterclass Reading and Speaking visuals, Part 5 (web cache ielts-v153, Android ielts-v157)
+- `masterclass-svg.js` adds `tree()` and `cueMap()`.
+- All Reading classes gain a figure and a Remember callout; all Speaking classes gain a figure and a Pro Tip. Added by a loop at the end of each lesson file. Notes and checks are unchanged.
+
+## Masterclass Writing visuals and Revision Centre, Part 6 (web cache ielts-v154, Android ielts-v158)
+- `masterclass-svg.js` adds `criteriaCard(task,focus,note)`. All 16 Writing classes gain a structure map and criteria cards.
+- Revision Centre uses the banner, pill filters and card rows. No storage or schema change.
+
+## Masterclass hero width fix and track accents (cache ielts-v159; no storage or schema change)
+- The lesson and Revision Centre hero is `.mc-lhero`. `.mc-banner` belongs to the track view (`masterclass-track.js`) and must not be reused.
+- Lesson pages carry `.mc-k-<track>`, which sets `--t` for note cards, worked examples and callout borders.
+
+## Masterclass Visual Lock A (web cache ielts-v156, Android ielts-v160; no route, storage or schema change)
+- `js/masterclass-benchmark.js`: `BENCH[classId]={subtitle,body,example}` replaces Introduction, Core notes and figure, and the first worked example. Only `listening-1` uses it.
+- `workedExample` accepts `title`. Marking a lesson complete now opens the next class in the track (the track page after the last).
+
+## Masterclass Visual Lock B (web cache ielts-v157, Android ielts-v161; no storage or schema change)
+- `lessonBody(L)` in `js/masterclass-benchmark.js` renders Section 1, the figure (or a `flow()` map of note headings) and Section 2 mechanic cards for every class without a `BENCH` entry.
+
+## Masterclass final colour and polish pass (web cache ielts-v158, Android ielts-v162; no route, storage or schema change)
+- Diagram nodes in `masterclass-svg/speaking/writing-t2/reading.js` are solid fills with white labels; Listening practice boxes and timeline rows are tinted. Vertical flows use thin arrows that stop between nodes.
+- Track accents: Listening indigo, Reading emerald, Writing rust, Speaking indigo with a teal hero.
+- `css/styles.css` (last block): tinted figure and Core Mechanics surfaces, Worked Example ribbon, gradient Booster/Trap callouts, wrapping Practice option buttons.
+
+## Masterclass exact token override pass (web cache ielts-v159, Android ielts-v163; CSS only)
+- Last block of `css/styles.css`: Part 1-4 gradients and arrows, compact transfer pill, Step N pills, ribbon, callouts, right-rail sizing.
+
+## Masterclass Part 2: Android mirror and track tokens (web cache ielts-v161, Android ielts-v164; no data, route or schema change)
+- Android now has Part 1: uncapped Masterclass width and the `.mc-split` layout.
+- Tracks set `--t`/`--t2`: Listening indigo/violet, Reading emerald/teal, Writing rust/amber, Speaking indigo/teal.
+- Diagram generators tag shapes `mc-node` (`alt`), `mc-link` and `mc-tint`; CSS colours them by track. Chart data and red/amber decision colours are unchanged.
+
+## Masterclass Part 3: Listening and Reading alignment (web cache ielts-v162, Android ielts-v165; no data, route or schema change)
+- Audit of all 24 classes: each has a diagram, a worked example, a Booster and a Trap; none has per-lesson container overrides.
+- Listening Class 09 diagrams (`masterclass-data.js`) now use filled, track-tagged nodes and links.
+
+## Masterclass Part 4: Writing and Speaking alignment (web cache ielts-v163, Android ielts-v166; no data, route or schema change)
+- Audit of 16 Writing and 14 Speaking classes: all have a figure, worked example, Booster and Trap, and use the shared `.mc-split` pairing.
+- Writing process and map boxes (`masterclass-writing.js`) are tinted; process connectors are thin arrows that stop between boxes. Chart data lines are unchanged.
+
+## Masterclass Part 5: Revision Centre, Practice Zone and parity audit (web cache ielts-v164, Android ielts-v167; no data, route or schema change)
+- Revision Centre rows and Practice Zone questions and feedback use the track tokens.
+- Static audit: 54 classes have complete lesson checks; no external or raster references in the web files; Masterclass JS and CSS match across builds. Not browser tested.
+
+## Masterclass Back navigation fix (web cache ielts-v165, Android ielts-v168; no data, route or schema change)
+- `nav.js`: Back goes lesson -> track (or Revision Centre) -> Masterclass home -> Dashboard. Next lesson replaces the current one. Masterclass history state is `{d,t}`; a reload stays on the lesson.
+- `masterclass.js` uses `go()` for Complete and Continue instead of setting `location.hash`.
+
+## Masterclass shared disclosure engine, Expansion Part 1 (web cache ielts-v169; mirrored to Android in Part 5; no data, route or schema change)
+- `js/masterclass-disclosure.js`: `diagram(items,label,{tone,tint})`, `tray(title,body)`, `disclosure(box)`. Triggers are `<button type="button" data-disc aria-expanded aria-controls>`; the panel is the next sibling. Escape closes.
+- Timelines and linear flows (`timeline()`, `flow()`, lesson map, Reading flow chart, Writing process and essay blueprint, Speaking answer map) are now HTML lists, not SVG, with one open inspector per diagram. Steps without written detail show their position and neighbouring steps.
+- Mechanic cards and the Listening class 1 four-part timeline use an `Expand Details` tray. The four-part timeline keeps one tray open; mechanic cards open independently.
+- Open panels survive Practice Zone redraws. They are not saved.
+- Branching figures (decision trees, mapping, cue map, evidence map, Listening class 9 figures) are still static SVG.
+
+## Masterclass Expansion Part 2: branching figures (web cache ielts-v170; mirrored to Android in Part 5; no route change)
+- `branch(rows,label,{arrow})` in `masterclass-disclosure.js` renders mapping, decision tree, cue map, evidence map and Listening class 9 figures as HTML buttons with one inspector below each figure. Enter, Space and Escape; no hash change.
+- Node inspectors restate the relationships already in each figure. Authored text can replace them through `expansion.nodes[nodeId]` (plain text).
+- Revision mode opens mechanic cards (`.mc-mech`) by default; a collapse lasts for the visit. Learn mode is unchanged.
+- `canonical(L)` in `masterclass-blocks.js`: `expansion` {mechanics, examples, booster, trap, nodes}, falling back to `details`, then the original lesson fields. Lesson data is not rewritten.
+- `ielts_masterclass_v1` gains `exploredNodeIds: {classId:[nodeId]}` (additive). Node id is `figure label|node text`. It never affects `done`.
+
+## Masterclass Expansion Part 3: Listening and Reading content (web cache ielts-v171; no route or storage change)
+- `js/masterclass-expansion.js` sets `expansion.mechanics` and `expansion.nodes` for listening-2 to 12 and reading-1 to 12. `nodes` are keyed by node title or full node id.
+- Values are a string or {e,t,i,c,k} (example, trap, insight, correction, takeaway). listening-1 keeps its benchmark content.
+
+## Masterclass Expansion Part 4A: Writing content (web cache ielts-v172; mirrored to Android in Part 5; no route, storage or schema change)
+- `js/masterclass-expansion-writing.js`: `WRITING_X` sets `expansion.mechanics` (54 cards) and `expansion.nodes` (102 diagram steps) for writing-1 to 16. Merged by `expand()` in `masterclass-expansion.js`.
+- Nodes are keyed by step title, mechanic cards by note heading. Renaming either needs the matching key renamed, or that item falls back.
+- `fields()` adds two labels: `b` Basic, `u` Improved. Improved examples are clearer or better developed, not harder vocabulary, and carry no band number.
+
+## Masterclass Expansion Part 4B: Speaking content (web cache ielts-v173; mirrored to Android in Part 5; no route, storage or schema change)
+- `js/masterclass-expansion-speaking.js`: `SPEAKING_X` sets `expansion.mechanics` and `expansion.nodes` for speaking-1 to 14. Merged by `expand()`.
+- Keys are step or node titles and note headings; renaming one needs the matching key renamed.
+
+## Masterclass Expansion Part 5: Android mirror and audit (web and Android cache ielts-v174)
+- Android carries the same `js/masterclass*.js` files and disclosure CSS as web, so all 54 classes match. Android-only files (app icon, band stepper, native voices, splash) are unchanged.
+- listening-1 keeps its benchmark body; the other 53 classes have `expansion` payloads.
+- `exploredNodeIds` is additive: missing or malformed values load as `{}`. It never gates completion or Practice Zone.
+
+## Masterclass track hub polish (web and Android cache ielts-v175; no route, storage or schema change)
+- Scope: `#masterclass-<track>` only. Overrides sit in one `.mc-track` block at the end of `css/styles.css`, identical on both builds.
+- Hero gradients: Listening violet to indigo, Reading emerald, Writing rust, Speaking indigo to teal.
+- Row tag "In Progress" is now "Explored" (opened, not completed). "Completed" still comes only from `done`.
+- The disclosure number badge is scoped to `.mc .mc-step .mc-num`; unscoped it squashed the lesson-row number column.
+- The right rail reopens when the container grows past 900px.
+
+## Masterclass track hubs Part A: links and row shades (web cache ielts-v176; Android not yet mirrored)
+- Scope: `#masterclass-<track>` only; no route, storage or schema change.
+- Tokens per track: `--tx` (accent text), `--r1..r4` (row tint, light and dark), `--e1..e4` (row edge). Shades cycle by class position, so filtering keeps each class's shade.
+- Breadcrumb is `.mc-crumb`; rail links are `.mc-chip`. The right rail is 300px above 900px container width.
+
+## Masterclass track hubs Part B: class icons (web cache ielts-v177; Android not yet mirrored)
+- `js/masterclass-icons.js`: `ICONS` (54 inline SVG bodies), `CLASS_ICON` (classId to name, matched by topic), `classIcon(id)` returns the `.mc-tile` markup with a generic fallback.
+- Tiles are 44px (40px at 560px container width and below) and use the row's `--edge` and the track's `--tx`. Number and state icon sit in `.mc-cue` under the tile.
+- No route, filter, storage or schema change. Not browser tested.
+
+## Masterclass track hubs Part C: Android mirror and audit (web and Android cache ielts-v178; no route, storage or schema change)
+- Android now carries Parts A and B: the same `js/masterclass-track.js`, `js/masterclass-icons.js` and track hub CSS. This supersedes the "not yet mirrored" notes above.
+- Static audit only: syntax, parity, icon mapping and colour contrast. Not tested in a browser or WebView.
+
+## Masterclass track hub link polish (web and Android cache ielts-v179; CSS only)
+- `.mc-chip` label stays on one line (wraps only at 300px container width and below); the arrow shifts on hover and keyboard focus, off under reduced motion.
+- The older `.mc-track .mc-rail a` padding rule now excludes `.mc-chip`.
+- If the three links render as plain underlined text, the running `js/masterclass-track.js` is older than v176: check the served folder and service worker.
+- JS syntax checks only. Not tested in a browser or WebView.
+
+## Track hub link fallback (web and Android cache ielts-v180; CSS only)
+- The three hub links are also matched by `href`, so markup without `.mc-crumb`/`.mc-chip` is styled. Not browser tested.
+
+## Masterclass lesson audio summary, Part B: Android mirror and speech lifecycle (web and Android cache ielts-v182; no route, storage or schema change)
+- Android now carries Part A (`js/masterclass-say.js`, lesson hero controls, CSS block, router stop). This supersedes the "Android NOT yet mirrored" note.
+- `js/speech.js` is identical on web and Android (web gains the native voice-selection code, inert in a browser).
+- `stop()` now ends a pending native `speak()` (the plugin's `stop()` leaves it unsettled), nothing is spoken if stopped while voices load, and `pagehide` also stops speech.
+- App backgrounding relies on the WebView's `visibilitychange`. JS syntax checks only; not tested in a browser or on a device.
+
+## Masterclass content depth, batch 1: Listening (web and Android cache ielts-v183; no route, storage or schema change)
+- `js/masterclass-depth.js`: extra node and mechanic-card detail for `listening-2..12`, merged by `deepen()` after `expand()`. Keys are node and card titles.
+- Opened flow nodes now keep their role line and add the detail under it.
+- Not yet covered: `listening-1`, figures without authored entries, and all Reading, Writing and Speaking classes.
+- JS syntax checks only. Not tested in a browser or on a device.
