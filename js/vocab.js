@@ -2,6 +2,7 @@ import * as DB from './db.js';
 import {canSpeak,speak,getAccent,setAccent} from './speech.js';
 import SEED_ROWS from './vocab-data.js';
 import {phrases} from './phrases.js';
+import {compounds} from './compounds.js';
 import * as Q from './vocab-quiz.js';
 import * as G from './vocab-quiz-store.js';
 import EXP_ROWS from './vocab-data-expanded.js';
@@ -63,7 +64,7 @@ const libSave=v=>{let r;try{r=window.IELTSLibrary?window.IELTSLibrary.saveMateri
 const MAIN=[['word','English word'],['bn','Bengali meaning']],MORE=['ipa','pos','def','ex','exBn','context','syn','ant','coll','family','note','level','band'];
 
 // Refresh keeps the section: the open tab is saved in sessionStorage and restored only after a page reload (not on a normal visit).
-const VIEWKEY='vocab:view',VIEWTABS=['words','upgrades','phrases','cards','quiz','progress'],VIEWSETS=['all','words','upgrades','phrases'];
+const VIEWKEY='vocab:view',VIEWTABS=['words','upgrades','phrases','compounds','cards','quiz','progress'],VIEWSETS=['all','words','upgrades','phrases'];
 let bootView=true; // only the first Vocabulary Bank render after a page load can be a refresh
 const wasReload=()=>{try{return performance.getEntriesByType('navigation')[0]?.type==='reload'}catch{return false}};
 const savedView=()=>{try{const d=JSON.parse(sessionStorage.getItem(VIEWKEY));return d&&VIEWTABS.includes(d.tab)?d:null}catch{return null}};
@@ -76,8 +77,8 @@ try{addEventListener('pagehide',()=>{const v=liveView,u=BUKEEP.live,here=locatio
   if(v&&v.root.isConnected&&here)saveView({tab:v.tab,ps:v.ps,src:v.src});else try{sessionStorage.removeItem(VIEWKEY)}catch{}
   try{if(u&&u.el.isConnected&&here)sessionStorage.setItem(BUKEY,JSON.stringify(u.snap()));else sessionStorage.removeItem(BUKEY)}catch{}})}catch{}
 
-export async function vocab(el){
-  const f={q:'',topic:'',set:'all'};let ps='all',pdata=null,hall=false,tab='words',bucket=null,shown=50,deck=null,at=0,flip=false,quiz=null,words=[],accent=getAccent();const open=new Set();
+export async function vocab(el,start){
+  const f={q:'',topic:'',set:'all'};let ps='all',pdata=null,hall=false,tab='words',bucket=null,shown=50,deck=null,at=0,flip=false,quiz=null,bee=false,words=[],accent=getAccent();const open=new Set();
   const qs={src:'words',fmt:'enbn',count:10,weak:false},xf={upgrades:{q:'',topic:'',set:'all'},phrases:{q:'',topic:'',set:'all'}},bank={};
   const pf={all:{q:'',topic:'',set:'all'},upgrades:{q:'',topic:'',set:'all'},phrases:{q:'',topic:'',set:'all'}},mixed=()=>tab==='progress'&&ps!=='words';
   const alt=()=>tab==='quiz'&&qs.src!=='words',cur=()=>mixed()?pf[ps]:alt()?xf[qs.src]:f;
@@ -171,7 +172,7 @@ export async function vocab(el){
     if(!dlg.open)dlg.showModal();dlg.querySelector('[data-first]').focus()};
   const body=list=>tab==='cards'?card():tab==='quiz'?question():tab==='progress'?progress():wordsBody(list);
   el.innerHTML=`<div class="vocab"><div class="vhead"><div><h1>Vocabulary Bank</h1><p>${SUBTITLE}</p></div></div>
-    <div class="vtabs" role="group" aria-label="Vocabulary views">${[['words','Words'],['upgrades','Band Upgrades'],['phrases','Phrases & Idioms'],['cards','Flashcards'],['quiz','Quizzes'],['progress','Progress']].map(([k,l])=>`<button data-tab="${k}" aria-pressed="${k===tab}">${l}</button>`).join('')}</div>
+    <div class="vtabs" role="group" aria-label="Vocabulary views">${[['words','Words'],['upgrades','Band Upgrades'],['phrases','Phrases & Idioms'],['compounds','Compound Words'],['cards','Flashcards'],['quiz','Quizzes'],['progress','Progress']].map(([k,l])=>`<button data-tab="${k}" aria-pressed="${k===tab}">${l}</button>`).join('')}</div>
     <div class="vbar"><div class="vsearch">${SVG.search}<input id="vq" type="search" placeholder="Search words, meanings…" aria-label="Search words" autocomplete="off"><button class="vclear" data-a="clear" aria-label="Clear search" hidden>×</button></div>
       <select id="vtopic" aria-label="Topic">${opts([['','All topics'],...TOPICS.map(t=>[t,t])],'')}</select><select id="vset" aria-label="Word set">${opts([['all','All words'],['due','Due for review'],['new','New'],['bookmarked','Bookmarked'],['difficult','Difficult'],['unfamiliar','Unfamiliar'],['learned','Known']],'all')}</select>
       <span class="vcount" id="vcount" aria-live="polite"></span>${canSpeak?`<button class="vaccent" data-a="accent" title="Pronunciation accent" aria-label="Pronunciation accent"></button>`:''}</div>
@@ -181,8 +182,8 @@ export async function vocab(el){
   const root=el.querySelector('.vocab'),$=x=>root.querySelector(x),dlg=$('#vdlg');
   const closeMenu=()=>{$('#vmenu').hidden=true;$('[data-a=menu]').setAttribute('aria-expanded','false')};
   const accentLabel=()=>{const b=$('[data-a=accent]');if(b)b.textContent=accent==='en-GB'?'🔊 UK':'🔊 US'};
-  const draw=()=>{liveView={root,tab,ps,src:qs.src};accent=getAccent();const ph=tab==='phrases',up=tab==='upgrades';$('.vbar').hidden=ph||up;const g=cur(),list=mixed()?mixedRows():tab==='progress'?base():tab==='quiz'?qPool():pool();
-    $('#vq').value=g.q;$('#vtopic').innerHTML=opts([['','All topics'],...(mixed()?mixedTopics():alt()?bank[qs.src]?.topics||[]:wordTopics()).map(t=>[t,t])],g.topic);$('#vset').innerHTML=opts(mixed()?[['all',ps==='all'?'All items':SETS[ps][0][1]]]:SETS[alt()?qs.src:'words'],g.set);if(ph){$('#vbody').innerHTML='<div></div>';phrases($('#vbody').firstChild)}else if(up){$('#vbody').innerHTML='<div></div>';const host=$('#vbody').firstChild;import('./vocab-upgrades.js').then(m=>{if(tab==='upgrades'&&host.isConnected)m.upgrades(host,undefined,{keep:BUKEEP})}).catch(()=>{if(host.isConnected)host.innerHTML='<p class="vbu-note warn" role="status">Band Upgrades could not load. The other tabs are not affected.</p>'})}else $('#vbody').innerHTML=body(list);
+  const draw=()=>{liveView={root,tab,ps,src:qs.src};accent=getAccent();const ph=tab==='phrases',up=tab==='upgrades',cw=tab==='compounds';const sb=tab==='quiz'&&bee;$('.vbar').hidden=ph||up||cw||sb;const g=cur(),list=mixed()?mixedRows():tab==='progress'?base():tab==='quiz'?qPool():pool();
+    $('#vq').value=g.q;$('#vtopic').innerHTML=opts([['','All topics'],...(mixed()?mixedTopics():alt()?bank[qs.src]?.topics||[]:wordTopics()).map(t=>[t,t])],g.topic);$('#vset').innerHTML=opts(mixed()?[['all',ps==='all'?'All items':SETS[ps][0][1]]]:SETS[alt()?qs.src:'words'],g.set);if(sb){$('#vbody').innerHTML=`<div class="vpanel vq-setup"><h2>Quizzes</h2><p>Hear a word and type its spelling.</p><div class="vq-seg" role="group" aria-label="Quiz source">${Object.entries(Q.SOURCES).map(([k,l])=>`<button type="button" data-src="${k}" aria-pressed="false">${esc(l)}</button>`).join('')}<button type="button" data-a="bee" aria-pressed="true">Spelling Bee</button></div><div class="sbee"></div></div>`;const host=$('#vbody .sbee');import('./spelling-bee.js').then(m=>m.spellingBee(host,words)).catch(()=>{if(host.isConnected)host.textContent='Spelling Bee could not load. The other quizzes are not affected.'})}else if(cw){$('#vbody').innerHTML='<div></div>';compounds($('#vbody').firstChild)}else if(ph){$('#vbody').innerHTML='<div></div>';phrases($('#vbody').firstChild)}else if(up){$('#vbody').innerHTML='<div></div>';const host=$('#vbody').firstChild;import('./vocab-upgrades.js').then(m=>{if(tab==='upgrades'&&host.isConnected)m.upgrades(host,undefined,{keep:BUKEEP})}).catch(()=>{if(host.isConnected)host.innerHTML='<p class="vbu-note warn" role="status">Band Upgrades could not load. The other tabs are not affected.</p>'})}else $('#vbody').innerHTML=body(list);
     $('#vcount').innerHTML=tab==='words'?`<b>${list.length}</b> of ${words.length} words`:`<b>${list.length}</b> ${mixed()?{all:'items',upgrades:'upgrades',phrases:'phrases'}[ps]:alt()?(qs.src==='phrases'?'phrases':'upgrades'):'words'} in this set`;
     $('#vact').hidden=tab!=='words';{const vs=$('#vset');vs.disabled=tab==='progress'||!!(quiz&&tab==='quiz');vs.title=tab==='progress'?'Use the cards below instead':''}$('#vq').disabled=$('#vtopic').disabled=!!(quiz&&tab==='quiz');$('.vclear').hidden=!g.q||!!(quiz&&tab==='quiz');accentLabel();
     root.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tab===tab))};
@@ -200,6 +201,7 @@ export async function vocab(el){
   await load();
   if(tab==='progress')pdata=await Q.progressData(DB);
   if(alt())try{bank[qs.src]=await Q.loadSource(qs.src,DB)}catch{qs.src='words'}
+  if(VIEWTABS.includes(start))tab=start;
   draw();accentLabel();
   dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
   root.onsubmit=async e=>{e.preventDefault();const fm=e.target.closest('.vform');if(!fm)return;
@@ -216,7 +218,7 @@ export async function vocab(el){
       if(!G.saveHistory(z))z.unsaved=true;if(quiz===z&&tab==='quiz'&&(z.ended||!z.list[z.i]))draw()})};
   root.onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='ans')check(e.target.value);if(e.key==='Escape'&&!$('#vmenu').hidden)closeMenu()};
   const away=e=>{if(!el.isConnected)return document.removeEventListener('click',away);if(!e.target.closest('.vmenuwrap'))closeMenu()};document.addEventListener('click',away);
-  root.onclick=async e=>{const b=e.target.closest('button');if(!b||b.closest('.phr')||(tab==='upgrades'&&!b.closest('.vtabs,.vhead,.vbar')))return;const d=b.dataset,v=words.find(w=>w.id===+(b.closest('[data-id]')?.dataset.id||0));
+  root.onclick=async e=>{const b=e.target.closest('button');if(!b||!b.isConnected||b.closest('.phr,.cmpd,.sbee')||(tab==='upgrades'&&!b.closest('.vtabs,.vhead,.vbar')))return;const d=b.dataset,v=words.find(w=>w.id===+(b.closest('[data-id]')?.dataset.id||0));
     if(d.ps){ps=d.ps;hall=false;bucket=null;await load();pdata=await Q.progressData(DB);draw();root.querySelector('[data-ps="'+ps+'"]')?.focus();return}
     if(b.hasAttribute('data-hall')){hall=true;return draw()}
     if(d.hr){await saving;const h=G.readHistory().list.find(x=>x.sid===d.hr);if(!h)return;
@@ -225,7 +227,8 @@ export async function vocab(el){
       qs.src=h.src;quiz=z;tab='quiz';return draw()}
     if(d.tab){tab=d.tab;await load();if(tab==='progress')pdata=await Q.progressData(DB);if(alt())try{bank[qs.src]=await Q.loadSource(qs.src,DB)}catch{qs.src='words'}return draw()}
     if(d.b){bucket=bucket===d.b?null:d.b;shown=50;draw();root.querySelector('[data-b="'+d.b+'"]')?.focus();return}
-    if(d.src){qs.src=d.src;quiz=null;draw();if(d.src!=='words'){try{bank[d.src]=await Q.loadSource(d.src,DB)}catch{toast('That quiz source could not load.','err');qs.src='words'}draw()}root.querySelector('[data-src="'+qs.src+'"]')?.focus();return}
+    if(d.a==='bee'){bee=true;quiz=null;return draw()}
+    if(d.src){bee=false;qs.src=d.src;quiz=null;draw();if(d.src!=='words'){try{bank[d.src]=await Q.loadSource(d.src,DB)}catch{toast('That quiz source could not load.','err');qs.src='words'}draw()}root.querySelector('[data-src="'+qs.src+'"]')?.focus();return}
     if(d.c!=null)return check(quiz.list[quiz.i].choices[d.c]);
     if(d.m){await update(schedule(words.find(w=>w.id===deck[at]),d.m));at++;flip=false;return draw()}
     const a=d.a;
@@ -239,11 +242,11 @@ export async function vocab(el){
         dlg.close();toast((ps==='words'?'Vocabulary Bank':ps==='all'?'Vocabulary':RNAME[ps])+' progress was reset.')}catch{b.disabled=false;toast('Could not finish the reset. Please try again.','err')}
       await load();pdata=await Q.progressData(DB);bucket=null;shown=50;deck=quiz=null;draw();$('[data-a=resetprog]')?.focus();return}
     if(a==='more'){const had=root.querySelectorAll('.pw').length;shown+=50;draw();root.querySelectorAll('.pw')[had]?.querySelector('select,button')?.focus();return}
-    if(a==='jump'){f.q=v.word;f.topic='';f.set='all';$('#vq').value=v.word;$('#vtopic').value='';$('#vset').value='all';tab='words';deck=quiz=null;open.add(v.id);draw();const c=root.querySelector('.wc[data-id="'+v.id+'"]');if(c){c.scrollIntoView({block:'center'});c.querySelector('.wc-main')?.focus()}return}
+    if(a==='jump'){f.q=v.word;f.topic='';f.set='all';$('#vq').value=v.word;$('#vtopic').value='';$('#vset').value='all';tab='words';deck=quiz=null;open.clear();open.add(v.id);draw();const c=root.querySelector('.wc[data-id="'+v.id+'"]');if(c){c.scrollIntoView({block:'center'});c.querySelector('.wc-main')?.focus()}return}
     if(a==='open'){tab=d.to;deck=quiz=null;draw();const sel=tab==='upgrades'?'#vbu-q':'.phr [data-f=q]';let n=0;
       const fill=()=>{if(tab!==d.to)return;const i=root.querySelector('#vbody '+sel);if(!i){if(++n<100)setTimeout(fill,30);return}i.value=d.q;i.dispatchEvent(new Event('input',{bubbles:true}));i.focus()};return fill()}
     if(a==='menu'){const m=$('#vmenu');m.hidden=!m.hidden;b.setAttribute('aria-expanded',!m.hidden);return}
-    if(a==='toggle'){const c=b.closest('.wc'),o=!c.classList.contains('open');c.classList.toggle('open',o);b.setAttribute('aria-expanded',o);c.querySelector('.wc-more').toggleAttribute('inert',!o);o?open.add(v.id):open.delete(v.id);return}
+    if(a==='toggle'){const c=b.closest('.wc'),o=!c.classList.contains('open');c.classList.toggle('open',o);b.setAttribute('aria-expanded',o);c.querySelector('.wc-more').toggleAttribute('inert',!o);if(o){root.querySelectorAll('.wc.open').forEach(x=>{if(x!==c){x.classList.remove('open');x.querySelector('[aria-expanded]').setAttribute('aria-expanded',false);x.querySelector('.wc-more').setAttribute('inert','')}});open.clear();open.add(v.id);setTimeout(()=>{if(c.isConnected&&c.getBoundingClientRect().top<0)c.scrollIntoView({block:'center'})},300)}else open.delete(v.id);return}
     if(a==='say')return speak(d.t,b);
     if(a==='speak')return speak(v?.word,b);
     if(a==='speakcard')return speak(words.find(w=>w.id===deck?.[at])?.word,b);

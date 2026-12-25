@@ -1,5 +1,5 @@
 // Vocabulary Bank > Quizzes: question engine and views for the three sources. Reads data only; vocab.js owns the one write (a missed Word).
-import {stats,readHistory} from './vocab-quiz-store.js';
+import {stats,readHistory,readSpelling} from './vocab-quiz-store.js';
 export const SOURCES={words:'Words',upgrades:'Band Upgrades',phrases:'Phrases & Idioms'};
 export const COUNTS=[5,10,15,20];
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -55,10 +55,11 @@ export function build(src,fmt,pool,all,count){
 const opts=(list,sel)=>list.map(([v,l])=>`<option value="${v}"${String(v)===String(sel)?' selected':''}>${l}</option>`).join('');
 export const retryRound=z=>({...z,sid:z.sid+'r'+Date.now().toString(36),at:new Date().toISOString(),retry:true,ended:false,leaving:false,review:false,i:0,ok:0,
   list:shuffle(z.list.filter(q=>q.done&&!q.right)).map(({done,right,given,mastered,logged,...q})=>({...q,choices:q.choices&&shuffle(q.choices)}))});
-function historyView(){
-  const {list,problem}=readHistory();
-  return `<details class="vq-hist"><summary>Quiz history (${list.length})</summary>${problem?'<p role="status">Some saved history could not be read. Your words and progress are not affected.</p>':''}${list.length?`<ul>${list.map(h=>{const w=Array.isArray(h.wrong)?h.wrong.filter(Boolean):[];
-    return `<li><b>${esc(SOURCES[h.src]||'Quiz')}</b> · ${esc(h.label)}${h.retry?' (retry)':''}<br><small>${esc(new Date(h.at).toLocaleString())} · ${h.correct}/${h.answered} correct · ${h.answered}/${h.total} answered</small>${w.length?`<details><summary>${w.length} incorrect</summary>${w.map(x=>`<p>${esc(x.text)}<br><small>You: ${esc(x.given)} · Answer: ${esc(x.ans)}</small></p>`).join('')}</details>`:''}</li>`}).join('')}</ul>`:'<p>No quizzes saved yet.</p>'}</details>`
+const spellRow=h=>`<li><b>Spelling Bee</b> · ${esc(h.pool)} · ${esc(h.difficulty)}<br><small>${esc(new Date(h.at).toLocaleString())} · ${Math.floor(h.seconds/60)}m ${h.seconds%60}s<br>${+h.attempted} attempted · ${+h.exact} exact · ${+h.variants} UK/US or variant · ${+h.incorrect} incorrect · ${+h.accuracy}% accuracy · ${+h.hints} hints · longest streak ${+h.longest}</small></li>`;
+export function historyView(){
+  const {list,problem}=readHistory(),bee=readSpelling();
+  return `<details class="vq-hist"><summary>Quiz history (${list.length+bee.length})</summary>${bee.length?`<ul>${bee.map(spellRow).join('')}</ul>`:''}${problem?'<p role="status">Some saved history could not be read. Your words and progress are not affected.</p>':''}${list.length?`<ul>${list.map(h=>{const w=Array.isArray(h.wrong)?h.wrong.filter(Boolean):[];
+    return `<li><b>${esc(SOURCES[h.src]||'Quiz')}</b> · ${esc(h.label)}${h.retry?' (retry)':''}<br><small>${esc(new Date(h.at).toLocaleString())} · ${h.correct}/${h.answered} correct · ${h.answered}/${h.total} answered</small>${w.length?`<details><summary>${w.length} incorrect</summary>${w.map(x=>`<p>${esc(x.text)}<br><small>You: ${esc(x.given)} · Answer: ${esc(x.ans)}</small></p>`).join('')}</details>`:''}</li>`}).join('')}</ul>`:bee.length?'':'<p>No quizzes saved yet.</p>'}</details>`
 }
 function summaryView(z){
   const s=stats(z),wrong=z.list.map((q,i)=>[q,i]).filter(([q])=>q.done&&!q.right);
@@ -73,7 +74,7 @@ export function setupView(s,pool){
   if(!types.find(t=>t[0]===s.fmt&&t[2]))s.fmt=(types.find(t=>t[2])||types[0])[0];
   const n=types.find(t=>t[0]===s.fmt)[2];
   return `<div class="vpanel vq-setup"><h2>Quizzes</h2><p>Questions come from your current search and filters.</p>
-    <div class="vq-seg" role="group" aria-label="Quiz source">${Object.entries(SOURCES).map(([k,l])=>`<button type="button" data-src="${k}" aria-pressed="${k===s.src}">${esc(l)}</button>`).join('')}</div>
+    <div class="vq-seg" role="group" aria-label="Quiz source">${Object.entries(SOURCES).map(([k,l])=>`<button type="button" data-src="${k}" aria-pressed="${k===s.src}">${esc(l)}</button>`).join('')}<button type="button" data-a="bee" aria-pressed="false">Spelling Bee</button></div>
     <div class="vq-row"><label>Quiz type <select id="qt">${types.map(([k,l,c])=>`<option value="${k}"${k===s.fmt?' selected':''}${c?'':' disabled'}>${l}${c?'':' (no data)'}</option>`).join('')}</select></label>
     <label>Questions <select id="qn">${opts(COUNTS.map(c=>[c,c]),s.count)}</select></label></div>
     <label class="vq-weak"><input type="checkbox" id="qw"${s.weak?' checked':''}> Weak items only</label>

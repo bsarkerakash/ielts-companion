@@ -32,7 +32,7 @@ export async function phrases(el){
     if(b.classList.contains('vclear')){const q=root.querySelector('[data-f=q]');q.value=f.q='';q.focus();return draw()}
     if(b.dataset.say)return speak(b.dataset.say,b);
     const c=b.closest('.wc'),i=+c.dataset.i,p=DATA[i],s=state(p);
-    if(b.classList.contains('wc-main')){const o=c.classList.toggle('open');o?open.add(i):open.delete(i);b.setAttribute('aria-expanded',o);c.querySelector('.wc-more').toggleAttribute('inert',!o);return}
+    if(b.classList.contains('wc-main')){const o=c.classList.toggle('open');if(o){c.closest('.phr').querySelectorAll('.wc.open').forEach(x=>{if(x!==c){x.classList.remove('open');x.querySelector('[aria-expanded]').setAttribute('aria-expanded',false);x.querySelector('.wc-more').setAttribute('inert','')}});open.clear();open.add(i);setTimeout(()=>{if(c.isConnected&&c.getBoundingClientRect().top<0)c.scrollIntoView({block:'center'})},300)}else open.delete(i);b.setAttribute('aria-expanded',o);c.querySelector('.wc-more').toggleAttribute('inert',!o);return}
     saved[p.phrase]=b.dataset.do==='star'?{...s,bookmarked:!s.bookmarked}:{...s,status:ST[s.status][2]};
     await DB.put('kv',{id:'phrases',items:saved});draw()};
   draw();

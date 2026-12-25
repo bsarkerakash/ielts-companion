@@ -67,3 +67,13 @@ export function logMistake(z,q){
   try{const r=window.IELTSNotebook?.addError({skill:'vocabulary',title:q.text.slice(0,120),myMistake:'I answered: '+q.given,correction:q.ans,note:q.why||'',sourceModule:'vocabulary-quiz',attemptId:'vocab-quiz',questionId:`${z.src}:${z.fmt}:${q.id}`.slice(0,80)});
     return !r?.ok?'Could not save':r.added?'Logged':'Already in Notebook'}catch{return 'Could not save'}
 }
+
+// Spelling Bee rows live in their own 'spelling' array of the same history key, so 'sessions', its cap and every Progress total stay as they were.
+export function readSpelling(){
+  const l=history().data.spelling;
+  return (Array.isArray(l)?l:[]).filter(h=>obj(h)&&typeof h.sid==='string'&&!Number.isNaN(Date.parse(h.at))&&h.attempted>0).sort((a,b)=>Date.parse(b.at)-Date.parse(a.at));
+}
+export function saveSpelling(row){
+  const r=history(),old=Array.isArray(r.data.spelling)?r.data.spelling:[];
+  r.data={...r.data,spelling:[row,...old.filter(x=>x?.sid!==row.sid)].slice(0,MAX)};return write(HISTORY_KEY,r);
+}

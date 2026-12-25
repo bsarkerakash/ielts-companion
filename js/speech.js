@@ -12,13 +12,14 @@ const clean=s=>String(s??'').replace(/\s*→\s*/g,', ').replace(/\s*\+\s*/g,' pl
 // One sentence at a time: some browsers cut off long utterances.
 const split=s=>s.match(/.+?(?:[.!?]+["”’)]*(?=\s|$)|$)/g)?.map(x=>x.trim()).filter(Boolean)||[];
 
-let run=0,active=null,keep=null;
+// release: the Android plugin's stop() drops pending requests without settling them, so stop() ends the wait itself.
+let run=0,active=null,keep=null,release=null;
 const mark=(b,on)=>{b?.classList.toggle('on',on);if(b?.hasAttribute('aria-pressed'))b.setAttribute('aria-pressed',on)};
 const fail=()=>{const h=document.querySelector('#toasts');if(!h)return;const e=document.createElement('div');e.className='toast err';
   e.textContent=native()?'Voice could not play. Check that an English voice is installed in Android Settings, under Text-to-speech.':'Voice could not play in this browser.';h.append(e);setTimeout(()=>e.remove(),5000)};
 
 export function stop(){
-  run++;mark(active,false);active=null;
+  run++;mark(active,false);active=null;release?.();release=null;
   const n=native();
   if(n)n.stop().catch(()=>{});else if(web)speechSynthesis.cancel();
 }
@@ -40,11 +41,12 @@ export const pickVoice=(voices,lang)=>{
 };
 // true / false once the voice list is known, null while it is not.
 export const nativeHas=lang=>nvoices?.length?pickVoice(nvoices,lang)>=0:null;
-const sayNative=async(n,text,lang,rate)=>{
+const sayNative=async(n,text,lang,rate,id)=>{
   const vs=await loadNativeVoices(),i=pickVoice(vs,lang);
+  if(id!==run)return; // stopped while the voice list was loading
   const go=(l,voice)=>n.speak({text,lang:l,rate,...(voice>=0?{voice}:{})});
   try{await go(lang,i)}
-  catch(e){if(lang==='en-US')throw e;await go('en-US',pickVoice(vs,'en-US'))} // accent not installed: American instead
+  catch(e){if(id!==run)return;if(lang==='en-US')throw e;await go('en-US',pickVoice(vs,'en-US'))} // accent not installed: American instead
 };
 if(native())loadNativeVoices(); // warm the voice list
 const sayWeb=(text,lang,rate)=>new Promise((res,rej)=>{
@@ -62,14 +64,14 @@ export async function speak(text,btn,lang=getAccent(),rate=.9){
   const again=btn&&btn===active;
   if(!canSpeak||!parts.length)return;
   stop();if(again)return;
-  const id=run,n=native();active=btn;mark(btn,true);
+  const id=run,n=native(),stopped=new Promise(r=>release=r);active=btn;mark(btn,true);
   try{
-    for(const p of parts){if(id!==run)return;await(n?sayNative(n,p,lang,rate):sayWeb(p,lang,rate))}
+    for(const p of parts){if(id!==run)return;await(n?Promise.race([sayNative(n,p,lang,rate,id),stopped]):sayWeb(p,lang,rate))}
   }catch{if(id===run)fail()}
   if(id===run){mark(btn,false);active=null}
 }
 
 if(typeof document!=='undefined'){
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
-  addEventListener('hashchange',stop);addEventListener('popstate',stop);
+  addEventListener('hashchange',stop);addEventListener('popstate',stop);addEventListener('pagehide',stop);
 }

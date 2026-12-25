@@ -5,7 +5,10 @@
 //   Back from a deeper view          -> the section's main page
 //   Back from a section's main page  -> the Dashboard
 // Moving between sections replaces the current entry instead of stacking another one, so the entry under any section is always the Dashboard.
+//   Masterclass has its own levels: home (1) -> track or Revision Centre (2) -> lesson (3). Back returns up that path.
 let draw=()=>{};
+const MC=/^masterclass(-|$)/;
+const level=r=>r==='dashboard'?0:!MC.test(r)||r==='masterclass'?1:/-\d+$/.test(r)?3:2;
 const route=()=>location.hash.slice(1)||'dashboard';
 const depth=()=>{const d=history.state?.d;return Number.isInteger(d)?d:null};
 
@@ -13,16 +16,40 @@ const depth=()=>{const d=history.state?.d;return Number.isInteger(d)?d:null};
 export const enterSub=()=>history.pushState({d:(depth()??1)+1},'');
 export const subDepth=()=>Math.max(0,(depth()??1)-1);
 
+// Masterclass entries also keep their trail (the routes underneath), so in-app links can return to an earlier entry.
+const trail=()=>history.state?.t??(depth()===1?['dashboard',route()]:['dashboard']);
+const put=(how,t)=>history[how]({d:t.length-1,t},'','#'+t[t.length-1]);
+// A lesson or track opened by address: put its parent pages under it.
+function build(r){
+  const c=['dashboard','masterclass'];if(level(r)===3)c.push(r.replace(/-\d+$/,''));c.push(r);
+  if(depth()===null)put('replaceState',c.slice(0,1));
+  put(depth()===0?'pushState':'replaceState',c.slice(0,2));
+  for(let i=3;i<=c.length;i++)put('pushState',c.slice(0,i));
+}
+function within(to,cur,d){
+  if(to===cur)return;
+  const t=trail(),i=t.indexOf(to);
+  if(i>=0){history.go(i-d);return}
+  if(level(to)>=level(cur)){                              // deeper: add a page; same level (next lesson): swap it
+    const up=level(to)>level(cur);put(up?'pushState':'replaceState',[...(up?t:t.slice(0,-1)),to]);draw();return;
+  }
+  let k=t.length-1;while(level(t[k])>=level(to))k--;
+  addEventListener('popstate',()=>{put('pushState',[...t.slice(0,k+1),to]);draw()},{once:true});
+  history.go(k-d);
+}
+
 // An entry the app did not create (first visit on a section URL, a typed address, an outside link) gets a Dashboard entry put under it.
 function normalise(){
-  if(depth()!==null)return;
   const r=route();
+  if(level(r)>1&&(depth()===null||(depth()===1&&!history.state.t))){build(r);return}
+  if(depth()!==null)return;
   if(r==='dashboard')history.replaceState({d:0},'');
   else{history.replaceState({d:0},'','#dashboard');history.pushState({d:1},'','#'+r)}
 }
 
 export function go(to){
   const cur=route();normalise();const d=depth();
+  if(MC.test(cur)&&(MC.test(to)||to==='dashboard'))return within(to,cur,d);
   if(to===cur){if(d>1)history.go(-(d-1));return}   // clicking the section you are already in closes its deeper view
   if(to==='dashboard'){history.go(-d);return}          // the entry below any section is the Dashboard
   if(d===0){history.pushState({d:1},'','#'+to);draw();return}
@@ -34,7 +61,7 @@ export function go(to){
 
 export function init(render){
   draw=render;normalise();
-  const d=depth();if(d>1)history.go(-(d-1));           // page reloaded inside a deeper view: that view is gone, so drop its entries
+  const d=depth();if(d>1&&!history.state.t)history.go(-(d-1));           // page reloaded inside a deeper view: that view is gone, so drop its entries
   addEventListener('hashchange',normalise);
   document.addEventListener('click',e=>{
     if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
