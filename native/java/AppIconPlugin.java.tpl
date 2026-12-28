@@ -21,12 +21,17 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 @CapacitorPlugin(name = "AppIcon")
 public class AppIconPlugin extends Plugin {
     private static final String NAMESPACE = "__PACKAGE__";
-    private static final String DEFAULT_ALIAS = "IconVioletAlias";
+    private static final String DEFAULT_ALIAS = "IconWhiteSymSkillsAlias";
     private static final String DEFAULT_SCORE = "80";
     // score codes: target band x 10 ("40" = 4.0 ... "90" = 9.0) or "x" = not set
     private static final String[] SCORES = { "40", "45", "50", "55", "60", "65", "70", "75", "80", "85", "90", "x" };
     // alias, style, theme, background
     private static final String[][] ALIASES = {
+        { "IconSymSkillsAlias", "symbol", "skills", "dark" }, { "IconWhiteSymSkillsAlias", "symbol", "skills", "white" },
+        { "IconSymBookAlias", "symbol", "book", "dark" }, { "IconWhiteSymBookAlias", "symbol", "book", "white" },
+        { "IconSymTargetAlias", "symbol", "target", "dark" }, { "IconWhiteSymTargetAlias", "symbol", "target", "white" },
+        { "IconSymTestAlias", "symbol", "test", "dark" }, { "IconWhiteSymTestAlias", "symbol", "test", "white" },
+        { "IconSymTimerAlias", "symbol", "timer", "dark" }, { "IconWhiteSymTimerAlias", "symbol", "timer", "white" },
         { "IconVioletAlias", "classic", "violet", "dark" }, { "IconMintAlias", "classic", "mint", "dark" },
         { "IconMinVioletAlias", "minimal", "violet", "dark" }, { "IconMinMintAlias", "minimal", "mint", "dark" },
         { "IconBubbleAlias", "bubble", "original", "dark" }, { "IconBubbleMintAlias", "bubble", "mint", "dark" }, { "IconBubbleVioletAlias", "bubble", "violet", "dark" },
@@ -42,7 +47,7 @@ public class AppIconPlugin extends Plugin {
 
     /** 8.0 keeps the original alias name; any other score adds "S<code>" before "Alias" (code upper-cased: IconMintS75Alias, IconMintSXAlias). */
     private static String aliasName(String base, String score) {
-        if (DEFAULT_SCORE.equals(score)) return base;
+        if (DEFAULT_SCORE.equals(score) || base.contains("Sym")) return base;
         return base.substring(0, base.length() - "Alias".length()) + "S" + score.toUpperCase() + "Alias";
     }
 

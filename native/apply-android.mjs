@@ -57,7 +57,7 @@ step('AppIcon plugin', () => {
   const pkg = (src.match(/^package\s+([\w.]+);/m) || [])[1];
   if (!pkg) throw new Error('package name not found');
   const tpl = n => read(path.join(here, 'java', n + '.java.tpl')).replaceAll('__PACKAGE__', pkg);
-  if (fs.existsSync(path.join(dir, 'AppIconPlugin.java')) && src.includes('AppIconPlugin')) { write(path.join(dir, 'AppIconPlugin.java'), tpl('AppIconPlugin')); javaOk = true; return 'already applied (plugin refreshed)'; }
+  if (fs.existsSync(path.join(dir, 'AppIconPlugin.java')) && src.includes('AppIconPlugin')) { write(path.join(dir, 'AppIconPlugin.java'), tpl('AppIconPlugin')); if (!/onPause/.test(src)) write(f, tpl('MainActivity')); javaOk = true; return 'already applied (plugin refreshed)'; }
   if (!/public\s+class\s+MainActivity\s+extends\s+BridgeActivity\s*\{\s*\}/.test(src)) throw new Error('MainActivity.java was changed, not touching it');
   for (const n of ['AppIconPlugin', 'MainActivity'])
     write(path.join(dir, n + '.java'), tpl(n));
@@ -72,18 +72,22 @@ step('launcher icon aliases', () => {
     ['IconBubbleAlias', 'bubble', 'false'], ['IconBubbleMintAlias', 'bubble_mint', 'false'], ['IconBubbleVioletAlias', 'bubble_violet', 'false']];
   // The same 7 on a white background: alias IconWhite<Name>Alias, resources ic_launcher_w_<res> (js/appicon.js launcherRes).
   const WHITE = BASE.map(([n, r]) => [n.replace(/^Icon/, 'IconWhite'), 'w_' + r, 'false']);
+  // Symbol icons have no target-band variants. Light Four Skills is the default launcher entry.
+  const SYM = ['Skills', 'Book', 'Target', 'Test', 'Timer'].flatMap(n => [[`IconWhiteSym${n}Alias`, 'w_sym_' + n.toLowerCase(), 'false'], [`IconSym${n}Alias`, 'sym_' + n.toLowerCase(), 'false']]);
+  SYM[0][2] = 'true';
+  BASE[0][2] = 'false';
   const BASES = [...BASE, ...WHITE];
   // Target-band variants: 14 icons x (4.0 .. 9.0 except 8.0, plus "not set") = 154 more aliases, all disabled until the app switches to one
   // (the plugin keeps exactly one enabled). Names/resources must match js/appicon.js (scoreCode) and AppIconPlugin.
   const CODES = ['40', '45', '50', '55', '60', '65', '70', '75', '85', '90', 'x'];
-  const ALIASES = [...BASES, ...BASES.flatMap(([n, r]) => CODES.map(c => [n.replace(/Alias$/, '') + 'S' + c.toUpperCase() + 'Alias', r + '_s' + c, 'false']))];
+  const ALIASES = [...SYM, ...BASES, ...BASES.flatMap(([n, r]) => CODES.map(c => [n.replace(/Alias$/, '') + 'S' + c.toUpperCase() + 'Alias', r + '_s' + c, 'false']))];
   const alias = (name, res, enabled) =>
     `\n        <activity-alias\n            android:name=".${name}"\n            android:enabled="${enabled}"\n            android:exported="true"\n            android:icon="@mipmap/ic_launcher_${res}"\n            android:roundIcon="@mipmap/ic_launcher_${res}_round"\n            android:label="@string/title_activity_main"\n            android:targetActivity=".MainActivity">\n            <intent-filter>\n                <action android:name="android.intent.action.MAIN" />\n                <category android:name="android.intent.category.LAUNCHER" />\n            </intent-filter>\n        </activity-alias>\n`;
-  if (!s.includes('IconVioletAlias')) {
+  if (!s.includes('IconVioletAlias') && !s.includes('IconWhiteSymSkillsAlias')) {
     // The default launcher entry moves from MainActivity to the Blue-Violet alias.
     const re = /(<activity\b[^>]*android:name="\.MainActivity"[^>]*>)\s*<intent-filter>\s*<action android:name="android\.intent\.action\.MAIN"\s*\/>\s*<category android:name="android\.intent\.category\.LAUNCHER"\s*\/>\s*<\/intent-filter>\s*(<\/activity>)/;
     if (!re.test(s)) throw new Error('AndroidManifest.xml has an unexpected layout');
-    s = s.replace(re, '$1\n        $2' + alias(...BASE[0]));
+    s = s.replace(re, '$1\n        $2' + alias(...SYM[0]));
   }
   // Any alias still missing is added (also upgrades a project that has fewer aliases).
   const missing = ALIASES.filter(([n]) => !s.includes('.' + n + '"'));
