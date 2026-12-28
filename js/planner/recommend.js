@@ -26,7 +26,7 @@ export const RECOMMEND_VERSION=1;
 export const MODULE_LABEL={listening:'Listening',reading:'Reading',writing:'Writing',speaking:'Speaking'};
 // Modules whose practice page is really built (SECTIONS stage 1 in app.js; tests/planner-recommend.mjs fails if this list drifts).
 // For the others the focus task opens that module's Tips & Tricks, which is real content today.
-export const PRACTICE_BUILT=['reading'];
+export const PRACTICE_BUILT=['listening','reading','writing','speaking'];
 // Which register a module's revision should lean on. Reading and Listening have no register of their own, so they use Neutral.
 export const MODULE_REGISTER={listening:'Neutral',reading:'Neutral',writing:'Academic Writing',speaking:'Speaking'};
 const REGISTER_MODULE={Speaking:'speaking','Academic Writing':'writing'};
