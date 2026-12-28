@@ -1176,3 +1176,227 @@ Counts (150 entries):
 - Opened flow nodes now keep their role line and add the detail under it.
 - Not yet covered: `listening-1`, figures without authored entries, and all Reading, Writing and Speaking classes.
 - JS syntax checks only. Not tested in a browser or on a device.
+
+## Writing Studio, part 1 (cache ielts-v184, database still v1)
+See CHANGES-WRITING-1.md. Writing content: js/qbank/writing/. Writing storage and UI: js/writing/. Stores used: writing, evaluations, notes.
+
+## Writing Studio, part 2 (cache ielts-v185)
+See CHANGES-WRITING-2.md. Editor: js/writing/editor.js; pure rules: js/writing/engine.js; review hook: js/writing/review.js.
+
+## Writing Studio, part 3 (cache ielts-v186, database still v1)
+See CHANGES-WRITING-3.md. Review: js/writing/review-view.js; self-evaluation rules: js/writing/criteria.js; history records: js/writing/history.js.
+
+## Listening foundation, Phase 1 part 1 (web cache ielts-v211; database still v1)
+- Bank: `js/qbank/listening/` (its own manifest schema and strict marking; separate from `qbank/schema.js` and `marking.js`). UI: `js/listening/hub.js`, `player.js`.
+- Audio: `assets/audio/listening/<testId>/part-N.mp3`, never precached, held in cache `listening-audio-v1`. No TTS fallback.
+- `test-001` is a structural stub (`pending_audio`). No Listening data is saved yet, so backup/restore is unchanged.
+- No exam or practice engine yet. "Choose TWO" either-order marking is not supported.
+
+## Listening Phase 1 part 2 (web cache ielts-v212)
+- `test-001` Parts 1–2 (Q1–20) written, `partial:true`, `pending_audio`; Parts 3–4 empty. New fields: `groups[]` (instructions, table rows, inline SVG map), `evidence`, transcript `pause` (seconds).
+- TTS manifests: `assets/audio/listening/test-001/part-N.manifest.json`, built by `node tools/listening-manifest.mjs`. Rebuild after any script edit.
+
+## Listening Phase 1 part 3 (web cache ielts-v213)
+- `test-001` is complete (4 parts, 40 questions), still `pending_audio`.
+- `tools/listening-synth.mjs` (local PC only, not precached): Google Cloud TTS or ElevenLabs to MP3 via ffmpeg, plus `--qc`. Rebuild manifests first after script edits.
+
+## Listening Phase 1 part 4: Android mirror and audio pipeline (cache ielts-v214 on both, database still v1)
+- Shared byte for byte by Web and Android: `js/listening/`, `js/qbank/listening/`, `assets/audio/listening/`, `tools/listening-*.mjs`, `tests/listening.mjs`.
+- Pipeline: script in `tests/test-001.js` -> `tools/listening-manifest.mjs` -> `tools/listening-synth.mjs` (PC only) -> `--qc` and listening check -> copy MP3s to both projects -> `audioStatus:'ready'`.
+- Web: `sw.js` caches each MP3 on first load (`listening-audio-v1`). APK: no service worker; MP3s are bundled from `assets/` (`sync-www.ps1`, `build-apk.yml`) and played locally.
+- Pause on background: `visibilitychange`, `pagehide`, and `ielts:pause` from `MainActivity.onPause`. Route change, dialog close and part change release the audio.
+- Check: `node tools/listening-verify.mjs [other-project-folder]`.
+
+## My Widgets (Dashboard)
+
+- Eight read-only widgets; Edit mode with drag, Move up/down, size and Hide/Show.
+- Layout only is saved, in localStorage `ielts_dashboard_widgets_v1` (not in backup). No database change.
+- Files: js/widgets/{store,data,view}.js, tests/widgets.mjs. `native/` untouched.
+
+## Widgets v217
+Gallery (5 categories), multiple instances, restore default, three-dot menu, Small/Medium/Large. Layout payload is version 2 `{uid,type,size,hidden}`; version 1 is migrated on read. Edit mode removed.
+
+## Dashboard widgets ("My Widgets", cache ielts-v219; no database change)
+A presentation layer on the Dashboard. It reads saved records and never writes learning data.
+
+### Files (js/widgets/)
+| File | Role |
+|---|---|
+| `view.js` | Grid, gallery, three-dot menu, drag, live refresh |
+| `catalog.js` | One entry per widget: title, route, sources, markup per size |
+| `model.js` | Pure rules: raw records in, numbers out; tolerates missing or damaged rows |
+| `sources.js` | Read-only loaders, cached per Dashboard visit |
+| `store.js` | Layout config only |
+| `intent.js` | One-shot Vocabulary view hint |
+
+Styles: the "Widgets" blocks in `css/styles.css`. No widget assets; icons are text or CSS.
+
+### Layout config
+localStorage key `ielts_dashboard_widgets_v1` (the name is kept; the payload is **version 2**). Not part of backup, restore or erase.
+`{"version":2,"items":[{"uid":"d0","type":"countdown","size":"2x1","hidden":false}]}`
+- `size`: `1x1` (Small), `2x1` (Medium), `2x2` (Large). Invalid values become `1x1`. At most 60 items; the same type may repeat.
+- Version 1 rows (`id` instead of `type`) are migrated on read. Damaged text shows the default layout and is left as it is until the user changes the layout.
+- A version above 2 is never overwritten; editing controls are hidden.
+- Never rename a type id: saved layouts refer to it. Unknown types are kept but not shown.
+- Default: countdown, continue, study, vocab, plan, skills, tests, wotd.
+
+### Sources
+| Source | Record |
+|---|---|
+| profile, kv, sessions, vocab, attempts, writing | IndexedDB stores of the same name |
+| master | localStorage `ielts_masterclass_v1` |
+| notebook | localStorage `ielts_error_notebook_v1` |
+| upgrades | localStorage `ielts_vocabulary_upgrades_v1` |
+| bee | localStorage `ielts_spelling_bee_v1` |
+| speaking | localStorage `ielts_speaking_v1` |
+
+Shipped content supplies totals: `masterclass-data.js`, `vocab-upgrades-data.js`, `phrases-data.js`, `compounds-core.js`.
+kv records used: `planner:settings`, `planner:tasks`, `phrases`, `bands` (legacy Band estimates widget only), `read:exam*` / `read:practice*`.
+
+### Widgets
+
+#### General & Productivity
+| Type id | Title | Opens | Reads |
+|---|---|---|---|
+| `study` | Daily study goal | `#planner` | sessions, kv, profile |
+| `streak` | Study streak | `#planner` | sessions, kv, profile |
+| `week` | Weekly activity | `#analytics` | sessions, kv, profile |
+| `countdown` | Exam countdown | `#planner` | profile |
+
+#### IELTS Masterclass
+| Type id | Title | Opens | Reads |
+|---|---|---|---|
+| `masterclass` | Masterclass progress | `#masterclass` | master, notebook |
+| `continue` | Continue learning | `#masterclass` | master, notebook |
+| `favourites` | Favourite classes | `#masterclass-revision` | master, notebook |
+| `revision` | Revision queue | `#masterclass-revision` | master, notebook |
+
+#### Vocabulary Bank
+| Type id | Title | Opens | Reads |
+|---|---|---|---|
+| `vprogress` | Vocabulary progress | `#vocabulary` | vocab, kv, upgrades, bee |
+| `wotd` | Word of the day | `#vocabulary` | vocab |
+| `vocab` | Revision reminder | `#vocabulary` | vocab, kv, upgrades, bee |
+| `bee` | Spelling Bee progress | `#vocabulary` | bee |
+| `recent` | Recently added | `#vocabulary` | vocab, kv, upgrades, bee |
+
+#### IELTS Performance
+| Type id | Title | Opens | Reads |
+|---|---|---|---|
+| `skills` | Four skills overview | `#history` | attempts, writing, speaking |
+| `tests` | Recent practice | `#history` | attempts, writing, speaking |
+| `target` | Target band progress | `#bands` | profile, attempts, writing, speaking |
+
+#### Quick Access
+| Type id | Title | Opens | Reads |
+|---|---|---|---|
+| `plan` | Today's tasks | `#planner` | kv |
+| `launch` | Quick launch | `#dashboard` | nothing |
+| `resume` | Continue practice | `#reading` | kv, writing, speaking, master, notebook |
+
+#### More widgets
+| Type id | Title | Opens | Reads |
+|---|---|---|---|
+| `errors` | Error Notebook | `#notebook` | notebook |
+| `words` | Saved words | `#vocabulary` | vocab, kv, upgrades, bee |
+| `compounds` | Compound Words | `#vocabulary-compounds` | vocab, kv, upgrades, bee |
+| `bands` | Band estimates | `#bands` | profile, kv |
+| `mc-listening` | Listening classes | `#masterclass-listening` | master, notebook |
+| `mc-reading` | Reading classes | `#masterclass-reading` | master, notebook |
+| `mc-writing` | Writing classes | `#masterclass-writing` | master, notebook |
+| `mc-speaking` | Speaking classes | `#masterclass-speaking` | master, notebook |
+| `go-listening` | Listening | `#listening` | nothing |
+| `go-reading` | Reading | `#reading` | nothing |
+| `go-writing` | Writing | `#writing` | nothing |
+| `go-speaking` | Speaking | `#speaking` | nothing |
+| `go-pronunciation` | Pronunciation | `#pronunciation` | nothing |
+| `go-grammar` | Grammar | `#grammar` | nothing |
+| `go-tips` | Tips & Tricks | `#tips` | nothing |
+
+Some values and rows link further: Profile, Planner, Analytics, Mock test, History, individual lessons (`#masterclass-<id>`) and the Revision Centre.
+
+### Rules
+- Daily goal: planner goal, else profile goal, else the 60 minute default (labelled).
+- Streak: same rule as the Dashboard pill. Weekly activity: last 7 days of `sessions`.
+- Continue learning: last opened unfinished lesson, else the first unfinished published lesson.
+- Revision queue: open Error Notebook entries with `sourceModule:'masterclass'`.
+- Reviews due: reviewed Words and Band Upgrades whose due time has arrived. Phrases have no schedule.
+- Compound Words "practised": Spelling Bee rows with `compound:` ids.
+- Performance: saved attempts, submitted writing, completed speaking. No Band Score Engine estimates. Overall needs all four skills.
+
+### Refresh and integrations
+- `db.js` announces written store names (`ielts:db-change`, plus a BroadcastChannel for other tabs).
+- Also heard: `storage`, `ielts:vocab-upgrades-change`, `ielts:speaking-change`, `ielts:notebook-change`, and `visibilitychange` (new day).
+- Only the changed source is re-read, and only if a visible widget uses it.
+- Vocabulary links store `{tab,q?,bee?}` in sessionStorage `wg:intent`; `vocab.js` reads and removes it. No new routes.
+
+### Offline and Android
+- Every widget module is in `sw.js` FILES. Adding one means adding it there and bumping `V`.
+- Under Capacitor the service worker is not registered; files come from the APK. Run `sync-www.ps1` before building.
+
+### Adding a widget
+Add one `def(...)` in `catalog.js`, with any new rule in `model.js`. A new source goes in `sources.js`. Test: `node tests/widgets.mjs`.
+
+## Widget soft tints (cache ielts-v220; CSS and header markup only, no data change)
+- Tinted types: `countdown`, `masterclass`, `errors`, `vocab`, `plan`, `bands`, `tests`, `compounds`. All others stay neutral.
+- Tokens in the "soft per-widget tints" block of `css/styles.css`: `--t` (surface and border hue), `--i` (icon), `--wash` 4% light / 7% dark, `--hair` for borders.
+- Masterclass progress bars use `--mc-l/r/w/s` (violet-indigo, emerald, rust, teal) inside that widget only; the shared skill colours are unchanged.
+- Icon tiles: `ICONS` in `js/widgets/view.js` (inline SVG, offline). Hidden on one-column cards at widths up to 560px and 1100-1499px.
+- Drag grips, menu buttons and empty-state links are deliberately quieter. Widget ids, types, layout payload and stores are unchanged.
+
+## Listening card spacing and sidebar badge (cache ielts-v221, no data change)
+- `Listening Practice` is stage 1 in `SECTIONS` (js/app.js): no sidebar `Soon` pill, and Data Transparency shows it as "Awaiting activity" instead of "Soon".
+- Listening test cards use `.tc.ltest` for spacing only. The `pending_audio` exam gate and the script preview are unchanged.
+
+## Settings page redesign (cache ielts-v222, no data change)
+- js/app.js `themeCard()`: the theme `<select>` is now three radio preview cards inside `#th`; same `theme` localStorage key and values (`auto`, `light`, `dark`).
+- Styles use the `set-` prefix. Control ids `ex`, `im`, `ps`, `cf`, `cl` and their handlers are unchanged. Saved data stays a `<table>`, styled as tiles.
+- Copy now states the real scope: backup, restore and erase cover the IndexedDB stores only, not the localStorage records (Masterclass, Error Notebook, Personal Library and others).
+
+## Premium dark theme (cache ielts-v223, CSS only)
+- The last block of `css/styles.css` restyles dark mode: tokens, page glow, raised surfaces, sidebar, controls, widget tints, and replacements for colours chosen for white pages. Light mode and print are unaffected.
+- It holds two identical copies (`data-theme=dark`, and `prefers-color-scheme: dark` without `data-theme=light`); change both.
+- The Reading exam (`.exam`) and Writing exam (`.wx-exam`) screens keep their own colours.
+
+## Highlighted widget shades (cache ielts-v224)
+- Light mode only: the last block of `css/styles.css` gives every Dashboard widget a stronger gradient, coloured top edge, solid icon tile and coloured metric. Replaces the quieter v220 washes; dark mode is unchanged.
+
+## Study Planner colour (cache ielts-v225, CSS only)
+- Last block of `css/styles.css`: one colour per weekday (day toggles and week cards), dashed hollow rest days, ringed today, tinted summary and section cards. Light and dark share the rules through `var(--panel)`.
+
+## Dashboard lower cards colour (cache ielts-v226, CSS only)
+- The `.dash` cards are coloured by position (`:nth-child`), so reordering or adding a card in `dashboard()` needs the matching block in `css/styles.css` updated. Icons are inline SVG data URIs (offline).
+
+## Uncountable & Zero-Plural nouns (cache ielts-v257)
+- Data: js/vocab/uncountable-nouns.js (Categories 1-2, exports NOUNS) and js/vocab/uncountable-more.js (Categories 3-5). 200 entries: 55/40/40/40/25.
+- UI: js/vocab/uncountable-ui.js (Vocabulary Bank tab). Quiz: js/vocab/uncountable-quiz.js (six modes; source 'unc' in the existing quiz history).
+- localStorage 'ielts_uncountable_nouns_v1' = {id:'learning'|'mastered'}. Backup files carry it in a top-level `local` field (js/db.js). Erase data does not clear it.
+
+## Tongue Twisters, part 1: data, storage, backup (cache ielts-v266, database still v1)
+- Built web-first; mirrored to Android in part 3. Part 1 had no page or UI.
+- `js/pronunciation/tongue-twisters.js`: 40 static entries (`TONGUE_TWISTERS`): 10 beginner, 14 intermediate, 10 advanced, 6 marathon (`format:'paragraph'`; the others are `'line'`). `par30/45/60` = target clean repetitions per 30/45/60 s round (estimates from syllable count, not measured). `targetSounds` are `pron-data.js` ids. It is precached.
+- `js/pronunciation/tongue-twisters-store.js`: localStorage `ielts_tongue_twisters_v1` = `{version:1, preferences:{difficulty,seconds}, personalBests:{[id]:{[seconds]:{reps,at}}}, progression:{[id]:{attempts,lastAt}}, attemptHistory:[{id,twisterId,seconds,reps,at}] (max 50, oldest first), selfAssessments:{[attemptId]:{rating,at}}}`. Assessments are pruned with their attempts; personal bests and progression are kept. Damaged data reads as empty and is copied to `_bad` before the first overwrite; newer versions are never overwritten.
+- Backup: `db.js` puts the key in the backup file's `local` field and validates it on export and restore. A missing or invalid value leaves the device's data unchanged. Erase data does not clear it. IndexedDB, Progress & Analytics unchanged.
+
+## Tongue Twisters, part 2: tab, Challenge Arena, results (cache ielts-v267, database still v1)
+- Built web-first; mirrored to Android in part 3.
+- Fourth tab in `#pronunciation`: `twisters`. `js/pronunciation/twister-arena-core.js` (pure: pool pick without immediate repeat, timestamp round, rating) and `twister-arena.js` (UI, guide, results). CSS block "Tongue Twisters" (`tt-`). `pronunciation.js` changes: import, tab entry, panel, bind, hide/show on tab switch.
+- Round: Start/Pause/Resume is one button. +1 only while running; -1 while running or paused, floor 0. Hidden page or other sub-tab pauses and resumes on return; a manual pause stays paused. Leaving the route, Reset, New Random Twister discard an unfinished round. A finished round is saved once, at 0, with its count locked.
+- Results: Standard Cleared = reps >= par. New Personal Best = beats an earlier saved best (the first result is noted, not celebrated). App rating by reps/par: Warming Up < 0.5, Steady < 1, Sharp < 1.3, Razor-Sharp. Self-assessment values are now `needs-improvement | fair | clear` (replaces part 1's unused values).
+- Audio: shared `pron-audio.js` helper, always `en-GB` here, whatever the page accent toggle says.
+
+## Tongue Twisters, part 3: Practice Library, My Performance, Android parity (cache ielts-v268, database still v1)
+- Views inside the tab: Challenge (arena + guide), Practice Library, My Performance. `js/pronunciation/twister-views.js` (UI) and `twister-stats-core.js` (pure summaries). Switching away from Challenge pauses a round; Load into Challenge asks before ending one.
+- Mastery (from personal bests): New, Practising (run, par not reached), Cleared (par reached for one round length), Mastered (all three).
+- Performance: round-length and level filters; runs, average % of par, average reps per length, best/hardest twister by average % of par, self-rated clarity, change from the previous run of the same twister and length. History-based figures cover the latest 50 runs; personal bests are all-time. Nothing feeds Progress & Analytics.
+- Network: the module has no fetch, remote URL or web font. Audio uses the device's speech voice; some browser voices need a connection.
+
+## Watch gallery and stronger beep (cache ielts-v275)
+- js/pronunciation/twister-watch-gallery.js replaces the Watch drop-down: side panel when 340px or more is free beside the arena, modal pop-up otherwise and always in the native app. Choice stays in localStorage ttWatch.
+- createBeeper: square + sine layers through a compressor, three beeps.
+
+## v280: Compound Words skill colours
+`.cmpd .wc` cards carry `data-rel` (listening, reading, both), which sets `--tc` (green, amber, violet) and a matching skill badge. Display only; no data or storage changes.
+
+## v281
+Version label matches the sw.js cache. Appearance already precedes App Icon.
