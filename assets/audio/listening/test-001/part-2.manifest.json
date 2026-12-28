@@ -1,0 +1,252 @@
+{
+ "testId": "test-001",
+ "partId": "test-001.part-2",
+ "status": "not_generated",
+ "outputFile": "assets/audio/listening/test-001/part-2.mp3",
+ "accent": "en-GB",
+ "assumedWordsPerMinute": 140,
+ "assembly": "Synthesise each segment with one voice, then join in sequence, adding pauseAfterMs of silence in the audio editor.",
+ "expectedDurationSeconds": 436,
+ "voices": {
+  "Narrator": {
+   "googleCloud": {
+    "languageCode": "en-GB",
+    "voice": "en-GB-Neural2-D",
+    "audioEncoding": "MP3",
+    "input": "ssml"
+   },
+   "gemini": {
+    "model": "gemini-3.8-flash-tts",
+    "voice": "Charon",
+    "style": "Neutral British exam announcer, clear and unhurried"
+   },
+   "elevenLabs": {
+    "modelId": "eleven_multilingual_v2",
+    "voiceId": null,
+    "voiceBrief": "British male, neutral exam announcer",
+    "input": "ssml-breaks"
+   }
+  },
+  "Guide": {
+   "googleCloud": {
+    "languageCode": "en-GB",
+    "voice": "en-GB-Wavenet-B",
+    "audioEncoding": "MP3",
+    "input": "ssml"
+   },
+   "gemini": {
+    "model": "gemini-3.8-flash-tts",
+    "voice": "Fenrir",
+    "style": "British guide addressing a group, welcoming, stress the directions"
+   },
+   "elevenLabs": {
+    "modelId": "eleven_multilingual_v2",
+    "voiceId": null,
+    "voiceBrief": "British male, about 40, outdoor guide",
+    "input": "ssml-breaks"
+   }
+  }
+ },
+ "segments": [
+  {
+   "sequence": 1,
+   "segmentId": "test-001.p2.l01",
+   "speakerId": "Narrator",
+   "text": "Part 2. You will hear a guide welcoming visitors to a conservation centre. First, you have some time to look at questions 11 to 17.",
+   "ssml": "<speak>Part 2. You will hear a guide welcoming visitors to a conservation centre. First, you have some time to look at questions 11 to 17.</speak>",
+   "elevenLabsText": "Part 2. You will hear a guide welcoming visitors to a conservation centre. First, you have some time to look at questions 11 to 17.",
+   "pauseAfterMs": 45000,
+   "expectedSeconds": 10.7
+  },
+  {
+   "sequence": 2,
+   "segmentId": "test-001.p2.l02",
+   "speakerId": "Narrator",
+   "text": "Now listen carefully and answer questions 11 to 17.",
+   "ssml": "<speak>Now listen carefully and answer questions 11 to 17.</speak>",
+   "elevenLabsText": "Now listen carefully and answer questions 11 to 17.",
+   "pauseAfterMs": 2000,
+   "expectedSeconds": 3.9
+  },
+  {
+   "sequence": 3,
+   "segmentId": "test-001.p2.l03",
+   "speakerId": "Guide",
+   "text": "Good morning, everyone, and welcome to Alder Marsh Conservation Centre. My name’s Gareth, and before you set off on your own, I’d like to tell you a bit about the place and help you find your way around.",
+   "ssml": "<speak>Good morning, everyone, and welcome to Alder Marsh Conservation Centre. My name’s Gareth, and before you set off on your own, I’d like to tell you a bit about the place and help you find your way around.</speak>",
+   "elevenLabsText": "Good morning, everyone, and welcome to Alder Marsh Conservation Centre. My name’s Gareth, and before you set off on your own, I’d like to tell you a bit about the place and help you find your way around.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 16.3
+  },
+  {
+   "sequence": 4,
+   "segmentId": "test-001.p2.l04",
+   "speakerId": "Guide",
+   "text": "The whole visit usually takes about two hours at a gentle pace. The paths are mostly level and suitable for pushchairs and wheelchairs, although one or two stretches can be muddy, so do watch your step. Dogs are welcome in the car park, but not on the reserve itself, because they disturb the nesting birds.",
+   "ssml": "<speak>The whole visit usually takes about two hours at a gentle pace. The paths are mostly level and suitable for pushchairs and wheelchairs, although one or two stretches can be muddy, so do watch your step. Dogs are welcome in the car park, but not on the reserve itself, because they disturb the nesting birds.</speak>",
+   "elevenLabsText": "The whole visit usually takes about two hours at a gentle pace. The paths are mostly level and suitable for pushchairs and wheelchairs, although one or two stretches can be muddy, so do watch your step. Dogs are welcome in the car park, but not on the reserve itself, because they disturb the nesting birds.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 23.6
+  },
+  {
+   "sequence": 5,
+   "segmentId": "test-001.p2.l05",
+   "speakerId": "Guide",
+   "text": "Looking around today, you might find it hard to believe what was here forty years ago. Many visitors assume it was farmland, and there was indeed a dairy farm next door. But the land you’re standing on was actually a gravel quarry. When the digging stopped, the holes slowly filled with water, and nature began to move back in.",
+   "ssml": "<speak>Looking around today, you might find it hard to believe what was here forty years ago. Many visitors assume it was farmland, and there was indeed a dairy farm next door. But the land you’re standing on was actually a gravel quarry. When the digging stopped, the holes slowly filled with water, and nature began to move back in.</speak>",
+   "elevenLabsText": "Looking around today, you might find it hard to believe what was here forty years ago. Many visitors assume it was farmland, and there was indeed a dairy farm next door. But the land you’re standing on was actually a gravel quarry. When the digging stopped, the holes slowly filled with water, and nature began to move back in.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 25.3
+  },
+  {
+   "sequence": 6,
+   "segmentId": "test-001.p2.l06",
+   "speakerId": "Guide",
+   "text": "We’re delighted that visitor numbers have grown, and we do run a breeding programme for water voles in a small way. But neither of those is why we’re here. Above all, our job is to bring back the wet, marshy habitat that once stretched the whole length of this valley.",
+   "ssml": "<speak>We’re delighted that visitor numbers have grown, and we do run a breeding programme for water voles in a small way. But neither of those is why we’re here. Above all, our job is to bring back the wet, marshy habitat that once stretched the whole length of this valley.</speak>",
+   "elevenLabsText": "We’re delighted that visitor numbers have grown, and we do run a breeding programme for water voles in a small way. But neither of those is why we’re here. Above all, our job is to bring back the wet, marshy habitat that once stretched the whole length of this valley.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 21.4
+  },
+  {
+   "sequence": 7,
+   "segmentId": "test-001.p2.l07",
+   "speakerId": "Guide",
+   "text": "Now, if you look at your plan, you’ll see we’re at the entrance, at the bottom, between the car park and the visitor centre. The main path runs north from here.",
+   "ssml": "<speak>Now, if you look at your plan, you’ll see we’re at the entrance, at the bottom, between the car park and the visitor centre. The main path runs north from here.</speak>",
+   "elevenLabsText": "Now, if you look at your plan, you’ll see we’re at the entrance, at the bottom, between the car park and the visitor centre. The main path runs north from here.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 13.3
+  },
+  {
+   "sequence": 8,
+   "segmentId": "test-001.p2.l08",
+   "speakerId": "Guide",
+   "text": "I know some of you are already thinking about coffee. The café used to be inside the visitor centre, but it’s moved. Walk up the main path until you reach the crossing path, turn right, and follow it all the way to the end. You’ll find the café there.",
+   "ssml": "<speak>I know some of you are already thinking about coffee. The café used to be inside the visitor centre, but it’s moved. Walk up the main path until you reach the crossing path, turn right, and follow it all the way to the end. You’ll find the café there.</speak>",
+   "elevenLabsText": "I know some of you are already thinking about coffee. The café used to be inside the visitor centre, but it’s moved. Walk up the main path until you reach the crossing path, turn right, and follow it all the way to the end. You’ll find the café there.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 21
+  },
+  {
+   "sequence": 9,
+   "segmentId": "test-001.p2.l09",
+   "speakerId": "Guide",
+   "text": "If you’re interested in birds, head for the bird hide. Carry on to the pond, and take the path round its western side, that’s your left as you approach. The hide sits right at the water’s edge there. The wooden platform on the opposite side is just for pond dipping.",
+   "ssml": "<speak>If you’re interested in birds, head for the bird hide. Carry on to the pond, and take the path round its western side, that’s your left as you approach. The hide sits right at the water’s edge there. The wooden platform on the opposite side is just for pond dipping.</speak>",
+   "elevenLabsText": "If you’re interested in birds, head for the bird hide. Carry on to the pond, and take the path round its western side, that’s your left as you approach. The hide sits right at the water’s edge there. The wooden platform on the opposite side is just for pond dipping.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 21.4
+  },
+  {
+   "sequence": 10,
+   "segmentId": "test-001.p2.l10",
+   "speakerId": "Guide",
+   "text": "Families often ask about the wildlife garden. You don’t have to go far. As you walk up the main path, before you get to the crossing, it’s on your left. Please don’t confuse it with the composting display, which is directly opposite.",
+   "ssml": "<speak>Families often ask about the wildlife garden. You don’t have to go far. As you walk up the main path, before you get to the crossing, it’s on your left. Please don’t confuse it with the composting display, which is directly opposite.</speak>",
+   "elevenLabsText": "Families often ask about the wildlife garden. You don’t have to go far. As you walk up the main path, before you get to the crossing, it’s on your left. Please don’t confuse it with the composting display, which is directly opposite.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 18
+  },
+  {
+   "sequence": 11,
+   "segmentId": "test-001.p2.l11",
+   "speakerId": "Guide",
+   "text": "School groups and anyone joining this afternoon’s talk will need the outdoor classroom. For that, go up to the crossing path, turn left this time, and keep going until the path stops.",
+   "ssml": "<speak>School groups and anyone joining this afternoon’s talk will need the outdoor classroom. For that, go up to the crossing path, turn left this time, and keep going until the path stops.</speak>",
+   "elevenLabsText": "School groups and anyone joining this afternoon’s talk will need the outdoor classroom. For that, go up to the crossing path, turn left this time, and keep going until the path stops.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 13.7
+  },
+  {
+   "sequence": 12,
+   "segmentId": "test-001.p2.l12",
+   "speakerId": "Guide",
+   "text": "And the question I’m asked more than any other is where to see the otters. You may have read about a viewing point in the far north-east corner, but that’s closed while the river bank is repaired. Instead, continue north beyond the pond, and just before you reach the footbridge, you’ll see a viewing screen on your left. Keep very quiet there, and you may be lucky.",
+   "ssml": "<speak>And the question I’m asked more than any other is where to see the otters. You may have read about a viewing point in the far north-east corner, but that’s closed while the river bank is repaired. Instead, continue north beyond the pond, and just before you reach the footbridge, you’ll see a viewing screen on your left. Keep very quiet there, and you may be lucky.</speak>",
+   "elevenLabsText": "And the question I’m asked more than any other is where to see the otters. You may have read about a viewing point in the far north-east corner, but that’s closed while the river bank is repaired. Instead, continue north beyond the pond, and just before you reach the footbridge, you’ll see a viewing screen on your left. Keep very quiet there, and you may be lucky.",
+   "pauseAfterMs": 3000,
+   "expectedSeconds": 28.7
+  },
+  {
+   "sequence": 13,
+   "segmentId": "test-001.p2.l13",
+   "speakerId": "Narrator",
+   "text": "Before you hear the rest of the talk, you have some time to look at questions 18 to 20.",
+   "ssml": "<speak>Before you hear the rest of the talk, you have some time to look at questions 18 to 20.</speak>",
+   "elevenLabsText": "Before you hear the rest of the talk, you have some time to look at questions 18 to 20.",
+   "pauseAfterMs": 20000,
+   "expectedSeconds": 8.1
+  },
+  {
+   "sequence": 14,
+   "segmentId": "test-001.p2.l14",
+   "speakerId": "Narrator",
+   "text": "Now listen and answer questions 18 to 20.",
+   "ssml": "<speak>Now listen and answer questions 18 to 20.</speak>",
+   "elevenLabsText": "Now listen and answer questions 18 to 20.",
+   "pauseAfterMs": 2000,
+   "expectedSeconds": 3.4
+  },
+  {
+   "sequence": 15,
+   "segmentId": "test-001.p2.l15",
+   "speakerId": "Guide",
+   "text": "Finally, a word about some of the things you can do while you’re here. On the meadow, which is on the eastern side, we’re counting butterflies this month, and visitors are very welcome to help. Just pick up a recording sheet and note down what you see. You’ll be adding to a survey that’s been running for years.",
+   "ssml": "<speak>Finally, a word about some of the things you can do while you’re here. On the meadow, which is on the eastern side, we’re counting butterflies this month, and visitors are very welcome to help. Just pick up a recording sheet and note down what you see. You’ll be adding to a survey that’s been running for years.</speak>",
+   "elevenLabsText": "Finally, a word about some of the things you can do while you’re here. On the meadow, which is on the eastern side, we’re counting butterflies this month, and visitors are very welcome to help. Just pick up a recording sheet and note down what you see. You’ll be adding to a survey that’s been running for years.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 24.9
+  },
+  {
+   "sequence": 16,
+   "segmentId": "test-001.p2.l16",
+   "speakerId": "Guide",
+   "text": "The woodland, over to the west, is wonderful for photographs, but you can take those anywhere. What’s special there is our equipment box, where you can borrow binoculars and magnifying glasses free of charge. Do return them before you leave.",
+   "ssml": "<speak>The woodland, over to the west, is wonderful for photographs, but you can take those anywhere. What’s special there is our equipment box, where you can borrow binoculars and magnifying glasses free of charge. Do return them before you leave.</speak>",
+   "elevenLabsText": "The woodland, over to the west, is wonderful for photographs, but you can take those anywhere. What’s special there is our equipment box, where you can borrow binoculars and magnifying glasses free of charge. Do return them before you leave.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 17.1
+  },
+  {
+   "sequence": 17,
+   "segmentId": "test-001.p2.l17",
+   "speakerId": "Guide",
+   "text": "As for the river, I must ask you not to wander along the bank by yourselves, because it’s very slippery after all the rain. If you’d like to see it up close, come on one of the walks led by our wardens, which leave at eleven and at two.",
+   "ssml": "<speak>As for the river, I must ask you not to wander along the bank by yourselves, because it’s very slippery after all the rain. If you’d like to see it up close, come on one of the walks led by our wardens, which leave at eleven and at two.</speak>",
+   "elevenLabsText": "As for the river, I must ask you not to wander along the bank by yourselves, because it’s very slippery after all the rain. If you’d like to see it up close, come on one of the walks led by our wardens, which leave at eleven and at two.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 21
+  },
+  {
+   "sequence": 18,
+   "segmentId": "test-001.p2.l18",
+   "speakerId": "Guide",
+   "text": "If you have any questions as you go round, look out for our volunteers in green jackets. Most of them have been coming here for years, and they know far more about dragonflies than I do.",
+   "ssml": "<speak>If you have any questions as you go round, look out for our volunteers in green jackets. Most of them have been coming here for years, and they know far more about dragonflies than I do.</speak>",
+   "elevenLabsText": "If you have any questions as you go round, look out for our volunteers in green jackets. Most of them have been coming here for years, and they know far more about dragonflies than I do.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 15.4
+  },
+  {
+   "sequence": 19,
+   "segmentId": "test-001.p2.l19",
+   "speakerId": "Guide",
+   "text": "Right, that’s all from me. The visitor centre closes at five, though the paths stay open until dusk. Enjoy your visit.",
+   "ssml": "<speak>Right, that’s all from me. The visitor centre closes at five, though the paths stay open until dusk. Enjoy your visit.</speak>",
+   "elevenLabsText": "Right, that’s all from me. The visitor centre closes at five, though the paths stay open until dusk. Enjoy your visit.",
+   "pauseAfterMs": 3000,
+   "expectedSeconds": 9
+  },
+  {
+   "sequence": 20,
+   "segmentId": "test-001.p2.l20",
+   "speakerId": "Narrator",
+   "text": "That is the end of Part 2. You now have half a minute to check your answers.",
+   "ssml": "<speak>That is the end of Part 2. You now have half a minute to check your answers.</speak>",
+   "elevenLabsText": "That is the end of Part 2. You now have half a minute to check your answers.",
+   "pauseAfterMs": 30000,
+   "expectedSeconds": 7.3
+  }
+ ]
+}

@@ -17,7 +17,27 @@ const ICONS7 = [['classic', 'violet', 'violet', .78], ['classic', 'mint', 'mint'
 const only = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7);
 const SURFACES = only ? [only] : ['dark', 'white'], pre = s => (s === 'white' ? 'w_' : '');
 const DENS = { mdpi: [48, 108], hdpi: [72, 162], xhdpi: [96, 216], xxhdpi: [144, 324], xxxhdpi: [192, 432] };
+const SYMS = ['skills', 'book', 'target', 'test', 'timer'];
 const png = async (svg, size, file) => { fs.mkdirSync(path.dirname(file), { recursive: true }); await sharp(Buffer.from(svg), { density: 300 }).resize(size, size).png().toFile(file); };
+// Symbol icons (all densities, no score variants). node tools/make-android-icons.mjs --symbols draws only these.
+async function symbols() {
+  const v26 = path.join(root, 'mipmap-anydpi-v26');
+  const xml = (n, w) => `<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n    <background android:drawable="@color/ic_launcher_background${w ? '_white' : ''}"/>\n    <foreground android:drawable="@mipmap/${n}_fg"/>\n</adaptive-icon>\n`;
+  for (const [d, [legacy, fg]] of Object.entries(DENS)) {
+    const dir = path.join(root, 'mipmap-' + d);
+    for (const surface of ['dark', 'white']) for (const k of SYMS) {
+      const base = { theme: k, style: 'symbol', surface }, name = 'ic_launcher_' + pre(surface) + 'sym_' + k;
+      await png(iconSvg({ ...base, bg: 'square' }), legacy, path.join(dir, `${name}.png`));
+      await png(iconSvg({ ...base, bg: 'round', scale: .9 }), legacy, path.join(dir, `${name}_round.png`));
+      await png(iconSvg({ ...base, bg: false, scale: .75 }), fg, path.join(dir, `${name}_fg.png`));
+      for (const x of ['', '_round']) fs.writeFileSync(path.join(v26, `${name}${x}.xml`), xml(name, surface === 'white'));
+    }
+    for (const x of ['', '_round', '_fg']) fs.copyFileSync(path.join(dir, `ic_launcher_w_sym_skills${x}.png`), path.join(dir, x === '_fg' ? 'ic_launcher_foreground.png' : `ic_launcher${x}.png`));
+  }
+  for (const x of ['', '_round']) fs.writeFileSync(path.join(v26, `ic_launcher${x}.xml`), xml('ic_launcher', true).replace('ic_launcher_fg', 'ic_launcher_foreground'));
+  fs.writeFileSync(path.join(root, '..', '..', 'icon.svg'), iconSvg({ style: 'symbol', theme: 'skills', surface: 'white' }) + '\n');
+}
+if (process.argv.includes('--symbols')) { await symbols(); console.log('done'); process.exit(0); }
 for (const [d, [legacy, fg]] of Object.entries(DENS)) {
   const dir = path.join(root, 'mipmap-' + d);
   // [style, colour theme, resource name, adaptive-icon art scale] (the Bubble pointer needs a little more room in round masks)
@@ -47,5 +67,5 @@ for (const surface of SURFACES) for (const [style, theme, n, fgScale] of ICONS7)
   await png(iconSvg({ ...base, bg: false, scale: fgScale }), 432, path.join(xxxh, `${name}_fg.png`));
   fs.writeFileSync(path.join(v26, `${name}.xml`), adaptive(name, surface)); fs.writeFileSync(path.join(v26, `${name}_round.xml`), adaptive(name, surface));
 }
-fs.writeFileSync(path.join(root, '..', '..', 'icon.svg'), iconSvg({ score: 8, theme: 'violet' }) + '\n');
+await symbols();
 console.log('done');

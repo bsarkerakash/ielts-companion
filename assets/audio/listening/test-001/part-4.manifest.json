@@ -1,0 +1,222 @@
+{
+ "testId": "test-001",
+ "partId": "test-001.part-4",
+ "status": "not_generated",
+ "outputFile": "assets/audio/listening/test-001/part-4.mp3",
+ "accent": "en-GB",
+ "assumedWordsPerMinute": 140,
+ "assembly": "Synthesise each segment with one voice, then join in sequence, adding pauseAfterMs of silence in the audio editor.",
+ "expectedDurationSeconds": 429,
+ "voices": {
+  "Narrator": {
+   "googleCloud": {
+    "languageCode": "en-GB",
+    "voice": "en-GB-Neural2-D",
+    "audioEncoding": "MP3",
+    "input": "ssml"
+   },
+   "gemini": {
+    "model": "gemini-3.8-flash-tts",
+    "voice": "Charon",
+    "style": "Neutral British exam announcer, clear and unhurried"
+   },
+   "elevenLabs": {
+    "modelId": "eleven_multilingual_v2",
+    "voiceId": null,
+    "voiceBrief": "British male, neutral exam announcer",
+    "input": "ssml-breaks"
+   }
+  },
+  "Lecturer": {
+   "googleCloud": {
+    "languageCode": "en-GB",
+    "voice": "en-GB-Wavenet-A",
+    "audioEncoding": "MP3",
+    "input": "ssml"
+   },
+   "gemini": {
+    "model": "gemini-3.8-flash-tts",
+    "voice": "Sulafat",
+    "style": "British academic lecture, steady pace, stress the signposting"
+   },
+   "elevenLabs": {
+    "modelId": "eleven_multilingual_v2",
+    "voiceId": null,
+    "voiceBrief": "British female lecturer, authoritative",
+    "input": "ssml-breaks"
+   }
+  }
+ },
+ "segments": [
+  {
+   "sequence": 1,
+   "segmentId": "test-001.p4.l01",
+   "speakerId": "Narrator",
+   "text": "Part 4. You will hear part of a lecture about urban green spaces. First, you have some time to look at questions 31 to 40.",
+   "ssml": "<speak>Part 4. You will hear part of a lecture about urban green spaces. First, you have some time to look at questions 31 to 40.</speak>",
+   "elevenLabsText": "Part 4. You will hear part of a lecture about urban green spaces. First, you have some time to look at questions 31 to 40.",
+   "pauseAfterMs": 45000,
+   "expectedSeconds": 10.7
+  },
+  {
+   "sequence": 2,
+   "segmentId": "test-001.p4.l02",
+   "speakerId": "Narrator",
+   "text": "Now listen carefully and answer questions 31 to 40.",
+   "ssml": "<speak>Now listen carefully and answer questions 31 to 40.</speak>",
+   "elevenLabsText": "Now listen carefully and answer questions 31 to 40.",
+   "pauseAfterMs": 2000,
+   "expectedSeconds": 3.9
+  },
+  {
+   "sequence": 3,
+   "segmentId": "test-001.p4.l03",
+   "speakerId": "Lecturer",
+   "text": "Good afternoon. In today’s lecture I want to look at urban green space: how it developed, what it does for the environment, and why creating it is less straightforward than it sounds. By green space I mean parks, but also street trees, small gardens, river banks and other planted ground within a town or city.",
+   "ssml": "<speak>Good afternoon. In today’s lecture I want to look at urban green space: how it developed, what it does for the environment, and why creating it is less straightforward than it sounds. By green space I mean parks, but also street trees, small gardens, river banks and other planted ground within a town or city.</speak>",
+   "elevenLabsText": "Good afternoon. In today’s lecture I want to look at urban green space: how it developed, what it does for the environment, and why creating it is less straightforward than it sounds. By green space I mean parks, but also street trees, small gardens, river banks and other planted ground within a town or city.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 23.6
+  },
+  {
+   "sequence": 4,
+   "segmentId": "test-001.p4.l04",
+   "speakerId": "Lecturer",
+   "text": "Let’s begin with history. Large public parks, as we understand them, spread during the nineteenth century, when industrial towns were growing at great speed. We might suppose they were created mainly for their beauty, or to raise the reputation of a town, and those motives did play a part. But the argument that persuaded many councils was that open air would improve the health of factory workers, who lived in crowded and dirty conditions.",
+   "ssml": "<speak>Let’s begin with history. Large public parks, as we understand them, spread during the nineteenth century, when industrial towns were growing at great speed. We might suppose they were created mainly for their beauty, or to raise the reputation of a town, and those motives did play a part. But the argument that persuaded many councils was that open air would improve the health of factory workers, who lived in crowded and dirty conditions.</speak>",
+   "elevenLabsText": "Let’s begin with history. Large public parks, as we understand them, spread during the nineteenth century, when industrial towns were growing at great speed. We might suppose they were created mainly for their beauty, or to raise the reputation of a town, and those motives did play a part. But the argument that persuaded many councils was that open air would improve the health of factory workers, who lived in crowded and dirty conditions.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 31.7
+  },
+  {
+   "sequence": 5,
+   "segmentId": "test-001.p4.l05",
+   "speakerId": "Lecturer",
+   "text": "Parks were expensive, of course. Local taxes rarely covered the bill, and private gifts were unpredictable. A common solution was to set aside a strip of land around the edge of the park and sell it for housing. The income from those sales then paid for the paths, lakes and planting in the middle.",
+   "ssml": "<speak>Parks were expensive, of course. Local taxes rarely covered the bill, and private gifts were unpredictable. A common solution was to set aside a strip of land around the edge of the park and sell it for housing. The income from those sales then paid for the paths, lakes and planting in the middle.</speak>",
+   "elevenLabsText": "Parks were expensive, of course. Local taxes rarely covered the bill, and private gifts were unpredictable. A common solution was to set aside a strip of land around the edge of the park and sell it for housing. The income from those sales then paid for the paths, lakes and planting in the middle.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 23.1
+  },
+  {
+   "sequence": 6,
+   "segmentId": "test-001.p4.l06",
+   "speakerId": "Lecturer",
+   "text": "It’s worth pausing on how lasting that arrangement proved. Many of those parks are still in use today, more than a century later, which suggests that the way a space is financed can shape a city for generations.",
+   "ssml": "<speak>It’s worth pausing on how lasting that arrangement proved. Many of those parks are still in use today, more than a century later, which suggests that the way a space is financed can shape a city for generations.</speak>",
+   "elevenLabsText": "It’s worth pausing on how lasting that arrangement proved. Many of those parks are still in use today, more than a century later, which suggests that the way a space is financed can shape a city for generations.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 16.3
+  },
+  {
+   "sequence": 7,
+   "segmentId": "test-001.p4.l07",
+   "speakerId": "Lecturer",
+   "text": "The picture changed in the middle of the twentieth century. Cities were rebuilding quickly, and planners often measured success simply by the area left open. The result, in many estates, was wide stretches of plain grass, with few trees and nowhere to sit. Such places were cheap to lay out, but people made surprisingly little use of them.",
+   "ssml": "<speak>The picture changed in the middle of the twentieth century. Cities were rebuilding quickly, and planners often measured success simply by the area left open. The result, in many estates, was wide stretches of plain grass, with few trees and nowhere to sit. Such places were cheap to lay out, but people made surprisingly little use of them.</speak>",
+   "elevenLabsText": "The picture changed in the middle of the twentieth century. Cities were rebuilding quickly, and planners often measured success simply by the area left open. The result, in many estates, was wide stretches of plain grass, with few trees and nowhere to sit. Such places were cheap to lay out, but people made surprisingly little use of them.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 24.9
+  },
+  {
+   "sequence": 8,
+   "segmentId": "test-001.p4.l08",
+   "speakerId": "Lecturer",
+   "text": "Turning now to environmental effects, I’ll take four in turn. The first is temperature. Cities are usually warmer than the surrounding countryside, because brick and tarmac store heat. Trees help to counter this in two ways. Their leaves release water vapour, but at street level the larger effect comes from shade, which stops surfaces heating up in the first place.",
+   "ssml": "<speak>Turning now to environmental effects, I’ll take four in turn. The first is temperature. Cities are usually warmer than the surrounding countryside, because brick and tarmac store heat. Trees help to counter this in two ways. Their leaves release water vapour, but at street level the larger effect comes from shade, which stops surfaces heating up in the first place.</speak>",
+   "elevenLabsText": "Turning now to environmental effects, I’ll take four in turn. The first is temperature. Cities are usually warmer than the surrounding countryside, because brick and tarmac store heat. Trees help to counter this in two ways. Their leaves release water vapour, but at street level the larger effect comes from shade, which stops surfaces heating up in the first place.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 25.7
+  },
+  {
+   "sequence": 9,
+   "segmentId": "test-001.p4.l09",
+   "speakerId": "Lecturer",
+   "text": "The second is water. Rain falling on a paved street runs straight into the drains, which can quickly be overwhelmed. Soil, by contrast, soaks it up and lets it go slowly. A network of planted areas can therefore lower the risk of flooding, although it cannot remove that risk entirely during an exceptional storm.",
+   "ssml": "<speak>The second is water. Rain falling on a paved street runs straight into the drains, which can quickly be overwhelmed. Soil, by contrast, soaks it up and lets it go slowly. A network of planted areas can therefore lower the risk of flooding, although it cannot remove that risk entirely during an exceptional storm.</speak>",
+   "elevenLabsText": "The second is water. Rain falling on a paved street runs straight into the drains, which can quickly be overwhelmed. Soil, by contrast, soaks it up and lets it go slowly. A network of planted areas can therefore lower the risk of flooding, although it cannot remove that risk entirely during an exceptional storm.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 23.1
+  },
+  {
+   "sequence": 10,
+   "segmentId": "test-001.p4.l10",
+   "speakerId": "Lecturer",
+   "text": "Third, wildlife. A single park, however large, is rather like an island. If it is linked to others by strips of vegetation, along railway lines for example, insects can travel between them. Birds can cross a built-up district fairly easily, but many smaller creatures cannot, so these links matter a great deal to them.",
+   "ssml": "<speak>Third, wildlife. A single park, however large, is rather like an island. If it is linked to others by strips of vegetation, along railway lines for example, insects can travel between them. Birds can cross a built-up district fairly easily, but many smaller creatures cannot, so these links matter a great deal to them.</speak>",
+   "elevenLabsText": "Third, wildlife. A single park, however large, is rather like an island. If it is linked to others by strips of vegetation, along railway lines for example, insects can travel between them. Birds can cross a built-up district fairly easily, but many smaller creatures cannot, so these links matter a great deal to them.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 23.1
+  },
+  {
+   "sequence": 11,
+   "segmentId": "test-001.p4.l11",
+   "speakerId": "Lecturer",
+   "text": "The fourth effect, air quality, is often exaggerated. Planting will not clean the air of a whole city, and trees that close over a busy street can even hold exhaust gases underneath them. However, a dense hedge between the road and the pavement can catch particles of dust before they reach people walking past.",
+   "ssml": "<speak>The fourth effect, air quality, is often exaggerated. Planting will not clean the air of a whole city, and trees that close over a busy street can even hold exhaust gases underneath them. However, a dense hedge between the road and the pavement can catch particles of dust before they reach people walking past.</speak>",
+   "elevenLabsText": "The fourth effect, air quality, is often exaggerated. Planting will not clean the air of a whole city, and trees that close over a busy street can even hold exhaust gases underneath them. However, a dense hedge between the road and the pavement can catch particles of dust before they reach people walking past.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 23.1
+  },
+  {
+   "sequence": 12,
+   "segmentId": "test-001.p4.l12",
+   "speakerId": "Lecturer",
+   "text": "So far this may sound like an unqualified success story, but there are difficulties. When a run-down district gains an attractive new park, homes nearby become more desirable. Rents and prices climb, and the very residents the scheme was intended to benefit may no longer be able to afford to stay.",
+   "ssml": "<speak>So far this may sound like an unqualified success story, but there are difficulties. When a run-down district gains an attractive new park, homes nearby become more desirable. Rents and prices climb, and the very residents the scheme was intended to benefit may no longer be able to afford to stay.</speak>",
+   "elevenLabsText": "So far this may sound like an unqualified success story, but there are difficulties. When a run-down district gains an attractive new park, homes nearby become more desirable. Rents and prices climb, and the very residents the scheme was intended to benefit may no longer be able to afford to stay.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 21.9
+  },
+  {
+   "sequence": 13,
+   "segmentId": "test-001.p4.l13",
+   "speakerId": "Lecturer",
+   "text": "Then there is money over the longer term. Funding to build a park is comparatively easy to announce and to celebrate. What tends to be forgotten is maintenance. Without regular care, young trees die, equipment breaks, and within a few years people begin to avoid the place.",
+   "ssml": "<speak>Then there is money over the longer term. Funding to build a park is comparatively easy to announce and to celebrate. What tends to be forgotten is maintenance. Without regular care, young trees die, equipment breaks, and within a few years people begin to avoid the place.</speak>",
+   "elevenLabsText": "Then there is money over the longer term. Funding to build a park is comparatively easy to announce and to celebrate. What tends to be forgotten is maintenance. Without regular care, young trees die, equipment breaks, and within a few years people begin to avoid the place.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 20.1
+  },
+  {
+   "sequence": 14,
+   "segmentId": "test-001.p4.l14",
+   "speakerId": "Lecturer",
+   "text": "What can be done? The research I find most convincing suggests that communities should be brought in early. Consulting people after a park has opened tells you what went wrong, but involving them at the design stage means that the space reflects how they actually live, whether that means benches for older people or an open area for games.",
+   "ssml": "<speak>What can be done? The research I find most convincing suggests that communities should be brought in early. Consulting people after a park has opened tells you what went wrong, but involving them at the design stage means that the space reflects how they actually live, whether that means benches for older people or an open area for games.</speak>",
+   "elevenLabsText": "What can be done? The research I find most convincing suggests that communities should be brought in early. Consulting people after a park has opened tells you what went wrong, but involving them at the design stage means that the space reflects how they actually live, whether that means benches for older people or an open area for games.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 25.3
+  },
+  {
+   "sequence": 15,
+   "segmentId": "test-001.p4.l15",
+   "speakerId": "Lecturer",
+   "text": "This needn’t be elaborate. A few open meetings, a walk around the site with local families, or a stall at a weekend market can reveal habits and worries that no map or set of figures would show.",
+   "ssml": "<speak>This needn’t be elaborate. A few open meetings, a walk around the site with local families, or a stall at a weekend market can reveal habits and worries that no map or set of figures would show.</speak>",
+   "elevenLabsText": "This needn’t be elaborate. A few open meetings, a walk around the site with local families, or a stall at a weekend market can reveal habits and worries that no map or set of figures would show.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 15.9
+  },
+  {
+   "sequence": 16,
+   "segmentId": "test-001.p4.l16",
+   "speakerId": "Lecturer",
+   "text": "To sum up, green space can cool, drain and connect our cities, but only if it is planned with care, paid for over many years and shaped by those who will use it. Next week we will look at how planners measure whether people have fair access to it.",
+   "ssml": "<speak>To sum up, green space can cool, drain and connect our cities, but only if it is planned with care, paid for over many years and shaped by those who will use it. Next week we will look at how planners measure whether people have fair access to it.</speak>",
+   "elevenLabsText": "To sum up, green space can cool, drain and connect our cities, but only if it is planned with care, paid for over many years and shaped by those who will use it. Next week we will look at how planners measure whether people have fair access to it.",
+   "pauseAfterMs": 3000,
+   "expectedSeconds": 21
+  },
+  {
+   "sequence": 17,
+   "segmentId": "test-001.p4.l17",
+   "speakerId": "Narrator",
+   "text": "That is the end of Part 4. You now have half a minute to check your answers.",
+   "ssml": "<speak>That is the end of Part 4. You now have half a minute to check your answers.</speak>",
+   "elevenLabsText": "That is the end of Part 4. You now have half a minute to check your answers.",
+   "pauseAfterMs": 30000,
+   "expectedSeconds": 7.3
+  }
+ ]
+}

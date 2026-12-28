@@ -1,0 +1,571 @@
+{
+ "testId": "test-001",
+ "partId": "test-001.part-1",
+ "status": "not_generated",
+ "outputFile": "assets/audio/listening/test-001/part-1.mp3",
+ "accent": "en-GB",
+ "assumedWordsPerMinute": 140,
+ "assembly": "Synthesise each segment with one voice, then join in sequence, adding pauseAfterMs of silence in the audio editor.",
+ "expectedDurationSeconds": 441,
+ "voices": {
+  "Narrator": {
+   "googleCloud": {
+    "languageCode": "en-GB",
+    "voice": "en-GB-Neural2-D",
+    "audioEncoding": "MP3",
+    "input": "ssml"
+   },
+   "gemini": {
+    "model": "gemini-3.8-flash-tts",
+    "voice": "Charon",
+    "style": "Neutral British exam announcer, clear and unhurried"
+   },
+   "elevenLabs": {
+    "modelId": "eleven_multilingual_v2",
+    "voiceId": null,
+    "voiceBrief": "British male, neutral exam announcer",
+    "input": "ssml-breaks"
+   }
+  },
+  "Adviser": {
+   "googleCloud": {
+    "languageCode": "en-GB",
+    "voice": "en-GB-Neural2-A",
+    "audioEncoding": "MP3",
+    "input": "ssml"
+   },
+   "gemini": {
+    "model": "gemini-3.8-flash-tts",
+    "voice": "Kore",
+    "style": "Southern British English, warm, helpful, natural"
+   },
+   "elevenLabs": {
+    "modelId": "eleven_multilingual_v2",
+    "voiceId": null,
+    "voiceBrief": "British female, friendly office professional",
+    "input": "ssml-breaks"
+   }
+  },
+  "Student": {
+   "googleCloud": {
+    "languageCode": "en-GB",
+    "voice": "en-GB-Neural2-B",
+    "audioEncoding": "MP3",
+    "input": "ssml"
+   },
+   "gemini": {
+    "model": "gemini-3.8-flash-tts",
+    "voice": "Puck",
+    "style": "Young British student, relaxed, natural hesitation on corrections"
+   },
+   "elevenLabs": {
+    "modelId": "eleven_multilingual_v2",
+    "voiceId": null,
+    "voiceBrief": "British male, about 19",
+    "input": "ssml-breaks"
+   }
+  }
+ },
+ "segments": [
+  {
+   "sequence": 1,
+   "segmentId": "test-001.p1.l01",
+   "speakerId": "Narrator",
+   "text": "Part 1. You will hear a student talking to an adviser at a university accommodation office. First, you have some time to look at questions 1 to 5.",
+   "ssml": "<speak>Part 1. You will hear a student talking to an adviser at a university accommodation office. First, you have some time to look at questions 1 to 5.</speak>",
+   "elevenLabsText": "Part 1. You will hear a student talking to an adviser at a university accommodation office. First, you have some time to look at questions 1 to 5.",
+   "pauseAfterMs": 30000,
+   "expectedSeconds": 12
+  },
+  {
+   "sequence": 2,
+   "segmentId": "test-001.p1.l02",
+   "speakerId": "Narrator",
+   "text": "Now listen carefully and answer questions 1 to 5.",
+   "ssml": "<speak>Now listen carefully and answer questions 1 to 5.</speak>",
+   "elevenLabsText": "Now listen carefully and answer questions 1 to 5.",
+   "pauseAfterMs": 2000,
+   "expectedSeconds": 3.9
+  },
+  {
+   "sequence": 3,
+   "segmentId": "test-001.p1.l03",
+   "speakerId": "Adviser",
+   "text": "Good morning, accommodation office. How can I help you?",
+   "ssml": "<speak>Good morning, accommodation office. How can I help you?</speak>",
+   "elevenLabsText": "Good morning, accommodation office. How can I help you?",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 3.9
+  },
+  {
+   "sequence": 4,
+   "segmentId": "test-001.p1.l04",
+   "speakerId": "Student",
+   "text": "Hi. I start at the university this autumn, and I still haven’t sorted out anywhere to live. Is it too late to book a room?",
+   "ssml": "<speak>Hi. I start at the university this autumn, and I still haven’t sorted out anywhere to live. Is it too late to book a room?</speak>",
+   "elevenLabsText": "Hi. I start at the university this autumn, and I still haven’t sorted out anywhere to live. Is it too late to book a room?",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 10.7
+  },
+  {
+   "sequence": 5,
+   "segmentId": "test-001.p1.l05",
+   "speakerId": "Adviser",
+   "text": "Not at all. We’ve had a few places come free this week, so your timing’s good. Shall I fill in a booking form with you now?",
+   "ssml": "<speak>Not at all. We’ve had a few places come free this week, so your timing’s good. Shall I fill in a booking form with you now?</speak>",
+   "elevenLabsText": "Not at all. We’ve had a few places come free this week, so your timing’s good. Shall I fill in a booking form with you now?",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 11.1
+  },
+  {
+   "sequence": 6,
+   "segmentId": "test-001.p1.l06",
+   "speakerId": "Student",
+   "text": "Yes, please. That would be a relief.",
+   "ssml": "<speak>Yes, please. That would be a relief.</speak>",
+   "elevenLabsText": "Yes, please. That would be a relief.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 3
+  },
+  {
+   "sequence": 7,
+   "segmentId": "test-001.p1.l07",
+   "speakerId": "Adviser",
+   "text": "Before we begin, I should explain that the form only takes a few minutes, and nothing is final until you’ve seen the details in writing. You can also change your mind during the first week, if the room isn’t right for you.",
+   "ssml": "<speak>Before we begin, I should explain that the form only takes a few minutes, and nothing is final until you’ve seen the details in writing. You can also change your mind during the first week, if the room isn’t right for you.</speak>",
+   "elevenLabsText": "Before we begin, I should explain that the form only takes a few minutes, and nothing is final until you’ve seen the details in writing. You can also change your mind during the first week, if the room isn’t right for you.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 18
+  },
+  {
+   "sequence": 8,
+   "segmentId": "test-001.p1.l08",
+   "speakerId": "Student",
+   "text": "That’s good to know. I haven’t been able to visit the city yet, so I was a bit worried about choosing somewhere without seeing it.",
+   "ssml": "<speak>That’s good to know. I haven’t been able to visit the city yet, so I was a bit worried about choosing somewhere without seeing it.</speak>",
+   "elevenLabsText": "That’s good to know. I haven’t been able to visit the city yet, so I was a bit worried about choosing somewhere without seeing it.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 10.7
+  },
+  {
+   "sequence": 9,
+   "segmentId": "test-001.p1.l09",
+   "speakerId": "Adviser",
+   "text": "Lovely. Can I start with your name?",
+   "ssml": "<speak>Lovely. Can I start with your name?</speak>",
+   "elevenLabsText": "Lovely. Can I start with your name?",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 3
+  },
+  {
+   "sequence": 10,
+   "segmentId": "test-001.p1.l10",
+   "speakerId": "Student",
+   "text": "It’s Daniel Haverill.",
+   "ssml": "<speak>It’s Daniel Haverill.</speak>",
+   "elevenLabsText": "It’s Daniel Haverill.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 1.3
+  },
+  {
+   "sequence": 11,
+   "segmentId": "test-001.p1.l11",
+   "speakerId": "Adviser",
+   "text": "Is that Haverhill, like the town, with two H’s?",
+   "ssml": "<speak>Is that Haverhill, like the town, with two H’s?</speak>",
+   "elevenLabsText": "Is that Haverhill, like the town, with two H’s?",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 3.9
+  },
+  {
+   "sequence": 12,
+   "segmentId": "test-001.p1.l12",
+   "speakerId": "Student",
+   "text": "No, people often think so. It’s H, A, V, E, R, I, double L. Just the one H, at the beginning.",
+   "ssml": "<speak>No, people often think so. It’s H,<break time=\"300ms\"/> A,<break time=\"300ms\"/> V,<break time=\"300ms\"/> E,<break time=\"300ms\"/> R,<break time=\"300ms\"/> I,<break time=\"300ms\"/> double L. Just the one H,<break time=\"300ms\"/> at the beginning.</speak>",
+   "elevenLabsText": "No, people often think so. It’s H,<break time=\"300ms\"/> A,<break time=\"300ms\"/> V,<break time=\"300ms\"/> E,<break time=\"300ms\"/> R,<break time=\"300ms\"/> I,<break time=\"300ms\"/> double L. Just the one H,<break time=\"300ms\"/> at the beginning.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 9
+  },
+  {
+   "sequence": 13,
+   "segmentId": "test-001.p1.l13",
+   "speakerId": "Adviser",
+   "text": "Got it. And a phone number we can reach you on?",
+   "ssml": "<speak>Got it. And a phone number we can reach you on?</speak>",
+   "elevenLabsText": "Got it. And a phone number we can reach you on?",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 4.7
+  },
+  {
+   "sequence": 14,
+   "segmentId": "test-001.p1.l14",
+   "speakerId": "Student",
+   "text": "My mobile is oh seven seven double oh, nine double oh, six five one. Sorry, no, that’s my old one. It ends six one five.",
+   "ssml": "<speak>My mobile is oh seven seven double oh, nine double oh, six five one. Sorry, no, that’s my old one. It ends six one five.</speak>",
+   "elevenLabsText": "My mobile is oh seven seven double oh, nine double oh, six five one. Sorry, no, that’s my old one. It ends six one five.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 10.7
+  },
+  {
+   "sequence": 15,
+   "segmentId": "test-001.p1.l15",
+   "speakerId": "Adviser",
+   "text": "So that’s oh seven seven double oh, nine double oh, six one five.",
+   "ssml": "<speak>So that’s oh seven seven double oh, nine double oh, six one five.</speak>",
+   "elevenLabsText": "So that’s oh seven seven double oh, nine double oh, six one five.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 5.6
+  },
+  {
+   "sequence": 16,
+   "segmentId": "test-001.p1.l16",
+   "speakerId": "Student",
+   "text": "That’s it.",
+   "ssml": "<speak>That’s it.</speak>",
+   "elevenLabsText": "That’s it.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 0.9
+  },
+  {
+   "sequence": 17,
+   "segmentId": "test-001.p1.l17",
+   "speakerId": "Adviser",
+   "text": "And where are you living at the moment?",
+   "ssml": "<speak>And where are you living at the moment?</speak>",
+   "elevenLabsText": "And where are you living at the moment?",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 3.4
+  },
+  {
+   "sequence": 18,
+   "segmentId": "test-001.p1.l18",
+   "speakerId": "Student",
+   "text": "I’m at home with my parents, at twenty-seven Quennell Road.",
+   "ssml": "<speak>I’m at home with my parents, at twenty-seven Quennell Road.</speak>",
+   "elevenLabsText": "I’m at home with my parents, at twenty-seven Quennell Road.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 4.3
+  },
+  {
+   "sequence": 19,
+   "segmentId": "test-001.p1.l19",
+   "speakerId": "Adviser",
+   "text": "Could you spell the road for me?",
+   "ssml": "<speak>Could you spell the road for me?</speak>",
+   "elevenLabsText": "Could you spell the road for me?",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 3
+  },
+  {
+   "sequence": 20,
+   "segmentId": "test-001.p1.l20",
+   "speakerId": "Student",
+   "text": "Q, U, E, double N, E, double L. Quennell.",
+   "ssml": "<speak>Q,<break time=\"300ms\"/> U,<break time=\"300ms\"/> E,<break time=\"300ms\"/> double N,<break time=\"300ms\"/> E,<break time=\"300ms\"/> double L. Quennell.</speak>",
+   "elevenLabsText": "Q,<break time=\"300ms\"/> U,<break time=\"300ms\"/> E,<break time=\"300ms\"/> double N,<break time=\"300ms\"/> E,<break time=\"300ms\"/> double L. Quennell.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 3.9
+  },
+  {
+   "sequence": 21,
+   "segmentId": "test-001.p1.l21",
+   "speakerId": "Adviser",
+   "text": "Thank you. Now, when would you like to move in?",
+   "ssml": "<speak>Thank you. Now, when would you like to move in?</speak>",
+   "elevenLabsText": "Thank you. Now, when would you like to move in?",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 4.3
+  },
+  {
+   "sequence": 22,
+   "segmentId": "test-001.p1.l22",
+   "speakerId": "Student",
+   "text": "Well, I was going to come on the seventh of September, because I thought that’s when the introduction week began.",
+   "ssml": "<speak>Well, I was going to come on the seventh of September, because I thought that’s when the introduction week began.</speak>",
+   "elevenLabsText": "Well, I was going to come on the seventh of September, because I thought that’s when the introduction week began.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 8.6
+  },
+  {
+   "sequence": 23,
+   "segmentId": "test-001.p1.l23",
+   "speakerId": "Adviser",
+   "text": "It’s been moved back a week this year.",
+   "ssml": "<speak>It’s been moved back a week this year.</speak>",
+   "elevenLabsText": "It’s been moved back a week this year.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 3.4
+  },
+  {
+   "sequence": 24,
+   "segmentId": "test-001.p1.l24",
+   "speakerId": "Student",
+   "text": "Yes, I had an email. So I’ll arrive on the fourteenth of September instead.",
+   "ssml": "<speak>Yes, I had an email. So I’ll arrive on the fourteenth of September instead.</speak>",
+   "elevenLabsText": "Yes, I had an email. So I’ll arrive on the fourteenth of September instead.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 6
+  },
+  {
+   "sequence": 25,
+   "segmentId": "test-001.p1.l25",
+   "speakerId": "Adviser",
+   "text": "Fine. And what will you be studying?",
+   "ssml": "<speak>Fine. And what will you be studying?</speak>",
+   "elevenLabsText": "Fine. And what will you be studying?",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 3
+  },
+  {
+   "sequence": 26,
+   "segmentId": "test-001.p1.l26",
+   "speakerId": "Student",
+   "text": "I originally applied for Chemistry, but I changed my mind over the summer, and I’m doing Pharmacy.",
+   "ssml": "<speak>I originally applied for Chemistry, but I changed my mind over the summer, and I’m doing Pharmacy.</speak>",
+   "elevenLabsText": "I originally applied for Chemistry, but I changed my mind over the summer, and I’m doing Pharmacy.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 7.3
+  },
+  {
+   "sequence": 27,
+   "segmentId": "test-001.p1.l27",
+   "speakerId": "Adviser",
+   "text": "A popular choice. That’s the personal details done.",
+   "ssml": "<speak>A popular choice. That’s the personal details done.</speak>",
+   "elevenLabsText": "A popular choice. That’s the personal details done.",
+   "pauseAfterMs": 3000,
+   "expectedSeconds": 3.4
+  },
+  {
+   "sequence": 28,
+   "segmentId": "test-001.p1.l28",
+   "speakerId": "Narrator",
+   "text": "Before you hear the rest of the conversation, you have some time to look at questions 6 to 10.",
+   "ssml": "<speak>Before you hear the rest of the conversation, you have some time to look at questions 6 to 10.</speak>",
+   "elevenLabsText": "Before you hear the rest of the conversation, you have some time to look at questions 6 to 10.",
+   "pauseAfterMs": 30000,
+   "expectedSeconds": 8.1
+  },
+  {
+   "sequence": 29,
+   "segmentId": "test-001.p1.l29",
+   "speakerId": "Narrator",
+   "text": "Now listen and answer questions 6 to 10.",
+   "ssml": "<speak>Now listen and answer questions 6 to 10.</speak>",
+   "elevenLabsText": "Now listen and answer questions 6 to 10.",
+   "pauseAfterMs": 2000,
+   "expectedSeconds": 3.4
+  },
+  {
+   "sequence": 30,
+   "segmentId": "test-001.p1.l30",
+   "speakerId": "Student",
+   "text": "Great. I’ve been looking online, but it’s hard to tell what’s still available, and some of the websites seem very out of date.",
+   "ssml": "<speak>Great. I’ve been looking online, but it’s hard to tell what’s still available, and some of the websites seem very out of date.</speak>",
+   "elevenLabsText": "Great. I’ve been looking online, but it’s hard to tell what’s still available, and some of the websites seem very out of date.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 9.9
+  },
+  {
+   "sequence": 31,
+   "segmentId": "test-001.p1.l31",
+   "speakerId": "Adviser",
+   "text": "Ours is updated every morning, so you can rely on it.",
+   "ssml": "<speak>Ours is updated every morning, so you can rely on it.</speak>",
+   "elevenLabsText": "Ours is updated every morning, so you can rely on it.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 4.7
+  },
+  {
+   "sequence": 32,
+   "segmentId": "test-001.p1.l32",
+   "speakerId": "Adviser",
+   "text": "Let’s look at what’s available. We have studios in Larchfield House. They’re very close to campus, only five minutes on foot, but they’re a hundred and eighty pounds a week.",
+   "ssml": "<speak>Let’s look at what’s available. We have studios in Larchfield House. They’re very close to campus, only five minutes on foot, but they’re a hundred and eighty pounds a week.</speak>",
+   "elevenLabsText": "Let’s look at what’s available. We have studios in Larchfield House. They’re very close to campus, only five minutes on foot, but they’re a hundred and eighty pounds a week.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 12.9
+  },
+  {
+   "sequence": 33,
+   "segmentId": "test-001.p1.l33",
+   "speakerId": "Student",
+   "text": "Ah. That’s more than I can manage, I’m afraid.",
+   "ssml": "<speak>Ah. That’s more than I can manage, I’m afraid.</speak>",
+   "elevenLabsText": "Ah. That’s more than I can manage, I’m afraid.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 3.9
+  },
+  {
+   "sequence": 34,
+   "segmentId": "test-001.p1.l34",
+   "speakerId": "Adviser",
+   "text": "Then there’s a room in a shared flat on Wharf Street. It used to be a hundred and twenty pounds, but that was without bills. It’s now a hundred and thirty-five a week, with heating, water and internet all included.",
+   "ssml": "<speak>Then there’s a room in a shared flat on Wharf Street. It used to be a hundred and twenty pounds, but that was without bills. It’s now a hundred and thirty-five a week, with heating, water and internet all included.</speak>",
+   "elevenLabsText": "Then there’s a room in a shared flat on Wharf Street. It used to be a hundred and twenty pounds, but that was without bills. It’s now a hundred and thirty-five a week, with heating, water and internet all included.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 17.1
+  },
+  {
+   "sequence": 35,
+   "segmentId": "test-001.p1.l35",
+   "speakerId": "Student",
+   "text": "That sounds much better. Is it far from the university?",
+   "ssml": "<speak>That sounds much better. Is it far from the university?</speak>",
+   "elevenLabsText": "That sounds much better. Is it far from the university?",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 4.3
+  },
+  {
+   "sequence": 36,
+   "segmentId": "test-001.p1.l36",
+   "speakerId": "Adviser",
+   "text": "You can get a bus, which takes about five minutes, but most students walk. Allow fifteen minutes.",
+   "ssml": "<speak>You can get a bus, which takes about five minutes, but most students walk. Allow fifteen minutes.</speak>",
+   "elevenLabsText": "You can get a bus, which takes about five minutes, but most students walk. Allow fifteen minutes.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 7.3
+  },
+  {
+   "sequence": 37,
+   "segmentId": "test-001.p1.l37",
+   "speakerId": "Student",
+   "text": "I don’t mind that at all. Do I need to pay anything in advance?",
+   "ssml": "<speak>I don’t mind that at all. Do I need to pay anything in advance?</speak>",
+   "elevenLabsText": "I don’t mind that at all. Do I need to pay anything in advance?",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 6
+  },
+  {
+   "sequence": 38,
+   "segmentId": "test-001.p1.l38",
+   "speakerId": "Adviser",
+   "text": "There’s a deposit, which you get back when you leave, as long as nothing’s damaged.",
+   "ssml": "<speak>There’s a deposit, which you get back when you leave, as long as nothing’s damaged.</speak>",
+   "elevenLabsText": "There’s a deposit, which you get back when you leave, as long as nothing’s damaged.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 6.4
+  },
+  {
+   "sequence": 39,
+   "segmentId": "test-001.p1.l39",
+   "speakerId": "Student",
+   "text": "A friend of mine paid three hundred pounds last year.",
+   "ssml": "<speak>A friend of mine paid three hundred pounds last year.</speak>",
+   "elevenLabsText": "A friend of mine paid three hundred pounds last year.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 4.3
+  },
+  {
+   "sequence": 40,
+   "segmentId": "test-001.p1.l40",
+   "speakerId": "Adviser",
+   "text": "That was for a studio, I expect. For the shared flats it’s two hundred and fifty.",
+   "ssml": "<speak>That was for a studio, I expect. For the shared flats it’s two hundred and fifty.</speak>",
+   "elevenLabsText": "That was for a studio, I expect. For the shared flats it’s two hundred and fifty.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 6.9
+  },
+  {
+   "sequence": 41,
+   "segmentId": "test-001.p1.l41",
+   "speakerId": "Student",
+   "text": "Okay. And who would I be sharing with?",
+   "ssml": "<speak>Okay. And who would I be sharing with?</speak>",
+   "elevenLabsText": "Okay. And who would I be sharing with?",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 3.4
+  },
+  {
+   "sequence": 42,
+   "segmentId": "test-001.p1.l42",
+   "speakerId": "Adviser",
+   "text": "Other first-year students. There are two bathrooms and one large kitchen. There are five bedrooms, so you’d be sharing the kitchen with four others.",
+   "ssml": "<speak>Other first-year students. There are two bathrooms and one large kitchen. There are five bedrooms, so you’d be sharing the kitchen with four others.</speak>",
+   "elevenLabsText": "Other first-year students. There are two bathrooms and one large kitchen. There are five bedrooms, so you’d be sharing the kitchen with four others.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 10.3
+  },
+  {
+   "sequence": 43,
+   "segmentId": "test-001.p1.l43",
+   "speakerId": "Student",
+   "text": "That’s fine. Is there anything I need to bring? I was thinking of packing a duvet and some pans.",
+   "ssml": "<speak>That’s fine. Is there anything I need to bring? I was thinking of packing a duvet and some pans.</speak>",
+   "elevenLabsText": "That’s fine. Is there anything I need to bring? I was thinking of packing a duvet and some pans.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 8.1
+  },
+  {
+   "sequence": 44,
+   "segmentId": "test-001.p1.l44",
+   "speakerId": "Adviser",
+   "text": "You needn’t. Bedding is provided now, and the kitchen is fully equipped. You will need to bring your own towels, though.",
+   "ssml": "<speak>You needn’t. Bedding is provided now, and the kitchen is fully equipped. You will need to bring your own towels, though.</speak>",
+   "elevenLabsText": "You needn’t. Bedding is provided now, and the kitchen is fully equipped. You will need to bring your own towels, though.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 9
+  },
+  {
+   "sequence": 45,
+   "segmentId": "test-001.p1.l45",
+   "speakerId": "Student",
+   "text": "Towels. Right, I’ll remember that.",
+   "ssml": "<speak>Towels. Right, I’ll remember that.</speak>",
+   "elevenLabsText": "Towels. Right, I’ll remember that.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 2.1
+  },
+  {
+   "sequence": 46,
+   "segmentId": "test-001.p1.l46",
+   "speakerId": "Adviser",
+   "text": "Would you like me to reserve the Wharf Street room for you?",
+   "ssml": "<speak>Would you like me to reserve the Wharf Street room for you?</speak>",
+   "elevenLabsText": "Would you like me to reserve the Wharf Street room for you?",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 5.1
+  },
+  {
+   "sequence": 47,
+   "segmentId": "test-001.p1.l47",
+   "speakerId": "Student",
+   "text": "Yes, definitely.",
+   "ssml": "<speak>Yes, definitely.</speak>",
+   "elevenLabsText": "Yes, definitely.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 0.9
+  },
+  {
+   "sequence": 48,
+   "segmentId": "test-001.p1.l48",
+   "speakerId": "Adviser",
+   "text": "Wonderful. I’ll send the confirmation to you this afternoon, and you’ll have three days to pay the deposit.",
+   "ssml": "<speak>Wonderful. I’ll send the confirmation to you this afternoon, and you’ll have three days to pay the deposit.</speak>",
+   "elevenLabsText": "Wonderful. I’ll send the confirmation to you this afternoon, and you’ll have three days to pay the deposit.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 7.7
+  },
+  {
+   "sequence": 49,
+   "segmentId": "test-001.p1.l49",
+   "speakerId": "Student",
+   "text": "Thanks very much for your help.",
+   "ssml": "<speak>Thanks very much for your help.</speak>",
+   "elevenLabsText": "Thanks very much for your help.",
+   "pauseAfterMs": 3000,
+   "expectedSeconds": 2.6
+  },
+  {
+   "sequence": 50,
+   "segmentId": "test-001.p1.l50",
+   "speakerId": "Narrator",
+   "text": "That is the end of Part 1. You now have half a minute to check your answers.",
+   "ssml": "<speak>That is the end of Part 1. You now have half a minute to check your answers.</speak>",
+   "elevenLabsText": "That is the end of Part 1. You now have half a minute to check your answers.",
+   "pauseAfterMs": 30000,
+   "expectedSeconds": 7.3
+  }
+ ]
+}

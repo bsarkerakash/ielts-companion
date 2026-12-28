@@ -1,0 +1,570 @@
+{
+ "testId": "test-001",
+ "partId": "test-001.part-3",
+ "status": "not_generated",
+ "outputFile": "assets/audio/listening/test-001/part-3.mp3",
+ "accent": "en-GB",
+ "assumedWordsPerMinute": 140,
+ "assembly": "Synthesise each segment with one voice, then join in sequence, adding pauseAfterMs of silence in the audio editor.",
+ "expectedDurationSeconds": 451,
+ "voices": {
+  "Narrator": {
+   "googleCloud": {
+    "languageCode": "en-GB",
+    "voice": "en-GB-Neural2-D",
+    "audioEncoding": "MP3",
+    "input": "ssml"
+   },
+   "gemini": {
+    "model": "gemini-3.8-flash-tts",
+    "voice": "Charon",
+    "style": "Neutral British exam announcer, clear and unhurried"
+   },
+   "elevenLabs": {
+    "modelId": "eleven_multilingual_v2",
+    "voiceId": null,
+    "voiceBrief": "British male, neutral exam announcer",
+    "input": "ssml-breaks"
+   }
+  },
+  "Tutor": {
+   "googleCloud": {
+    "languageCode": "en-GB",
+    "voice": "en-GB-Neural2-F",
+    "audioEncoding": "MP3",
+    "input": "ssml"
+   },
+   "gemini": {
+    "model": "gemini-3.8-flash-tts",
+    "voice": "Leda",
+    "style": "British university tutor, measured and encouraging"
+   },
+   "elevenLabs": {
+    "modelId": "eleven_multilingual_v2",
+    "voiceId": null,
+    "voiceBrief": "British female, about 50, academic",
+    "input": "ssml-breaks"
+   }
+  },
+  "Marcus": {
+   "googleCloud": {
+    "languageCode": "en-GB",
+    "voice": "en-GB-Wavenet-D",
+    "audioEncoding": "MP3",
+    "input": "ssml"
+   },
+   "gemini": {
+    "model": "gemini-3.8-flash-tts",
+    "voice": "Orus",
+    "style": "British undergraduate, sceptical at first, audibly concedes"
+   },
+   "elevenLabs": {
+    "modelId": "eleven_multilingual_v2",
+    "voiceId": null,
+    "voiceBrief": "British male, about 21, deeper than the Part 1 student",
+    "input": "ssml-breaks"
+   }
+  },
+  "Priya": {
+   "googleCloud": {
+    "languageCode": "en-GB",
+    "voice": "en-GB-Neural2-C",
+    "audioEncoding": "MP3",
+    "input": "ssml"
+   },
+   "gemini": {
+    "model": "gemini-3.8-flash-tts",
+    "voice": "Aoede",
+    "style": "British undergraduate, quick and engaged, sounds her doubts"
+   },
+   "elevenLabs": {
+    "modelId": "eleven_multilingual_v2",
+    "voiceId": null,
+    "voiceBrief": "British female, about 20, lively",
+    "input": "ssml-breaks"
+   }
+  }
+ },
+ "segments": [
+  {
+   "sequence": 1,
+   "segmentId": "test-001.p3.l01",
+   "speakerId": "Narrator",
+   "text": "Part 3. You will hear two students, Priya and Marcus, discussing a research project with their tutor. First, you have some time to look at questions 21 to 25.",
+   "ssml": "<speak>Part 3. You will hear two students, Priya and Marcus, discussing a research project with their tutor. First, you have some time to look at questions 21 to 25.</speak>",
+   "elevenLabsText": "Part 3. You will hear two students, Priya and Marcus, discussing a research project with their tutor. First, you have some time to look at questions 21 to 25.",
+   "pauseAfterMs": 30000,
+   "expectedSeconds": 12.4
+  },
+  {
+   "sequence": 2,
+   "segmentId": "test-001.p3.l02",
+   "speakerId": "Narrator",
+   "text": "Now listen carefully and answer questions 21 to 25.",
+   "ssml": "<speak>Now listen carefully and answer questions 21 to 25.</speak>",
+   "elevenLabsText": "Now listen carefully and answer questions 21 to 25.",
+   "pauseAfterMs": 2000,
+   "expectedSeconds": 3.9
+  },
+  {
+   "sequence": 3,
+   "segmentId": "test-001.p3.l03",
+   "speakerId": "Tutor",
+   "text": "Come in, both of you. I’ve read your outline on food waste in student halls. Before we go further, tell me how you arrived at that subject.",
+   "ssml": "<speak>Come in, both of you. I’ve read your outline on food waste in student halls. Before we go further, tell me how you arrived at that subject.</speak>",
+   "elevenLabsText": "Come in, both of you. I’ve read your outline on food waste in student halls. Before we go further, tell me how you arrived at that subject.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 11.6
+  },
+  {
+   "sequence": 4,
+   "segmentId": "test-001.p3.l04",
+   "speakerId": "Marcus",
+   "text": "I assumed you’d suggest something on transport, to be honest, and we’d just go along with it.",
+   "ssml": "<speak>I assumed you’d suggest something on transport, to be honest, and we’d just go along with it.</speak>",
+   "elevenLabsText": "I assumed you’d suggest something on transport, to be honest, and we’d just go along with it.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 7.3
+  },
+  {
+   "sequence": 5,
+   "segmentId": "test-001.p3.l05",
+   "speakerId": "Priya",
+   "text": "We nearly did. But every Sunday night the bins in my own hall kitchen were overflowing with perfectly good food, and I kept wondering why. That’s really where it started.",
+   "ssml": "<speak>We nearly did. But every Sunday night the bins in my own hall kitchen were overflowing with perfectly good food, and I kept wondering why. That’s really where it started.</speak>",
+   "elevenLabsText": "We nearly did. But every Sunday night the bins in my own hall kitchen were overflowing with perfectly good food, and I kept wondering why. That’s really where it started.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 12.9
+  },
+  {
+   "sequence": 6,
+   "segmentId": "test-001.p3.l06",
+   "speakerId": "Marcus",
+   "text": "And it turned out not much has been published about student halls in particular, which worried me at first.",
+   "ssml": "<speak>And it turned out not much has been published about student halls in particular, which worried me at first.</speak>",
+   "elevenLabsText": "And it turned out not much has been published about student halls in particular, which worried me at first.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 8.1
+  },
+  {
+   "sequence": 7,
+   "segmentId": "test-001.p3.l07",
+   "speakerId": "Tutor",
+   "text": "Gaps in published work can be a good thing, provided you keep your aims narrow. You have one term, remember, and it’s far better to answer a small question properly than to half answer a large one.",
+   "ssml": "<speak>Gaps in published work can be a good thing, provided you keep your aims narrow. You have one term, remember, and it’s far better to answer a small question properly than to half answer a large one.</speak>",
+   "elevenLabsText": "Gaps in published work can be a good thing, provided you keep your aims narrow. You have one term, remember, and it’s far better to answer a small question properly than to half answer a large one.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 15.9
+  },
+  {
+   "sequence": 8,
+   "segmentId": "test-001.p3.l08",
+   "speakerId": "Priya",
+   "text": "That’s what we thought. We’ve already crossed out two of our original aims.",
+   "ssml": "<speak>That’s what we thought. We’ve already crossed out two of our original aims.</speak>",
+   "elevenLabsText": "That’s what we thought. We’ve already crossed out two of our original aims.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 5.6
+  },
+  {
+   "sequence": 9,
+   "segmentId": "test-001.p3.l09",
+   "speakerId": "Tutor",
+   "text": "It needn’t. Now, you ran a small pilot survey. How did that go?",
+   "ssml": "<speak>It needn’t. Now, you ran a small pilot survey. How did that go?</speak>",
+   "elevenLabsText": "It needn’t. Now, you ran a small pilot survey. How did that go?",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 5.6
+  },
+  {
+   "sequence": 10,
+   "segmentId": "test-001.p3.l10",
+   "speakerId": "Priya",
+   "text": "Better than I expected. Thirty-two people replied, which is plenty for a trial.",
+   "ssml": "<speak>Better than I expected. Thirty-two people replied, which is plenty for a trial.</speak>",
+   "elevenLabsText": "Better than I expected. Thirty-two people replied, which is plenty for a trial.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 5.6
+  },
+  {
+   "sequence": 11,
+   "segmentId": "test-001.p3.l11",
+   "speakerId": "Marcus",
+   "text": "I wasn’t bothered about the numbers either. And I’d thought our wording might be pushing people towards certain answers, but when we checked, it seemed quite neutral.",
+   "ssml": "<speak>I wasn’t bothered about the numbers either. And I’d thought our wording might be pushing people towards certain answers, but when we checked, it seemed quite neutral.</speak>",
+   "elevenLabsText": "I wasn’t bothered about the numbers either. And I’d thought our wording might be pushing people towards certain answers, but when we checked, it seemed quite neutral.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 11.6
+  },
+  {
+   "sequence": 12,
+   "segmentId": "test-001.p3.l12",
+   "speakerId": "Priya",
+   "text": "The trouble was what people told us. Most claimed they threw away hardly anything.",
+   "ssml": "<speak>The trouble was what people told us. Most claimed they threw away hardly anything.</speak>",
+   "elevenLabsText": "The trouble was what people told us. Most claimed they threw away hardly anything.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 6
+  },
+  {
+   "sequence": 13,
+   "segmentId": "test-001.p3.l13",
+   "speakerId": "Marcus",
+   "text": "Which can’t be true. I’ve seen those bins. People simply don’t realise how much they waste.",
+   "ssml": "<speak>Which can’t be true. I’ve seen those bins. People simply don’t realise how much they waste.</speak>",
+   "elevenLabsText": "Which can’t be true. I’ve seen those bins. People simply don’t realise how much they waste.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 6.9
+  },
+  {
+   "sequence": 14,
+   "segmentId": "test-001.p3.l14",
+   "speakerId": "Tutor",
+   "text": "So how will you measure it in the main study?",
+   "ssml": "<speak>So how will you measure it in the main study?</speak>",
+   "elevenLabsText": "So how will you measure it in the main study?",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 4.3
+  },
+  {
+   "sequence": 15,
+   "segmentId": "test-001.p3.l15",
+   "speakerId": "Marcus",
+   "text": "I’m keen on diaries. Each person writes down what they throw out, every day, for a week.",
+   "ssml": "<speak>I’m keen on diaries. Each person writes down what they throw out, every day, for a week.</speak>",
+   "elevenLabsText": "I’m keen on diaries. Each person writes down what they throw out, every day, for a week.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 7.3
+  },
+  {
+   "sequence": 16,
+   "segmentId": "test-001.p3.l16",
+   "speakerId": "Priya",
+   "text": "But that’s the same problem again, isn’t it? We’d be relying on their own judgement. I’d rather weigh the kitchen bins.",
+   "ssml": "<speak>But that’s the same problem again, isn’t it? We’d be relying on their own judgement. I’d rather weigh the kitchen bins.</speak>",
+   "elevenLabsText": "But that’s the same problem again, isn’t it? We’d be relying on their own judgement. I’d rather weigh the kitchen bins.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 9
+  },
+  {
+   "sequence": 17,
+   "segmentId": "test-001.p3.l17",
+   "speakerId": "Marcus",
+   "text": "Weighing is messy. What about asking them to send photographs?",
+   "ssml": "<speak>Weighing is messy. What about asking them to send photographs?</speak>",
+   "elevenLabsText": "Weighing is messy. What about asking them to send photographs?",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 4.3
+  },
+  {
+   "sequence": 18,
+   "segmentId": "test-001.p3.l18",
+   "speakerId": "Priya",
+   "text": "You can’t tell quantity from a photo.",
+   "ssml": "<speak>You can’t tell quantity from a photo.</speak>",
+   "elevenLabsText": "You can’t tell quantity from a photo.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 3
+  },
+  {
+   "sequence": 19,
+   "segmentId": "test-001.p3.l19",
+   "speakerId": "Marcus",
+   "text": "No, I suppose not. All right, you’ve convinced me. We’ll put the bins on the scales, mess and all.",
+   "ssml": "<speak>No, I suppose not. All right, you’ve convinced me. We’ll put the bins on the scales, mess and all.</speak>",
+   "elevenLabsText": "No, I suppose not. All right, you’ve convinced me. We’ll put the bins on the scales, mess and all.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 8.1
+  },
+  {
+   "sequence": 20,
+   "segmentId": "test-001.p3.l20",
+   "speakerId": "Tutor",
+   "text": "Good. You’ll need permission from residents, but your consent form looks sound, and eight weeks is ample time. What does concern me is that you’re only looking at one building. A single hall may have habits that no other hall shares.",
+   "ssml": "<speak>Good. You’ll need permission from residents, but your consent form looks sound, and eight weeks is ample time. What does concern me is that you’re only looking at one building. A single hall may have habits that no other hall shares.</speak>",
+   "elevenLabsText": "Good. You’ll need permission from residents, but your consent form looks sound, and eight weeks is ample time. What does concern me is that you’re only looking at one building. A single hall may have habits that no other hall shares.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 17.6
+  },
+  {
+   "sequence": 21,
+   "segmentId": "test-001.p3.l21",
+   "speakerId": "Priya",
+   "text": "Could we add the hall on Mill Lane?",
+   "ssml": "<speak>Could we add the hall on Mill Lane?</speak>",
+   "elevenLabsText": "Could we add the hall on Mill Lane?",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 3.4
+  },
+  {
+   "sequence": 22,
+   "segmentId": "test-001.p3.l22",
+   "speakerId": "Tutor",
+   "text": "I’d strongly advise it. And what did you find in your reading?",
+   "ssml": "<speak>I’d strongly advise it. And what did you find in your reading?</speak>",
+   "elevenLabsText": "I’d strongly advise it. And what did you find in your reading?",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 5.1
+  },
+  {
+   "sequence": 23,
+   "segmentId": "test-001.p3.l23",
+   "speakerId": "Marcus",
+   "text": "There were studies showing that smaller plates reduce waste, which is what I’d expected.",
+   "ssml": "<speak>There were studies showing that smaller plates reduce waste, which is what I’d expected.</speak>",
+   "elevenLabsText": "There were studies showing that smaller plates reduce waste, which is what I’d expected.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 6
+  },
+  {
+   "sequence": 24,
+   "segmentId": "test-001.p3.l24",
+   "speakerId": "Priya",
+   "text": "And others where telling people the cost of wasted food made a real difference. No surprise there.",
+   "ssml": "<speak>And others where telling people the cost of wasted food made a real difference. No surprise there.</speak>",
+   "elevenLabsText": "And others where telling people the cost of wasted food made a real difference. No surprise there.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 7.3
+  },
+  {
+   "sequence": 25,
+   "segmentId": "test-001.p3.l25",
+   "speakerId": "Marcus",
+   "text": "The thing neither of us saw coming was the posters. They work well for about a fortnight, and then people stop noticing them and waste goes straight back up.",
+   "ssml": "<speak>The thing neither of us saw coming was the posters. They work well for about a fortnight, and then people stop noticing them and waste goes straight back up.</speak>",
+   "elevenLabsText": "The thing neither of us saw coming was the posters. They work well for about a fortnight, and then people stop noticing them and waste goes straight back up.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 12.4
+  },
+  {
+   "sequence": 26,
+   "segmentId": "test-001.p3.l26",
+   "speakerId": "Priya",
+   "text": "Yes, I really didn’t expect the effect to vanish so fast.",
+   "ssml": "<speak>Yes, I really didn’t expect the effect to vanish so fast.</speak>",
+   "elevenLabsText": "Yes, I really didn’t expect the effect to vanish so fast.",
+   "pauseAfterMs": 3000,
+   "expectedSeconds": 4.7
+  },
+  {
+   "sequence": 27,
+   "segmentId": "test-001.p3.l27",
+   "speakerId": "Narrator",
+   "text": "Before you hear the rest of the discussion, you have some time to look at questions 26 to 30.",
+   "ssml": "<speak>Before you hear the rest of the discussion, you have some time to look at questions 26 to 30.</speak>",
+   "elevenLabsText": "Before you hear the rest of the discussion, you have some time to look at questions 26 to 30.",
+   "pauseAfterMs": 30000,
+   "expectedSeconds": 8.1
+  },
+  {
+   "sequence": 28,
+   "segmentId": "test-001.p3.l28",
+   "speakerId": "Narrator",
+   "text": "Now listen and answer questions 26 to 30.",
+   "ssml": "<speak>Now listen and answer questions 26 to 30.</speak>",
+   "elevenLabsText": "Now listen and answer questions 26 to 30.",
+   "pauseAfterMs": 2000,
+   "expectedSeconds": 3.4
+  },
+  {
+   "sequence": 29,
+   "segmentId": "test-001.p3.l29",
+   "speakerId": "Tutor",
+   "text": "Let’s sort out who’s doing what. The literature review first.",
+   "ssml": "<speak>Let’s sort out who’s doing what. The literature review first.</speak>",
+   "elevenLabsText": "Let’s sort out who’s doing what. The literature review first.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 4.3
+  },
+  {
+   "sequence": 30,
+   "segmentId": "test-001.p3.l30",
+   "speakerId": "Marcus",
+   "text": "I did offer to write that.",
+   "ssml": "<speak>I did offer to write that.</speak>",
+   "elevenLabsText": "I did offer to write that.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 2.6
+  },
+  {
+   "sequence": 31,
+   "segmentId": "test-001.p3.l31",
+   "speakerId": "Priya",
+   "text": "You did, but I’ve already got notes on nearly every article, so it makes sense for me to write it up.",
+   "ssml": "<speak>You did, but I’ve already got notes on nearly every article, so it makes sense for me to write it up.</speak>",
+   "elevenLabsText": "You did, but I’ve already got notes on nearly every article, so it makes sense for me to write it up.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 9
+  },
+  {
+   "sequence": 32,
+   "segmentId": "test-001.p3.l32",
+   "speakerId": "Marcus",
+   "text": "Fine by me.",
+   "ssml": "<speak>Fine by me.</speak>",
+   "elevenLabsText": "Fine by me.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 1.3
+  },
+  {
+   "sequence": 33,
+   "segmentId": "test-001.p3.l33",
+   "speakerId": "Tutor",
+   "text": "And the questionnaire for the main study?",
+   "ssml": "<speak>And the questionnaire for the main study?</speak>",
+   "elevenLabsText": "And the questionnaire for the main study?",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 3
+  },
+  {
+   "sequence": 34,
+   "segmentId": "test-001.p3.l34",
+   "speakerId": "Priya",
+   "text": "I drafted the pilot version.",
+   "ssml": "<speak>I drafted the pilot version.</speak>",
+   "elevenLabsText": "I drafted the pilot version.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 2.1
+  },
+  {
+   "sequence": 35,
+   "segmentId": "test-001.p3.l35",
+   "speakerId": "Marcus",
+   "text": "So it’s my turn. I’ll redesign it, and you can concentrate on your reading.",
+   "ssml": "<speak>So it’s my turn. I’ll redesign it, and you can concentrate on your reading.</speak>",
+   "elevenLabsText": "So it’s my turn. I’ll redesign it, and you can concentrate on your reading.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 6
+  },
+  {
+   "sequence": 36,
+   "segmentId": "test-001.p3.l36",
+   "speakerId": "Tutor",
+   "text": "What about the weighing? It has to happen every evening.",
+   "ssml": "<speak>What about the weighing? It has to happen every evening.</speak>",
+   "elevenLabsText": "What about the weighing? It has to happen every evening.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 4.3
+  },
+  {
+   "sequence": 37,
+   "segmentId": "test-001.p3.l37",
+   "speakerId": "Priya",
+   "text": "I thought Marcus could take that on, as he lives nearer.",
+   "ssml": "<speak>I thought Marcus could take that on, as he lives nearer.</speak>",
+   "elevenLabsText": "I thought Marcus could take that on, as he lives nearer.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 4.7
+  },
+  {
+   "sequence": 38,
+   "segmentId": "test-001.p3.l38",
+   "speakerId": "Marcus",
+   "text": "Not on my own, I can’t. I have lab sessions on two evenings. Let’s split the week between us, so we each do our share.",
+   "ssml": "<speak>Not on my own, I can’t. I have lab sessions on two evenings. Let’s split the week between us, so we each do our share.</speak>",
+   "elevenLabsText": "Not on my own, I can’t. I have lab sessions on two evenings. Let’s split the week between us, so we each do our share.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 10.7
+  },
+  {
+   "sequence": 39,
+   "segmentId": "test-001.p3.l39",
+   "speakerId": "Priya",
+   "text": "Agreed.",
+   "ssml": "<speak>Agreed.</speak>",
+   "elevenLabsText": "Agreed.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 0.4
+  },
+  {
+   "sequence": 40,
+   "segmentId": "test-001.p3.l40",
+   "speakerId": "Tutor",
+   "text": "Your outline also mentions interviews. Who’ll type those up?",
+   "ssml": "<speak>Your outline also mentions interviews. Who’ll type those up?</speak>",
+   "elevenLabsText": "Your outline also mentions interviews. Who’ll type those up?",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 3.9
+  },
+  {
+   "sequence": 41,
+   "segmentId": "test-001.p3.l41",
+   "speakerId": "Marcus",
+   "text": "I was hoping Priya would.",
+   "ssml": "<speak>I was hoping Priya would.</speak>",
+   "elevenLabsText": "I was hoping Priya would.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 2.1
+  },
+  {
+   "sequence": 42,
+   "segmentId": "test-001.p3.l42",
+   "speakerId": "Priya",
+   "text": "Actually, with two halls to cover now, I don’t think we can fit interviews in at all.",
+   "ssml": "<speak>Actually, with two halls to cover now, I don’t think we can fit interviews in at all.</speak>",
+   "elevenLabsText": "Actually, with two halls to cover now, I don’t think we can fit interviews in at all.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 7.3
+  },
+  {
+   "sequence": 43,
+   "segmentId": "test-001.p3.l43",
+   "speakerId": "Tutor",
+   "text": "I’d agree. Leave them out, and there’ll be nothing to type. Finally, there’s the presentation in March.",
+   "ssml": "<speak>I’d agree. Leave them out, and there’ll be nothing to type. Finally, there’s the presentation in March.</speak>",
+   "elevenLabsText": "I’d agree. Leave them out, and there’ll be nothing to type. Finally, there’s the presentation in March.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 7.3
+  },
+  {
+   "sequence": 44,
+   "segmentId": "test-001.p3.l44",
+   "speakerId": "Priya",
+   "text": "I don’t mind speaking, but I’m hopeless at making slides.",
+   "ssml": "<speak>I don’t mind speaking, but I’m hopeless at making slides.</speak>",
+   "elevenLabsText": "I don’t mind speaking, but I’m hopeless at making slides.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 4.3
+  },
+  {
+   "sequence": 45,
+   "segmentId": "test-001.p3.l45",
+   "speakerId": "Marcus",
+   "text": "I enjoy that, so leave the slides to me. We’ll both do the talking.",
+   "ssml": "<speak>I enjoy that, so leave the slides to me. We’ll both do the talking.</speak>",
+   "elevenLabsText": "I enjoy that, so leave the slides to me. We’ll both do the talking.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 6
+  },
+  {
+   "sequence": 46,
+   "segmentId": "test-001.p3.l46",
+   "speakerId": "Tutor",
+   "text": "Do practise it with a friend from another course. If they can follow your argument without any background knowledge, you’ll know it’s clear enough.",
+   "ssml": "<speak>Do practise it with a friend from another course. If they can follow your argument without any background knowledge, you’ll know it’s clear enough.</speak>",
+   "elevenLabsText": "Do practise it with a friend from another course. If they can follow your argument without any background knowledge, you’ll know it’s clear enough.",
+   "pauseAfterMs": 600,
+   "expectedSeconds": 10.3
+  },
+  {
+   "sequence": 47,
+   "segmentId": "test-001.p3.l47",
+   "speakerId": "Tutor",
+   "text": "Excellent. Send me a revised plan by Friday, including a short paragraph explaining how you’ll select your second group of residents, and we’ll meet again after that.",
+   "ssml": "<speak>Excellent. Send me a revised plan by Friday, including a short paragraph explaining how you’ll select your second group of residents, and we’ll meet again after that.</speak>",
+   "elevenLabsText": "Excellent. Send me a revised plan by Friday, including a short paragraph explaining how you’ll select your second group of residents, and we’ll meet again after that.",
+   "pauseAfterMs": 3000,
+   "expectedSeconds": 11.6
+  },
+  {
+   "sequence": 48,
+   "segmentId": "test-001.p3.l48",
+   "speakerId": "Narrator",
+   "text": "That is the end of Part 3. You now have half a minute to check your answers.",
+   "ssml": "<speak>That is the end of Part 3. You now have half a minute to check your answers.</speak>",
+   "elevenLabsText": "That is the end of Part 3. You now have half a minute to check your answers.",
+   "pauseAfterMs": 30000,
+   "expectedSeconds": 7.3
+  }
+ ]
+}
