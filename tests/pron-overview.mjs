@@ -39,7 +39,7 @@ test('navigation: Pronunciation links to Speaking and Study Planner; Speaking hu
 });
 test('scope: IndexedDB layer unchanged (v1, same 11 stores); Pronunciation never touches db.js; its only saved keys are small localStorage keys outside backup', () => {
   const db = src('js/db.js'); assert.match(db, /VERSION=1/); assert.match(db, /STORES=\['profile','kv','attempts','sessions','mistakes','vocab','writing','speaking','evaluations','plans','notes'\]/);
-  const pron = readdirSync(new URL('../js/', import.meta.url)).filter(f => /^pron/.test(f)).concat(['pronunciation.js']);
+  const pron = readdirSync(new URL('../js/', import.meta.url)).filter(f => /^pron.*\.js$/.test(f)).concat(['pronunciation.js']);
   const keys = new Set();
   for (const f of pron) { const c = code('js/' + f); assert.doesNotMatch(c, /indexedDB|from '\.\/db\.js'|from '\.\.\/db\.js'|sessionStorage|XMLHttpRequest/, f);
     // No network: the only fetch allowed is reading the app's own bundled clip (a relative `path` or the injected test fetch) in pron-audio.js.

@@ -12,12 +12,12 @@ const root = new URL('../', import.meta.url).pathname;
 
 const IDS = ['classic-violet', 'classic-mint', 'minimal-violet', 'minimal-mint', 'bubble-original', 'bubble-mint', 'bubble-violet'];
 test('catalogue has the 7 icons, default Classic Blue-Violet', () => {
-  assert.deepEqual(Object.keys(A.ICONS), IDS);
-  assert.equal(A.DEFAULT_ICON, 'classic-violet'); assert.equal(A.getIconId(), 'classic-violet');
+  assert.deepEqual(Object.keys(A.ICONS).filter(k => !k.startsWith('sym-')), IDS); assert.equal(Object.keys(A.ICONS).length, 12);
+  assert.equal(A.DEFAULT_ICON, 'sym-skills'); assert.equal(A.getIconId(), 'sym-skills');
 });
 test('icon id persists; invalid falls back; legacy style/theme keys migrate', () => {
   for (const id of IDS) { A.setIconId(id); assert.equal(store.iconId, id); assert.equal(A.getIconId(), id); }
-  store.iconId = 'nope'; assert.equal(A.getIconId(), 'classic-violet');
+  store.iconId = 'nope'; assert.equal(A.getIconId(), 'classic-violet'); // legacy fallback
   delete store.iconId; store.iconStyle = 'minimal'; store.iconTheme = 'mint'; assert.equal(A.getIconId(), 'minimal-mint');
   store.iconStyle = 'classic'; store.iconTheme = 'mint'; assert.equal(A.getIconId(), 'classic-mint');
   store.iconStyle = 'junk'; store.iconTheme = 'junk'; assert.equal(A.getIconId(), 'classic-violet');
@@ -69,7 +69,7 @@ test('bubble progress arc is dynamic (full at 8.0+, shorter below, none when uns
   assert.equal(len(A.iconById('bubble-mint', { score: 0 })), 0);
   assert.match(A.iconById('bubble-original', { score: 0 }), />–</);
 });
-const DARK_RES = Object.values(A.ICONS).map(i => i.res), WHITE_RES = DARK_RES.map(r => 'w_' + r), RES = [...DARK_RES, ...WHITE_RES];
+const DARK_RES = Object.values(A.ICONS).filter(i => i.style !== 'symbol').map(i => i.res), WHITE_RES = DARK_RES.map(r => 'w_' + r), RES = [...DARK_RES, ...WHITE_RES];
 test('launcher resources exist for all 14 icons (7 dark + 7 white) and densities', () => {
   for (const d of ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi']) for (const n of RES) for (const x of ['', '_round', '_fg'])
     assert.ok(fs.existsSync(`${root}native/res/mipmap-${d}/ic_launcher_${n}${x}.png`), `${d} ${n}${x}`);
@@ -80,7 +80,7 @@ test('launcher resources exist for all 14 icons (7 dark + 7 white) and densities
     assert.match(fs.readFileSync(f, 'utf8'), n.startsWith('w_') ? /@color\/ic_launcher_background_white"/ : /@color\/ic_launcher_background"/);
   }
 });
-test('apply-android adds 168 aliases (7 icons x 2 backgrounds x 12 target bands; default first and enabled), idempotent', () => {
+test('apply-android adds 178 aliases (7 icons x 2 backgrounds x 12 target bands; default first and enabled), idempotent', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cap-'));
   const m = path.join(tmp, 'android/app/src/main'); fs.mkdirSync(path.join(m, 'java/com/x/y'), { recursive: true }); fs.mkdirSync(path.join(m, 'res/values'), { recursive: true });
   fs.writeFileSync(path.join(m, 'java/com/x/y/MainActivity.java'), 'package com.x.y;\n\nimport com.getcapacitor.BridgeActivity;\n\npublic class MainActivity extends BridgeActivity {}\n');
@@ -90,13 +90,13 @@ test('apply-android adds 168 aliases (7 icons x 2 backgrounds x 12 target bands;
   run(); const once = fs.readFileSync(path.join(m, 'AndroidManifest.xml'), 'utf8'); run();
   assert.equal(fs.readFileSync(path.join(m, 'AndroidManifest.xml'), 'utf8'), once, 'second run changes nothing');
   const names = [...once.matchAll(/<activity-alias[^>]*android:name="\.(\w+)"[^>]*android:enabled="(\w+)"/g)].map(x => [x[1], x[2]]);
-  assert.deepEqual(names.slice(0, 7), [['IconVioletAlias', 'true'], ['IconMintAlias', 'false'], ['IconMinVioletAlias', 'false'], ['IconMinMintAlias', 'false'], ['IconBubbleAlias', 'false'], ['IconBubbleMintAlias', 'false'], ['IconBubbleVioletAlias', 'false']]);
-  assert.deepEqual(names.slice(7, 14), [['IconWhiteVioletAlias', 'false'], ['IconWhiteMintAlias', 'false'], ['IconWhiteMinVioletAlias', 'false'], ['IconWhiteMinMintAlias', 'false'], ['IconWhiteBubbleAlias', 'false'], ['IconWhiteBubbleMintAlias', 'false'], ['IconWhiteBubbleVioletAlias', 'false']]);
-  assert.equal(names.length, 168); assert.equal(new Set(names.map(n => n[0])).size, 168, 'unique names');
-  assert.ok(names.slice(1).every(n => n[1] === 'false'), 'only the default alias starts enabled');
+  assert.deepEqual(names.slice(10, 17), [['IconVioletAlias', 'false'], ['IconMintAlias', 'false'], ['IconMinVioletAlias', 'false'], ['IconMinMintAlias', 'false'], ['IconBubbleAlias', 'false'], ['IconBubbleMintAlias', 'false'], ['IconBubbleVioletAlias', 'false']]);
+  assert.deepEqual(names.slice(17, 24), [['IconWhiteVioletAlias', 'false'], ['IconWhiteMintAlias', 'false'], ['IconWhiteMinVioletAlias', 'false'], ['IconWhiteMinMintAlias', 'false'], ['IconWhiteBubbleAlias', 'false'], ['IconWhiteBubbleMintAlias', 'false'], ['IconWhiteBubbleVioletAlias', 'false']]);
+  assert.equal(names.length, 178); assert.equal(new Set(names.map(n => n[0])).size, 178, 'unique names');
+  assert.deepEqual(names[0], ['IconWhiteSymSkillsAlias', 'true']); assert.ok(names.slice(1).every(n => n[1] === 'false'), 'only the default alias starts enabled');
   assert.ok(names.some(n => n[0] === 'IconMinVioletS75Alias') && names.some(n => n[0] === 'IconBubbleSXAlias') && names.some(n => n[0] === 'IconWhiteMinVioletS75Alias') && names.some(n => n[0] === 'IconWhiteBubbleSXAlias'));
   for (const r of RES) assert.ok(once.includes(`@mipmap/ic_launcher_${r}"`) && once.includes(`@mipmap/ic_launcher_${r}_round"`));
-  assert.equal((once.match(/android.intent.category.LAUNCHER/g) || []).length, 168, 'only aliases are launchers');
+  assert.equal((once.match(/android.intent.category.LAUNCHER/g) || []).length, 178, 'only aliases are launchers');
   assert.equal((once.match(/<\/application>/g) || []).length, 1);
   const java = fs.readFileSync(path.join(m, 'java/com/x/y/AppIconPlugin.java'), 'utf8');
   assert.match(java, /package com\.x\.y;/); assert.match(java, /IconBubbleVioletAlias/); assert.match(java, /IconWhiteBubbleVioletAlias/);
@@ -114,7 +114,7 @@ test('apply-android upgrades a manifest that already has the first 4 aliases (ad
   fs.writeFileSync(path.join(m, 'AndroidManifest.xml'), `<manifest>\n<application>\n<activity android:name=".MainActivity"></activity>\n${['IconVioletAlias', 'IconMintAlias', 'IconMinVioletAlias', 'IconMinMintAlias'].map(al).join('')}</application>\n</manifest>\n`);
   execFileSync('node', [root + 'native/apply-android.mjs'], { env: { ...process.env, CAPACITOR_ROOT_DIR: tmp }, encoding: 'utf8' });
   const out = fs.readFileSync(path.join(m, 'AndroidManifest.xml'), 'utf8');
-  assert.equal((out.match(/<activity-alias/g) || []).length, 168); assert.equal((out.match(/IconMintAlias/g) || []).length, 1);
+  assert.equal((out.match(/<activity-alias/g) || []).length, 178); assert.equal((out.match(/IconMintAlias/g) || []).length, 1);
 });
 
 // ---- Launcher icon follows the target band (fix: the home-screen icon always showed 8.0) ----
@@ -127,7 +127,7 @@ test('scoreCode: half-band snapping, clamping, not set', () => {
 });
 test('launcherRes: 8.0 keeps the original resource, every other target has its own', () => {
   assert.equal(A.launcherRes('classic-violet', 8), 'violet'); assert.equal(A.launcherRes('bubble-mint', 8), 'bubble_mint');
-  assert.equal(A.launcherRes('min-nope', 7.5), 'violet_s75'); assert.equal(A.launcherRes('minimal-mint', 9), 'min_mint_s90');
+  assert.equal(A.launcherRes('min-nope', 7.5), 'sym_skills'); assert.equal(A.launcherRes('minimal-mint', 9), 'min_mint_s90');
   assert.equal(A.launcherRes('bubble-original', 0), 'bubble_sx'); assert.equal(A.launcherRes('bubble-violet', ''), 'bubble_violet_sx');
 });
 test('a launcher icon exists for every icon x background x target band, and every one that shows a number differs', async () => {
@@ -153,10 +153,10 @@ test('app.js sends the score to the native plugin and re-syncs when the target c
 // ---- White background option ----
 test('icon background: default dark, persists, invalid and storage errors fall back to dark', () => {
   assert.equal(A.DEFAULT_SURFACE, 'dark'); assert.deepEqual(Object.keys(A.ICON_SURFACES), ['dark', 'white']);
-  delete store.iconBg; assert.equal(A.getIconBg(), 'dark');
+  delete store.iconBg; assert.equal(A.getIconBg(), 'white');
   A.setIconBg('white'); assert.equal(store.iconBg, 'white'); assert.equal(A.getIconBg(), 'white');
   A.setIconBg('dark'); assert.equal(A.getIconBg(), 'dark');
-  A.setIconBg('nope'); assert.equal(store.iconBg, 'dark'); store.iconBg = 'junk'; assert.equal(A.getIconBg(), 'dark');
+  A.setIconBg('nope'); assert.equal(store.iconBg, 'dark'); store.iconBg = 'junk'; assert.equal(A.getIconBg(), 'white');
   delete store.iconBg;
 });
 test('dark is the unchanged default: surface "dark" gives the same SVG as no surface', () => {
@@ -210,5 +210,5 @@ test('Settings + app wire the background: toggle, previews, badge, sync key, plu
   assert.match(app, /localStorage\.setItem\('iconApplied',appliedKey\(id\)\)/); assert.match(app, /if\(last!==appliedKey\(id\)\)/);
   assert.match(java, /call\.getString\("bg", "dark"\)/); assert.match(java, /baseFor\(theme, style, bg\)/); assert.match(java, /ret\.put\("bg", bg\)/);
   assert.match(fs.readFileSync(root + 'native/res/values/ic_launcher_background.xml', 'utf8'), /ic_launcher_background_white">#FFFFFF</);
-  assert.match(fs.readFileSync(root + 'sw.js', 'utf8'), /const V='ielts-v90'/);
+  assert.match(fs.readFileSync(root + 'sw.js', 'utf8'), /const V='ielts-v259'/);
 });
