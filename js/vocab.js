@@ -3,6 +3,7 @@ import {canSpeak,speak,getAccent,setAccent} from './speech.js';
 import SEED_ROWS from './vocab-data.js';
 import {phrases} from './phrases.js';
 import {compounds} from './compounds.js';
+import {takeIntent} from './widgets/intent.js';
 import * as Q from './vocab-quiz.js';
 import * as G from './vocab-quiz-store.js';
 import EXP_ROWS from './vocab-data-expanded.js';
@@ -64,7 +65,7 @@ const libSave=v=>{let r;try{r=window.IELTSLibrary?window.IELTSLibrary.saveMateri
 const MAIN=[['word','English word'],['bn','Bengali meaning']],MORE=['ipa','pos','def','ex','exBn','context','syn','ant','coll','family','note','level','band'];
 
 // Refresh keeps the section: the open tab is saved in sessionStorage and restored only after a page reload (not on a normal visit).
-const VIEWKEY='vocab:view',VIEWTABS=['words','upgrades','phrases','compounds','cards','quiz','progress'],VIEWSETS=['all','words','upgrades','phrases'];
+const VIEWKEY='vocab:view',VIEWTABS=['words','upgrades','phrases','compounds','uncountable','cards','quiz','progress'],VIEWSETS=['all','words','upgrades','phrases'];
 let bootView=true; // only the first Vocabulary Bank render after a page load can be a refresh
 const wasReload=()=>{try{return performance.getEntriesByType('navigation')[0]?.type==='reload'}catch{return false}};
 const savedView=()=>{try{const d=JSON.parse(sessionStorage.getItem(VIEWKEY));return d&&VIEWTABS.includes(d.tab)?d:null}catch{return null}};
@@ -81,7 +82,13 @@ export async function vocab(el,start){
   const f={q:'',topic:'',set:'all'};let ps='all',pdata=null,hall=false,tab='words',bucket=null,shown=50,deck=null,at=0,flip=false,quiz=null,bee=false,words=[],accent=getAccent();const open=new Set();
   const qs={src:'words',fmt:'enbn',count:10,weak:false},xf={upgrades:{q:'',topic:'',set:'all'},phrases:{q:'',topic:'',set:'all'}},bank={};
   const pf={all:{q:'',topic:'',set:'all'},upgrades:{q:'',topic:'',set:'all'},phrases:{q:'',topic:'',set:'all'}},mixed=()=>tab==='progress'&&ps!=='words';
-  const alt=()=>tab==='quiz'&&qs.src!=='words',cur=()=>mixed()?pf[ps]:alt()?xf[qs.src]:f;
+  const alt=()=>tab==='quiz'&&qs.src!=='words',cur=()=>tab==='quiz'&&bee?sf[bee==='unc'?'unc':'bee']:mixed()?pf[ps]:alt()?xf[qs.src]:f;
+  // Uncountable and Spelling Bee keep their own search and topic; they report the count, topics and whether a session is running.
+  const sf={unc:{q:'',topic:'',set:'all'},bee:{q:'',topic:'',set:'all'}};
+  const barState=(host,unc)=>({n,topics,busy})=>{if(!host.isConnected)return;const g=cur();
+    $('#vtopic').innerHTML=opts([['','All topics'],...topics.map(t=>[t,t])],g.topic);$('#vset').innerHTML=opts([['all',unc?'All nouns':'All words']],'all');
+    $('#vcount').innerHTML=`<b>${n}</b> ${unc?'noun':'word'}${n===1?'':'s'} in this set`;
+    $('#vset').disabled=true;$('#vset').title=unc?'':'Use Pool / source below';$('#vq').disabled=$('#vtopic').disabled=busy;$('.vclear').hidden=!g.q||busy};
   const qPool=()=>{if(!alt())return pool().filter(v=>!qs.weak||v.status==='difficult'||v.status==='unfamiliar');const b=bank[qs.src],g=cur();return b?b.items.filter(x=>(!g.topic||Q.topicOf(qs.src,x)===g.topic)&&(!qs.weak||b.weak(x))&&(g.set==='all'||b.inSet(x,g.set))&&(!g.q||key([x.phrase,x.meaning,x.commonWord,x.upgradeWord,x.bengali].join(' ')).includes(key(g.q)))):[]};
   // Options of the word-set menu for each source. Phrases store no review dates, so they have no "Due for review".
   const SETS={words:[['all','All words'],['due','Due for review'],['new','New'],['bookmarked','Bookmarked'],['difficult','Difficult'],['unfamiliar','Unfamiliar'],['learned','Known']],
@@ -172,7 +179,7 @@ export async function vocab(el,start){
     if(!dlg.open)dlg.showModal();dlg.querySelector('[data-first]').focus()};
   const body=list=>tab==='cards'?card():tab==='quiz'?question():tab==='progress'?progress():wordsBody(list);
   el.innerHTML=`<div class="vocab"><div class="vhead"><div><h1>Vocabulary Bank</h1><p>${SUBTITLE}</p></div></div>
-    <div class="vtabs" role="group" aria-label="Vocabulary views">${[['words','Words'],['upgrades','Band Upgrades'],['phrases','Phrases & Idioms'],['compounds','Compound Words'],['cards','Flashcards'],['quiz','Quizzes'],['progress','Progress']].map(([k,l])=>`<button data-tab="${k}" aria-pressed="${k===tab}">${l}</button>`).join('')}</div>
+    <div class="vtabs" role="group" aria-label="Vocabulary views">${[['words','Words'],['upgrades','Band Upgrades'],['phrases','Phrases & Idioms'],['compounds','Compound Words'],['uncountable','Uncountable & Zero-Plural'],['cards','Flashcards'],['quiz','Quizzes'],['progress','Progress']].map(([k,l])=>`<button data-tab="${k}" aria-pressed="${k===tab}">${l}</button>`).join('')}</div>
     <div class="vbar"><div class="vsearch">${SVG.search}<input id="vq" type="search" placeholder="Search words, meanings…" aria-label="Search words" autocomplete="off"><button class="vclear" data-a="clear" aria-label="Clear search" hidden>×</button></div>
       <select id="vtopic" aria-label="Topic">${opts([['','All topics'],...TOPICS.map(t=>[t,t])],'')}</select><select id="vset" aria-label="Word set">${opts([['all','All words'],['due','Due for review'],['new','New'],['bookmarked','Bookmarked'],['difficult','Difficult'],['unfamiliar','Unfamiliar'],['learned','Known']],'all')}</select>
       <span class="vcount" id="vcount" aria-live="polite"></span>${canSpeak?`<button class="vaccent" data-a="accent" title="Pronunciation accent" aria-label="Pronunciation accent"></button>`:''}</div>
@@ -182,10 +189,10 @@ export async function vocab(el,start){
   const root=el.querySelector('.vocab'),$=x=>root.querySelector(x),dlg=$('#vdlg');
   const closeMenu=()=>{$('#vmenu').hidden=true;$('[data-a=menu]').setAttribute('aria-expanded','false')};
   const accentLabel=()=>{const b=$('[data-a=accent]');if(b)b.textContent=accent==='en-GB'?'🔊 UK':'🔊 US'};
-  const draw=()=>{liveView={root,tab,ps,src:qs.src};accent=getAccent();const ph=tab==='phrases',up=tab==='upgrades',cw=tab==='compounds';const sb=tab==='quiz'&&bee;$('.vbar').hidden=ph||up||cw||sb;const g=cur(),list=mixed()?mixedRows():tab==='progress'?base():tab==='quiz'?qPool():pool();
-    $('#vq').value=g.q;$('#vtopic').innerHTML=opts([['','All topics'],...(mixed()?mixedTopics():alt()?bank[qs.src]?.topics||[]:wordTopics()).map(t=>[t,t])],g.topic);$('#vset').innerHTML=opts(mixed()?[['all',ps==='all'?'All items':SETS[ps][0][1]]]:SETS[alt()?qs.src:'words'],g.set);if(sb){$('#vbody').innerHTML=`<div class="vpanel vq-setup"><h2>Quizzes</h2><p>Hear a word and type its spelling.</p><div class="vq-seg" role="group" aria-label="Quiz source">${Object.entries(Q.SOURCES).map(([k,l])=>`<button type="button" data-src="${k}" aria-pressed="false">${esc(l)}</button>`).join('')}<button type="button" data-a="bee" aria-pressed="true">Spelling Bee</button></div><div class="sbee"></div></div>`;const host=$('#vbody .sbee');import('./spelling-bee.js').then(m=>m.spellingBee(host,words)).catch(()=>{if(host.isConnected)host.textContent='Spelling Bee could not load. The other quizzes are not affected.'})}else if(cw){$('#vbody').innerHTML='<div></div>';compounds($('#vbody').firstChild)}else if(ph){$('#vbody').innerHTML='<div></div>';phrases($('#vbody').firstChild)}else if(up){$('#vbody').innerHTML='<div></div>';const host=$('#vbody').firstChild;import('./vocab-upgrades.js').then(m=>{if(tab==='upgrades'&&host.isConnected)m.upgrades(host,undefined,{keep:BUKEEP})}).catch(()=>{if(host.isConnected)host.innerHTML='<p class="vbu-note warn" role="status">Band Upgrades could not load. The other tabs are not affected.</p>'})}else $('#vbody').innerHTML=body(list);
+  const draw=()=>{liveView={root,tab,ps,src:qs.src};accent=getAccent();const ph=tab==='phrases',up=tab==='upgrades',cw=tab==='compounds';const sb=tab==='quiz'&&bee;$('.vbar').hidden=ph||up||cw||tab==='uncountable';const g=cur(),list=mixed()?mixedRows():tab==='progress'?base():tab==='quiz'?qPool():pool();
+    $('#vq').value=g.q;$('#vtopic').innerHTML=opts([['','All topics'],...(mixed()?mixedTopics():alt()?bank[qs.src]?.topics||[]:wordTopics()).map(t=>[t,t])],g.topic);$('#vset').innerHTML=opts(mixed()?[['all',ps==='all'?'All items':SETS[ps][0][1]]]:SETS[alt()?qs.src:'words'],g.set);if(sb){const unc=bee==='unc';$('#vbody').innerHTML=`<div class="vpanel vq-setup"><h2>Quizzes</h2><p>${unc?'Questions come from your current search and filters.':'Hear a word and spell it, or pick the correct spelling.'}</p>${Q.sourceTabs(unc?'unc':'bee')}<div class="sbee"></div></div>`;const host=$('#vbody .sbee'),opt={q:g.q,topic:g.topic,onState:barState(host,unc)};(unc?import('./vocab/uncountable-quiz.js').then(m=>{if(host.isConnected)m.uncountableQuiz(host,opt)}):import('./spelling-bee.js?v=262').then(m=>m.spellingBee(host,words,opt))).catch(()=>{if(host.isConnected)host.textContent=unc?'This quiz could not load.':'Spelling Bee could not load. The other quizzes are not affected.'})}else if(tab==='uncountable'){$('#vbody').innerHTML='<div></div>';const host=$('#vbody').firstChild;import('./vocab/uncountable-ui.js').then(m=>{if(host.isConnected)m.uncountable(host)}).catch(()=>{host.textContent='This tab could not load.'})}else if(cw){$('#vbody').innerHTML='<div></div>';compounds($('#vbody').firstChild)}else if(ph){$('#vbody').innerHTML='<div></div>';phrases($('#vbody').firstChild)}else if(up){$('#vbody').innerHTML='<div></div>';const host=$('#vbody').firstChild;import('./vocab-upgrades.js?v=264').then(m=>{if(tab==='upgrades'&&host.isConnected)m.upgrades(host,undefined,{keep:BUKEEP})}).catch(()=>{if(host.isConnected)host.innerHTML='<p class="vbu-note warn" role="status">Band Upgrades could not load. The other tabs are not affected.</p>'})}else $('#vbody').innerHTML=body(list);
     $('#vcount').innerHTML=tab==='words'?`<b>${list.length}</b> of ${words.length} words`:`<b>${list.length}</b> ${mixed()?{all:'items',upgrades:'upgrades',phrases:'phrases'}[ps]:alt()?(qs.src==='phrases'?'phrases':'upgrades'):'words'} in this set`;
-    $('#vact').hidden=tab!=='words';{const vs=$('#vset');vs.disabled=tab==='progress'||!!(quiz&&tab==='quiz');vs.title=tab==='progress'?'Use the cards below instead':''}$('#vq').disabled=$('#vtopic').disabled=!!(quiz&&tab==='quiz');$('.vclear').hidden=!g.q||!!(quiz&&tab==='quiz');accentLabel();
+    $('#vact').hidden=tab!=='words';{const vs=$('#vset');vs.disabled=tab==='progress'||!!(quiz&&tab==='quiz');vs.title=tab==='progress'&&!sb?'Use the cards below instead':''}$('#vq').disabled=$('#vtopic').disabled=!!(quiz&&tab==='quiz');$('.vclear').hidden=!g.q||!!(quiz&&tab==='quiz');accentLabel();
     root.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tab===tab))};
   // Add / edit modal. Main fields first; the rest are in "More details". Saving is unchanged (same fields, same duplicate check).
   const form=v=>{const isNew=v.id==null,topics=wordTopics(),more=MORE.some(k=>v[k]&&k!=='ex');
@@ -202,6 +209,9 @@ export async function vocab(el,start){
   if(tab==='progress')pdata=await Q.progressData(DB);
   if(alt())try{bank[qs.src]=await Q.loadSource(qs.src,DB)}catch{qs.src='words'}
   if(VIEWTABS.includes(start))tab=start;
+  const want=takeIntent(); // a dashboard widget asked for a particular view
+  if(want&&VIEWTABS.includes(want.tab)){tab=want.tab;if(want.bee){tab='quiz';bee=true}if(typeof want.q==='string')f.q=want.q;
+    if(tab==='progress')pdata=await Q.progressData(DB)}
   draw();accentLabel();
   dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
   root.onsubmit=async e=>{e.preventDefault();const fm=e.target.closest('.vform');if(!fm)return;
@@ -218,7 +228,7 @@ export async function vocab(el,start){
       if(!G.saveHistory(z))z.unsaved=true;if(quiz===z&&tab==='quiz'&&(z.ended||!z.list[z.i]))draw()})};
   root.onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='ans')check(e.target.value);if(e.key==='Escape'&&!$('#vmenu').hidden)closeMenu()};
   const away=e=>{if(!el.isConnected)return document.removeEventListener('click',away);if(!e.target.closest('.vmenuwrap'))closeMenu()};document.addEventListener('click',away);
-  root.onclick=async e=>{const b=e.target.closest('button');if(!b||!b.isConnected||b.closest('.phr,.cmpd,.sbee')||(tab==='upgrades'&&!b.closest('.vtabs,.vhead,.vbar')))return;const d=b.dataset,v=words.find(w=>w.id===+(b.closest('[data-id]')?.dataset.id||0));
+  root.onclick=async e=>{const b=e.target.closest('button');if(!b||!b.isConnected||b.closest('.phr,.cmpd,.sbee,.unc')||(tab==='upgrades'&&!b.closest('.vtabs,.vhead,.vbar')))return;const d=b.dataset,v=words.find(w=>w.id===+(b.closest('[data-id]')?.dataset.id||0));
     if(d.ps){ps=d.ps;hall=false;bucket=null;await load();pdata=await Q.progressData(DB);draw();root.querySelector('[data-ps="'+ps+'"]')?.focus();return}
     if(b.hasAttribute('data-hall')){hall=true;return draw()}
     if(d.hr){await saving;const h=G.readHistory().list.find(x=>x.sid===d.hr);if(!h)return;
@@ -227,6 +237,7 @@ export async function vocab(el,start){
       qs.src=h.src;quiz=z;tab='quiz';return draw()}
     if(d.tab){tab=d.tab;await load();if(tab==='progress')pdata=await Q.progressData(DB);if(alt())try{bank[qs.src]=await Q.loadSource(qs.src,DB)}catch{qs.src='words'}return draw()}
     if(d.b){bucket=bucket===d.b?null:d.b;shown=50;draw();root.querySelector('[data-b="'+d.b+'"]')?.focus();return}
+    if(d.a==='unq'){bee='unc';quiz=null;return draw()}
     if(d.a==='bee'){bee=true;quiz=null;return draw()}
     if(d.src){bee=false;qs.src=d.src;quiz=null;draw();if(d.src!=='words'){try{bank[d.src]=await Q.loadSource(d.src,DB)}catch{toast('That quiz source could not load.','err');qs.src='words'}draw()}root.querySelector('[data-src="'+qs.src+'"]')?.focus();return}
     if(d.c!=null)return check(quiz.list[quiz.i].choices[d.c]);

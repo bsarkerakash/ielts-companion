@@ -59,7 +59,7 @@ const spellRow=h=>`<li><b>Spelling Bee</b> · ${esc(h.pool)} · ${esc(h.difficul
 export function historyView(){
   const {list,problem}=readHistory(),bee=readSpelling();
   return `<details class="vq-hist"><summary>Quiz history (${list.length+bee.length})</summary>${bee.length?`<ul>${bee.map(spellRow).join('')}</ul>`:''}${problem?'<p role="status">Some saved history could not be read. Your words and progress are not affected.</p>':''}${list.length?`<ul>${list.map(h=>{const w=Array.isArray(h.wrong)?h.wrong.filter(Boolean):[];
-    return `<li><b>${esc(SOURCES[h.src]||'Quiz')}</b> · ${esc(h.label)}${h.retry?' (retry)':''}<br><small>${esc(new Date(h.at).toLocaleString())} · ${h.correct}/${h.answered} correct · ${h.answered}/${h.total} answered</small>${w.length?`<details><summary>${w.length} incorrect</summary>${w.map(x=>`<p>${esc(x.text)}<br><small>You: ${esc(x.given)} · Answer: ${esc(x.ans)}</small></p>`).join('')}</details>`:''}</li>`}).join('')}</ul>`:bee.length?'':'<p>No quizzes saved yet.</p>'}</details>`
+    return `<li><b>${esc(SOURCES[h.src]||(h.src==='unc'?'Uncountable & Zero-Plural':'Quiz'))}</b> · ${esc(h.label)}${h.retry?' (retry)':''}<br><small>${esc(new Date(h.at).toLocaleString())} · ${h.correct}/${h.answered} correct · ${h.answered}/${h.total} answered</small>${w.length?`<details><summary>${w.length} incorrect</summary>${w.map(x=>`<p>${esc(x.text)}<br><small>You: ${esc(x.given)} · Answer: ${esc(x.ans)}</small></p>`).join('')}</details>`:''}</li>`}).join('')}</ul>`:bee.length?'':'<p>No quizzes saved yet.</p>'}</details>`
 }
 function summaryView(z){
   const s=stats(z),wrong=z.list.map((q,i)=>[q,i]).filter(([q])=>q.done&&!q.right);
@@ -69,12 +69,14 @@ function summaryView(z){
     <div class="vq-acts">${wrong.length?`<button class="vbtn sec" data-a="review" aria-expanded="${!!z.review}">Review incorrect answers (${wrong.length})</button><button class="vbtn sec" data-a="retry">Retry incorrect questions</button>`:''}<button class="vbtn pri" data-a="end">New quiz</button></div>
     ${z.review?`<div class="vq-why">${wrong.map(([q,i])=>`<div class="vq-miss"><p><b>${esc(q.text)}</b></p><p>You: ${esc(q.given)}<br>Answer: ${esc(q.ans)}</p>${q.why?`<p>${esc(q.why)}</p>`:''}${q.ex?`<p><b>Example:</b> ${esc(q.ex)}</p>`:''}<button class="vbtn sm ghost" data-a="log" data-n="${i}"${q.logged?' disabled':''}>${q.logged||'Log to Notebook'}</button></div>`).join('')}</div>`:''}</div>`
 }
+// One tab row for every quiz screen, so no option can go missing on one of them.
+export const sourceTabs=on=>`<div class="vq-seg" role="group" aria-label="Quiz source">${[...Object.entries(SOURCES).map(([k,l])=>['data-src="'+k+'"',l,k]),['data-a="unq"','Uncountable & Zero-Plural','unc'],['data-a="bee"','Spelling Bee','bee']].map(([at,l,k])=>`<button type="button" ${at} aria-pressed="${k===on}">${esc(l)}</button>`).join('')}</div>`;
 export function setupView(s,pool){
   const types=Object.entries(FORMATS[s.src]).map(([k,f])=>[k,f[0],usable(s.src,k,pool).length]);
   if(!types.find(t=>t[0]===s.fmt&&t[2]))s.fmt=(types.find(t=>t[2])||types[0])[0];
   const n=types.find(t=>t[0]===s.fmt)[2];
   return `<div class="vpanel vq-setup"><h2>Quizzes</h2><p>Questions come from your current search and filters.</p>
-    <div class="vq-seg" role="group" aria-label="Quiz source">${Object.entries(SOURCES).map(([k,l])=>`<button type="button" data-src="${k}" aria-pressed="${k===s.src}">${esc(l)}</button>`).join('')}<button type="button" data-a="bee" aria-pressed="false">Spelling Bee</button></div>
+    ${sourceTabs(s.src)}
     <div class="vq-row"><label>Quiz type <select id="qt">${types.map(([k,l,c])=>`<option value="${k}"${k===s.fmt?' selected':''}${c?'':' disabled'}>${l}${c?'':' (no data)'}</option>`).join('')}</select></label>
     <label>Questions <select id="qn">${opts(COUNTS.map(c=>[c,c]),s.count)}</select></label></div>
     <label class="vq-weak"><input type="checkbox" id="qw"${s.weak?' checked':''}> Weak items only</label>

@@ -22,7 +22,7 @@ export function lessonNav(box,start,onMode){
     for(const x of list){const end=x.getBoundingClientRect().bottom;if(end>top&&end<=innerHeight+1)seen.add(x.dataset.sec)}
     const n=list.filter(x=>seen.has(x.dataset.sec)).length;
     const bar=$('.mc-read progress');if(!bar)return;
-    bar.max=list.length||1;bar.value=n;$('.mc-read small').textContent=`Topic Progress: ${n} of ${list.length} read`;
+    bar.max=list.length||1;bar.value=n;$('.mc-read small').textContent=`Sections read in this lesson: ${n} of ${list.length}`;
     for(const b of $$('[data-go]')){const done=seen.has(b.dataset.go);b.classList.toggle('read',done);b.setAttribute('aria-label',b.dataset.go+(done?', read':''))}
   }
 

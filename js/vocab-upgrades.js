@@ -237,6 +237,35 @@ export async function upgrades(el,store=upgradesStore,deps={}){
   };
   const paintDash=()=>set('#vbu-dash',dashHtml(overview(items,state,now()),active()));
   const paintTopics=()=>set('#vbu-topics',topicsHtml(topicSummaries(items,state.progress,topics),filters.topic==='All'?null:filters.topic));
+  const showClosed=id=>{
+      const card=el.querySelector?.(`.vbu-row[data-id="${id}"]`);if(!card)return;
+      const calm=!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+      card.scrollIntoView?.({block:'center',behavior:calm?'auto':'smooth'});
+      card.classList?.add('vbu-flash');globalThis.setTimeout?.(()=>card.classList?.remove('vbu-flash'),2200);return;
+  };
+  // Same motion as Uncountable & Zero-Plural: only the cards that change are redrawn, sliding open or shut.
+  const DUR=300,EASE='cubic-bezier(.22,.8,.24,1)';
+  const rowOf=id=>el.querySelector?.(`.vbu-row[data-id="${id}"]`);
+  const reduced=()=>!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+  const redraw=(card,id,open)=>{const had=card.contains(document.activeElement),u=items.find(x=>String(x.id)===String(id));
+    card.outerHTML=rowHtml(u,state.progress[u.id],open,speakOn,now(),bfb);const next=rowOf(id);if(had)next.querySelector('.vbu-rb')?.focus({preventScroll:true});return next};
+  const run=(card,from,to,open,done)=>{const o={duration:DUR,easing:EASE,fill:open?'none':'forwards'};card.style.overflow='hidden';card.style.alignSelf='start';
+    card.querySelector('.vbu-chev')?.animate([{transform:`rotate(${open?0:180}deg)`},{transform:`rotate(${open?180:0}deg)`}],o);
+    card.querySelector('.vbu-drawer')?.animate([{opacity:open?0:1},{opacity:open?1:0}],o);
+    card.animate([{height:from+'px'},{height:to+'px'}],o).onfinish=()=>{card.style.overflow=card.style.alignSelf='';done?.()}};
+  const slideRow=(id,open,done)=>{let card=rowOf(id);if(!card)return;card.getAnimations({subtree:true}).forEach(a=>a.cancel());
+    if(open){const from=card.offsetHeight;card=redraw(card,id,true);return run(card,from,card.offsetHeight,true)}
+    const drawer=card.querySelector('.vbu-drawer');if(!drawer)return;
+    run(card,card.offsetHeight,card.offsetHeight-drawer.offsetHeight,false,()=>{if(card.isConnected&&openId!==id){redraw(card,id,false);done?.()}})};
+  const toggleRow=(id,done)=>{const prev=openId;openId=prev===id?null:id;
+    const card=rowOf(id);if(!card?.animate||reduced()){paintList();done?.();return}
+    const from=card.getBoundingClientRect().top,to=openId===id?Math.min(from,96):from;
+    if(prev&&prev!==id)slideRow(prev,false);
+    slideRow(id,openId===id,done);
+    if(done)return;
+    const t0=performance.now(),hold=t=>{const k=Math.min(1,Math.max(0,(t-t0)/(DUR+40))),c=rowOf(id);if(!c)return;window.scrollBy({top:c.getBoundingClientRect().top-(from+(to-from)*(1-Math.pow(1-k,3))),behavior:'instant'});if(k<1)requestAnimationFrame(hold)};
+    requestAnimationFrame(hold);
+  };
   const paintList=()=>{
     const list=sortItems(filterItems(items,filters,state.progress,state.drills),sortMode,{all:items,order,progress:state.progress,drills:state.drills,now:now()});
     set('#vbu-count',`Showing ${list.length} of ${items.length} upgrades`);
@@ -363,13 +392,10 @@ export async function upgrades(el,store=upgradesStore,deps={}){
     if(a==='topic-filter'){filters={...filters,topic:topic==='All'||filters.topic===topic?'All':topic};syncControls();paintTopics();paintList();return}
     if(a==='shuffle'){order=shuffleIds(items,rng);return paintList()}
     if(a==='clear'){filters=defaultFilters();syncControls();paintTopics();return paintList()}
-    if(a==='row'){openId=openId===id?null:id;paintList();return}
+    if(a==='row')return toggleRow(id);
     if(a==='collapse'){ // Minimise (end of an open card): close it, scroll back to its place in the list and give it a short glow so it is easy to find; the next word sits right below.
-      if(openId===id)openId=null;paintList();
-      const card=el.querySelector?.(`.vbu-row[data-id="${id}"]`);if(!card)return;
-      const calm=!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-      card.scrollIntoView?.({block:'center',behavior:calm?'auto':'smooth'});
-      card.classList?.add('vbu-flash');globalThis.setTimeout?.(()=>card.classList?.remove('vbu-flash'),2200);return;
+      if(openId===id)return toggleRow(id,()=>showClosed(id));
+      return showClosed(id);
     }
     if(a==='fav'){const r=store.setProgress(id,{bookmarked:!state.progress[id]?.bookmarked});if(!r.ok)note('bad',r.message);else msg=null;return refresh()}
     if(a==='status'){

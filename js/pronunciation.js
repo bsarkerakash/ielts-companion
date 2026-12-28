@@ -13,6 +13,7 @@ import {guideHtml} from './pron-guide.js';
 import {practiceHtml,bindPairs,pairState} from './pron-pairs.js';
 import {stressHtml,bindStress} from './pron-stress.js';
 import {shadowHtml,bindShadow} from './pron-shadow.js';
+import {twistersHtml,bindTwisters} from './pronunciation/twister-views.js';
 import {soundEntry,saveButton,saveEntry,setNote} from './pron-notebook.js';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const svg=p=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
@@ -22,7 +23,8 @@ const WAVE='M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4';
 export const TABS=[
   ['ipa','IPA Sound Board','Every English sound in one place','Look up a sound by its symbol, see example words and compare sounds that are easy to confuse.','প্রতিটি ইংরেজি ধ্বনি এক জায়গায়: প্রতীক, উদাহরণ শব্দ ও পার্থক্য।','M4 6h16M12 6v13M8 19h8'],
   ['practice','Pronunciation Practice','Practise one sound or word at a time','Listen, say it aloud and check yourself against a model, starting with the sounds you find hardest.','একটি ধ্বনি বা শব্দ শুনুন, জোরে বলুন এবং নিজের উচ্চারণ মিলিয়ে দেখুন।','M9 6a3 3 0 016 0v5a3 3 0 01-6 0zM5 11a7 7 0 0014 0M12 18v3'],
-  ['shadow','Shadowing Studio','Speak along with a model, phrase by phrase','Repeat short IELTS Speaking answers right after the model to train rhythm, stress and intonation.','মডেলের ঠিক পরে একই বাক্য বলুন, ছন্দ, স্ট্রেস ও সুর রপ্ত করতে।','M4 8h10M4 16h16M16 5l4 3-4 3']];
+  ['shadow','Shadowing Studio','Speak along with a model, phrase by phrase','Repeat short IELTS Speaking answers right after the model to train rhythm, stress and intonation.','মডেলের ঠিক পরে একই বাক্য বলুন, ছন্দ, স্ট্রেস ও সুর রপ্ত করতে।','M4 8h10M4 16h16M16 5l4 3-4 3'],
+  ['twisters','Tongue Twisters','Timed clarity challenges','Say a tongue twister against the clock and count your clean repetitions.','ঘড়ি ধরে টাং টুইস্টার বলুন এবং পরিষ্কারভাবে বলা প্রতিটি বার গুনুন।','M4 12h3l3-7 4 14 3-7h3']];
 
 // Overview (part 4B): only real saved data. Sounds Practiced / Difficult (bookmarked) come from pronState ('pron:practiced', 'pron:difficult'; only ids that exist in pron-data.js, each once);
 // Minimal Pairs attempts and accuracy come from pairState ('pron:pairs'; only answers actually given). Stress, intonation, Shadowing and the recorder save nothing, so they add no number.
@@ -100,8 +102,8 @@ export function vowelBoard(st=pronState,accent=getAccent()){
   const secs=SECTIONS.map(([h],i)=>{const l=L[i],o=off;off+=l.length;return `<div class="pn-sec" data-sec><h3 class="pn-sh">${h} <span class="tag">${l.length}</span></h3>
     <div class="pn-vg">${l.map((p,j)=>vowelCard(p,o+j,{practiced:st.isPracticed(p.id),difficult:st.isDifficult(p.id),accent})).join('')}</div></div>`}).join('');
   return `<div class="pn-bd"><h2>IPA Sound Board</h2><p>Vowels so far: the ${v.length} British (RP) single vowel sounds and the ${d.length} diphthongs (gliding vowels). All ${nc} consonants: plosives, fricatives, affricates, nasals, liquids and glides.</p>
-    <p class="pn-nt">Tap any sound (the big symbol on a card, a symbol in the guide below, or “Play sound”) to hear it. Example words use your device’s computer voice. The single-sound clips are computer-made guides, so they are not a native speaker’s recording; plosives such as /p/ and /t/ carry a tiny extra vowel, because they cannot be said completely alone. “Practiced” and “Difficult” are saved on this device only.</p>
-    <p class="bn" lang="bn">স্বরধ্বনি: ${v.length}টি ব্রিটিশ একক স্বর ও ${d.length}টি যৌগিক স্বর (এক স্বর থেকে আরেক স্বরে গড়ানো); ব্যঞ্জন: ${nc}টি। যেকোনো ধ্বনির চিহ্নে ট্যাপ করলে ধ্বনিটি শোনা যায়। এগুলো কম্পিউটারে তৈরি নির্দেশিকা, মূল বক্তার রেকর্ড নয়; p, t-র মতো ধ্বনির শেষে সামান্য স্বর যোগ হয়, কারণ এগুলো একা উচ্চারণ করা যায় না।</p>
+    <details class="pn-how"><summary>How the sound board works</summary><p class="pn-nt">Tap any sound (the big symbol on a card, a symbol in the guide below, or “Play sound”) to hear it. Example words use your device’s computer voice. The single-sound clips are computer-made guides, so they are not a native speaker’s recording; plosives such as /p/ and /t/ carry a tiny extra vowel, because they cannot be said completely alone. “Practiced” and “Difficult” are saved on this device only.</p>
+    <p class="bn" lang="bn">স্বরধ্বনি: ${v.length}টি ব্রিটিশ একক স্বর ও ${d.length}টি যৌগিক স্বর (এক স্বর থেকে আরেক স্বরে গড়ানো); ব্যঞ্জন: ${nc}টি। যেকোনো ধ্বনির চিহ্নে ট্যাপ করলে ধ্বনিটি শোনা যায়। এগুলো কম্পিউটারে তৈরি নির্দেশিকা, মূল বক্তার রেকর্ড নয়; p, t-র মতো ধ্বনির শেষে সামান্য স্বর যোগ হয়, কারণ এগুলো একা উচ্চারণ করা যায় না।</p></details>
     ${guideHtml()}<p class="pn-cs pn-gcs" role="status"></p>${filterBar()}${secs}</div>`;
 }
 // Click wiring for the board (event delegation on the board root). deps are injectable.
@@ -147,7 +149,7 @@ export async function pronunciation(el){
     <div class="pn-acc"><div class="pn-ag" role="group" aria-label="Accent preference"><span class="pn-al" id="pn-al">Accent</span>${Object.entries(ACCENTS).map(([k,n])=>`<button type="button" data-acc="${k}" aria-pressed="false">${n} <small>${k}</small></button>`).join('')}</div><p class="pn-vs" id="pn-vs" role="status"></p></div></header>
   <section class="card pn-ov" aria-label="Overview">${overviewHtml()}</section>
   <section class="card pn-tabs"><div class="pn-tl" role="tablist" aria-label="Pronunciation tools">${TABS.map(([id,l],i)=>`<button type="button" role="tab" id="pn-tab-${id}" aria-controls="pn-p-${id}" aria-selected="${i===0}" tabindex="${i===0?0:-1}">${esc(l)}</button>`).join('')}</div>
-  ${TABS.map(([id,l,h,d,bn,ic],i)=>id==='ipa'?`<div class="pn-p pn-board" role="tabpanel" id="pn-p-ipa" aria-labelledby="pn-tab-ipa" tabindex="0">${vowelBoard()}</div>`:id==='practice'?`<div class="pn-p pn-board pn-prac" role="tabpanel" id="pn-p-practice" aria-labelledby="pn-tab-practice" tabindex="0" hidden>${practiceHtml()}${stressHtml()}</div>`:id==='shadow'?`<div class="pn-p pn-sh" role="tabpanel" id="pn-p-shadow" aria-labelledby="pn-tab-shadow" tabindex="0" hidden>${shadowHtml()}</div>`:`<div class="pn-p" role="tabpanel" id="pn-p-${id}" aria-labelledby="pn-tab-${id}" tabindex="0"${i?' hidden':''}>
+  ${TABS.map(([id,l,h,d,bn,ic],i)=>id==='ipa'?`<div class="pn-p pn-board" role="tabpanel" id="pn-p-ipa" aria-labelledby="pn-tab-ipa" tabindex="0">${vowelBoard()}</div>`:id==='practice'?`<div class="pn-p pn-board pn-prac" role="tabpanel" id="pn-p-practice" aria-labelledby="pn-tab-practice" tabindex="0" hidden>${practiceHtml()}${stressHtml()}</div>`:id==='shadow'?`<div class="pn-p pn-sh" role="tabpanel" id="pn-p-shadow" aria-labelledby="pn-tab-shadow" tabindex="0" hidden>${shadowHtml()}</div>`:id==='twisters'?`<div class="pn-p pn-board pn-tt" role="tabpanel" id="pn-p-twisters" aria-labelledby="pn-tab-twisters" tabindex="0" hidden>${twistersHtml()}</div>`:`<div class="pn-p" role="tabpanel" id="pn-p-${id}" aria-labelledby="pn-tab-${id}" tabindex="0"${i?' hidden':''}>
     <span class="ib pn-ic" aria-hidden="true">${svg(ic)}</span>
     <div><h2>${esc(h)}</h2><p>${esc(d)}</p><p class="bn" lang="bn">${esc(bn)}</p><p class="pn-st"><span class="tag">Not available yet</span> This tool is being built. Nothing here is saved or scored.</p></div></div>`).join('')}</section></div>`;
 
@@ -160,13 +162,17 @@ export async function pronunciation(el){
   bindPairs(el.querySelector('.pn-prac'),{au:audio,onChange:()=>{ov.innerHTML=overviewHtml()}});
   bindStress(el.querySelector('.pn-prac .ps'),{au:audio});
   const shadow=bindShadow(el.querySelector('.pn-sh .sh'),{au:audio});
+  const arena=bindTwisters(el.querySelector('.pn-tt .ttm'),{au:audio});
+  arena.hide();
   paint();
   loadNativeVoices().then(()=>{if(el.isConnected)paint()});
   if(typeof speechSynthesis!=='undefined'&&speechSynthesis.addEventListener){const h=()=>{if(el.isConnected)paint();else speechSynthesis.removeEventListener('voiceschanged',h)};speechSynthesis.addEventListener('voiceschanged',h)}
   const tabs=[...el.querySelectorAll('[role=tab]')],panels=[...el.querySelectorAll('[role=tabpanel]')];
-  const pick=(i,focus)=>{audio.stop();if(shadow)shadow.rec.dispose();tabs.forEach((t,j)=>{const on=i===j;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;panels[j].hidden=!on});if(focus)tabs[i].focus()};
+  const pick=(i,focus)=>{try{globalThis.history?.replaceState({...globalThis.history.state,pnTab:tabs[i].id},'')}catch{}audio.stop();if(shadow)shadow.rec.dispose();tabs.forEach((t,j)=>{const on=i===j;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;panels[j].hidden=!on});if(tabs[i].id==='pn-tab-twisters')arena.show();else arena.hide();if(focus)tabs[i].focus()};
   tabs.forEach((t,i)=>{
     t.onclick=()=>pick(i);
     t.onkeydown=e=>{const k={ArrowRight:(i+1)%tabs.length,ArrowLeft:(i+tabs.length-1)%tabs.length,Home:0,End:tabs.length-1}[e.key];if(k!==undefined){e.preventDefault();pick(k,true)}};
   });
+  // Come back to the same tab after a reload.
+  try{const i=tabs.findIndex(t=>t.id===globalThis.history?.state?.pnTab);if(i>0)pick(i)}catch{}
 }

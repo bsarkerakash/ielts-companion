@@ -1,6 +1,7 @@
 // One module hub (header, mode switch, tabs, filter toolbar, card grid, selection dialog) shared by Listening, Reading, Writing and Speaking.
 // Add content/engine per module in CFG. A module with no tests (no `live` content) shows one empty-state card instead of a grid.
 import * as DB from './db.js';
+import {sectionTabs} from './section-tabs.js';
 import * as Bank from './qbank/index.js';
 import {launch,slot,LEGACY_UNIT} from './reading.js';
 const esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -22,6 +23,8 @@ export const resetLibraryUi=()=>Object.assign(ui,{mode:'exam',cat:'all',status:'
 
 export async function library(el,m){
   if(m==='speaking')return (await import('./speaking.js')).speakingHub(el); // Speaking has its own shell + storage (js/speaking.js); same hub markup and classes
+  if(m==='writing')return (await import('./writing/hub.js')).writingHub(el); // Writing Studio (js/writing/)
+  if(m==='listening')return (await import('./listening/hub.js')).listeningHub(el); // js/listening/
   const c=CFG[m],live=m==='reading';
   if(live)await Bank.load('reading'); // content comes from the question bank, not from this file
   // One card per Reading TEST (not per passage). A test with several passages is one 60-minute exam; Practice Mode lets you pick a passage inside it.
@@ -52,6 +55,7 @@ export async function library(el,m){
     <button type="button" class="clr" data-clear>Clear</button></div>
    <div class="cards"></div><dialog aria-labelledby="dt"></dialog></div>`;
   const root=el.querySelector('.lib'),dlg=root.querySelector('dialog'),$=s=>root.querySelector(s);
+  if(m==='reading'||m==='listening'){const done=all.map(a=>({...a,title:tests.find(t=>t.id===testOf(a)||t.fullId===testOf(a)||t.units?.some(u=>u.testId===testOf(a)))?.title||'Reading attempt'})).filter(a=>a.total).sort((x,y)=>String(y.date).localeCompare(String(x.date))).map(a=>({title:a.title,date:a.date,score:`${a.score}/${a.total} correct`}));sectionTabs(root,m,()=>m==='reading'?done:[])}
   const filtersOn=()=>ui.q||ui.src!=='all'||ui.status!=='all';
   const draw=()=>{
     root.querySelectorAll('[data-mode],[data-cat]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===ui.mode||b.dataset.cat===ui.cat));

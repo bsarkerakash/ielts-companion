@@ -8,6 +8,7 @@
 //   Masterclass has its own levels: home (1) -> track or Revision Centre (2) -> lesson (3). Back returns up that path.
 let draw=()=>{};
 const MC=/^masterclass(-|$)/;
+const SKILL=/^(listening|reading|writing|speaking)$/;
 const level=r=>r==='dashboard'?0:!MC.test(r)||r==='masterclass'?1:/-\d+$/.test(r)?3:2;
 const route=()=>location.hash.slice(1)||'dashboard';
 const depth=()=>{const d=history.state?.d;return Number.isInteger(d)?d:null};
@@ -47,10 +48,18 @@ function normalise(){
   else{history.replaceState({d:0},'','#dashboard');history.pushState({d:1},'','#'+r)}
 }
 
+// A lesson opened from a section's own list (Learn to Read etc.) sits directly on that section, so Back returns there.
+export function openFrom(to){
+  normalise();const from=route();
+  history.pushState({d:2,t:['dashboard',from,to]},'','#'+to);draw();
+}
+
 export function go(to){
   const cur=route();normalise();const d=depth();
+  const back=history.state?.t?.indexOf(to)??-1;
+  if(MC.test(cur)&&!MC.test(to)&&back>=0){history.go(back-d);return} // return to the entry we came from, keeping its open tab
   if(MC.test(cur)&&(MC.test(to)||to==='dashboard'))return within(to,cur,d);
-  if(to===cur){if(d>1)history.go(-(d-1));return}   // clicking the section you are already in closes its deeper view
+  if(to===cur){if(d>1&&history.state?.t&&!MC.test(cur))return;if(d>1)history.go(-(d-1));return}   // clicking the section you are already in closes its deeper view
   if(to==='dashboard'){history.go(-d);return}          // the entry below any section is the Dashboard
   if(d===0){history.pushState({d:1},'','#'+to);draw();return}
   if(d===1){history.replaceState({d:1},'','#'+to);draw();return}
@@ -66,6 +75,12 @@ export function init(render){
   document.addEventListener('click',e=>{
     if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
     const a=e.target.closest?.('a[href^="#"]');if(!a||a.target==='_blank'||a.getAttribute('href').length<2)return;
-    e.preventDefault();go(a.getAttribute('href').slice(1));
+    e.preventDefault();const to=a.getAttribute('href').slice(1);
+    // A link inside a page to another section keeps that page underneath, so Back returns to it, at the same spot.
+    // Dashboard and Masterclass have their own rules; sub-tabs of one section (tips -> tips-reading) do not stack.
+    const from=route(),base=x=>x.split('-')[0];
+    if(a.closest('main')&&(depth()??1)===1&&from!=='dashboard'&&!MC.test(from)&&base(to)!==base(from)&&!(SKILL.test(from)&&(SKILL.test(to)||to==='dashboard'))){
+      normalise();history.replaceState({...history.state,y:scrollY},'');openFrom(to);scrollTo(0,0);return}
+    go(to);
   });
 }

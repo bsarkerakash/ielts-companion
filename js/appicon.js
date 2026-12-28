@@ -8,9 +8,11 @@ export const ICON_THEMES = {
 };
 // Background of the icon: 'dark' (navy, the original) or 'white'. One extra setting for all 7 icons, kept in localStorage 'iconBg'.
 // White icons swap the navy plate for white, the white text/cap for navy and the dark ring track for light grey; the accent colours stay.
-export const ICON_SURFACES = { dark: { label: 'Dark', plate: NAVY, track: TRACK, ink: '#FFFFFF' }, white: { label: 'White', plate: '#FFFFFF', track: '#E2E8F0', ink: NAVY, edge: '#E2E8F0' } };
-export const DEFAULT_SURFACE = 'dark';
-export const getIconBg = () => { try { const b = localStorage.getItem('iconBg'); return ICON_SURFACES[b] ? b : DEFAULT_SURFACE; } catch { return DEFAULT_SURFACE; } };
+export const ICON_SURFACES = { dark: { label: 'Dark', plate: NAVY, track: TRACK, ink: '#FFFFFF' }, white: { label: 'Light', plate: '#FFFFFF', track: '#E2E8F0', ink: NAVY, edge: '#E2E8F0' } };
+export const DEFAULT_SURFACE = 'dark'; // artwork fallback; the user-facing default is light (getIconBg)
+// One-time switch to the new default logo (Four Skills, light). Later choices in Settings are kept.
+const useNewDefault = () => { try { if (!localStorage.getItem('iconDefaultV2')) { localStorage.setItem('iconId', 'sym-skills'); localStorage.setItem('iconBg', 'white'); localStorage.setItem('iconDefaultV2', '1'); } } catch {} };
+export const getIconBg = () => { useNewDefault(); try { const b = localStorage.getItem('iconBg'); return ICON_SURFACES[b] ? b : 'white'; } catch { return 'white'; } };
 export const setIconBg = b => { try { localStorage.setItem('iconBg', ICON_SURFACES[b] ? b : DEFAULT_SURFACE); } catch {} };
 export const getIconTheme = () => {
   try { const t = localStorage.getItem('iconTheme'); return ICON_THEMES[t] ? t : 'violet'; } catch { return 'violet'; }
@@ -21,6 +23,11 @@ export const setIconTheme = t => { try { localStorage.setItem('iconTheme', ICON_
 //   group/label  = Settings headings; style/theme = artwork; accent = splash accent bar colour ('mint' | 'violet');
 //   res          = Android launcher resource suffix (ic_launcher_<res>[_round|_fg]).
 export const ICONS = {
+  'sym-skills': { group: 'Symbol', label: 'Four Skills', style: 'symbol', theme: 'skills', accent: 'violet', res: 'sym_skills' },
+  'sym-book': { group: 'Symbol', label: 'Open Book', style: 'symbol', theme: 'book', accent: 'violet', res: 'sym_book' },
+  'sym-target': { group: 'Symbol', label: 'Target Band', style: 'symbol', theme: 'target', accent: 'violet', res: 'sym_target' },
+  'sym-test': { group: 'Symbol', label: 'Mock Test', style: 'symbol', theme: 'test', accent: 'violet', res: 'sym_test' },
+  'sym-timer': { group: 'Symbol', label: 'Timed Test', style: 'symbol', theme: 'timer', accent: 'violet', res: 'sym_timer' },
   'classic-violet': { group: 'Classic', label: 'Blue-Violet', style: 'classic', theme: 'violet', accent: 'violet', res: 'violet' },
   'classic-mint': { group: 'Classic', label: 'Mint Green', style: 'classic', theme: 'mint', accent: 'mint', res: 'mint' },
   'minimal-violet': { group: 'Minimal', label: 'Blue-Violet', style: 'minimal', theme: 'violet', accent: 'violet', res: 'min_violet' },
@@ -29,8 +36,9 @@ export const ICONS = {
   'bubble-mint': { group: 'Bubble', label: 'Mint Green', style: 'bubble', theme: 'mint', accent: 'mint', res: 'bubble_mint' },
   'bubble-violet': { group: 'Bubble', label: 'Blue-Violet', style: 'bubble', theme: 'violet', accent: 'violet', res: 'bubble_violet' },
 };
-export const DEFAULT_ICON = 'classic-violet';
+export const DEFAULT_ICON = 'sym-skills';
 export const getIconId = () => {
+  useNewDefault();
   try {
     const id = localStorage.getItem('iconId'); if (ICONS[id]) return id;
     const legacy = (localStorage.getItem('iconStyle') === 'minimal' ? 'minimal-' : 'classic-') + (localStorage.getItem('iconTheme') === 'mint' ? 'mint' : 'violet');
@@ -48,7 +56,7 @@ export const LAUNCHER_SCORES = [4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9];
 export const launcherScore = t => { const n = +t; return n > 0 ? Math.min(9, Math.max(4, Math.round(n * 2) / 2)) : 0; };
 export const scoreCode = t => { const n = launcherScore(t); return n ? String(Math.round(n * 10)) : 'x'; };
 // White icons use the same names with a w_ prefix (ic_launcher_w_<res>[_s<code>]).
-export const launcherRes = (id, t, bg = DEFAULT_SURFACE) => { const r = (bg === 'white' ? 'w_' : '') + (ICONS[id] || ICONS[DEFAULT_ICON]).res, c = scoreCode(t); return c === '80' ? r : `${r}_s${c}`; };
+export const launcherRes = (id, t, bg = DEFAULT_SURFACE) => { const r = (bg === 'white' ? 'w_' : '') + (ICONS[id] || ICONS[DEFAULT_ICON]).res, c = scoreCode(t); return r.includes('sym_') || c === '80' ? r : `${r}_s${c}`; };
 export const iconById = (id, o = {}) => { const i = ICONS[id] || ICONS[DEFAULT_ICON]; return iconSvg({ ...o, style: i.style, theme: i.theme }); };
 
 const FONT = "Inter,'Helvetica Neue',Arial,sans-serif";
@@ -97,6 +105,18 @@ function bubbleArt({ n, theme, text, shown, text_t, S }) {
   return g;
 }
 
+// Symbol icons: no score or text, drawn on a 100-unit grid.
+const line = (c, w, d) => `<path fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" d="${d}"/>`;
+const fillPath = (c, d) => `<path fill="${c}" d="${d}"/>`;
+const SYMBOLS = {
+  skills: () => fillPath('#16A34A', 'M48 48H33A15 15 0 1 1 48 33Z') + fillPath('#2563EB', 'M52 48V33A15 15 0 1 1 67 48Z') +
+    fillPath('#EA580C', 'M52 52H67A15 15 0 1 1 52 67Z') + fillPath('#9333EA', 'M48 52V67A15 15 0 1 1 33 52Z'),
+  book: d => fillPath(d ? '#FFFFFF' : '#4F46E5', 'M48 36C40 28 28 27 19 31V69C29 66 40 68 48 76Z') + fillPath(d ? '#C7D2FE' : '#A5B4FC', 'M52 36C60 28 72 27 81 31V69C71 66 60 68 52 76Z'),
+  target: d => line(d ? '#FFFFFF' : '#4F46E5', 9, 'M76 50A26 26 0 1 1 50 24') + `<circle cx="50" cy="50" r="9" fill="${d ? '#FFFFFF' : '#4F46E5'}"/><circle cx="70" cy="30" r="8" fill="${d ? '#FBBF24' : '#F59E0B'}"/>`,
+  test: d => `<rect x="27" y="19" width="46" height="62" rx="9" fill="${d ? '#FFFFFF' : '#4F46E5'}"/>` + line(d ? '#4F46E5' : '#FFFFFF', 8, 'M39 53L47 61L62 43') + line(d ? '#C7D2FE' : '#A5B4FC', 6, 'M39 32H61'),
+  timer: d => `<circle cx="50" cy="54" r="27" fill="none" stroke="${d ? '#FFFFFF' : NAVY}" stroke-width="8"/>` + line(d ? '#FFFFFF' : NAVY, 8, 'M43 17H57') + line(d ? '#2DD4BF' : '#0D9488', 8, 'M50 54L62 42'),
+};
+
 // opts: score (target band, 0 = not set), style ('classic'|'minimal'|'bubble'), theme ('violet'|'mint'; bubble also 'original'),
 //       bg ('square' | 'round' | false), text (false = badge without the small IELTS / COMPANION lines; classic and bubble),
 //       scale (shrinks the art, used for adaptive icons), surface ('dark' | 'white', see ICON_SURFACES)
@@ -104,6 +124,10 @@ function bubbleArt({ n, theme, text, shown, text_t, S }) {
 export function iconSvg({ score = 8, theme = 'violet', style = 'classic', bg = 'square', text = true, scale = 1, surface = DEFAULT_SURFACE } = {}) {
   const S = ICON_SURFACES[surface] || ICON_SURFACES[DEFAULT_SURFACE], white = S !== ICON_SURFACES.dark;
   const n = +score > 0 ? Math.min(9, +score) : 0;
+  if (style === 'symbol') {
+    const plate = !bg ? '' : bg === 'round' ? `<circle cx="512" cy="512" r="509" fill="${S.plate}"${white ? ` stroke="${S.edge}" stroke-width="6"` : ''}/>` : `<rect x="3" y="3" width="1018" height="1018" rx="227" fill="${S.plate}"${white ? ` stroke="${S.edge}" stroke-width="6"` : ''}/>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="IELTS Companion" focusable="false">${plate}<g transform="translate(512 512) scale(${(10.24 * scale).toFixed(3)}) translate(-50 -50)">${(SYMBOLS[theme] || SYMBOLS.skills)(!white)}</g></svg>`;
+  }
   const col = (ICON_THEMES[theme] || ICON_THEMES.violet).arc;
   const R = 380, C = 2 * Math.PI * R, dash = (C * n / 9).toFixed(1);
   const shown = n ? n.toFixed(1) : '–';

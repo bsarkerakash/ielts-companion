@@ -23,8 +23,8 @@ const pct=(a,b)=>b?Math.round(a/b*100):null;
 
 const state={view:'list',id:null,tab:'lesson',filters:loadFilters()};
 // Browser Back from a lesson returns to the lesson list (a lesson is one history entry above the Grammar Academy page).
-let closeLesson=null;
-addEventListener('popstate',()=>{if(subDepth()<1)closeLesson?.()});
+let closeLesson=null,listDepth=0;
+addEventListener('popstate',()=>{if(subDepth()<=listDepth)closeLesson?.()});
 
 function matches(l,f){
   if(f.pillar&&l.p!==f.pillar)return false;
@@ -93,7 +93,7 @@ export async function grammar(el){
   }
 
   /* ---------- lesson view ---------- */
-  function openLesson(id,tab='lesson'){if(state.view!=='lesson')enterSub();state.id=id;state.tab=tab;lessonView();window.scrollTo?.({top:0})}
+  function openLesson(id,tab='lesson'){if(state.view!=='lesson'){listDepth=subDepth();enterSub()}state.id=id;state.tab=tab;lessonView();window.scrollTo?.({top:0})}
   function lessonView(){
     stop();state.view='lesson';const l=byId(state.id);if(!l)return listView();
     const v=lp(P,l.id),idx=LESSONS.findIndex(x=>x.id===l.id),prev=LESSONS[idx-1],next=LESSONS[idx+1];
@@ -106,7 +106,7 @@ export async function grammar(el){
       <span class="mute">${v.tries?`Practice: ${v.right}/${v.tries} correct (${pct(v.right,v.tries)}%)`:'No practice attempts yet'}</span></div></header>
       <div class="gtabs" role="group" aria-label="Lesson sections">${tabs.map(([k,n])=>`<button type="button" data-tab="${k}" aria-pressed="${state.tab===k}">${n}</button>`).join('')}</div>
       <div id="gbody"></div></div>`);
-    el.querySelector('#gback').onclick=()=>subDepth()>0?history.back():listView();
+    el.querySelector('#gback').onclick=()=>subDepth()>listDepth?history.back():listView();
     el.querySelector('#gprev').onclick=()=>prev&&openLesson(prev.id,state.tab);
     el.querySelector('#gnext').onclick=()=>next&&openLesson(next.id,state.tab);
     el.querySelector('#gdone').onclick=async()=>{v.done=!v.done;v.doneAt=v.done?Date.now():null;await save(P);toast(v.done?'Lesson marked complete.':'Lesson marked not complete.');lessonView()};

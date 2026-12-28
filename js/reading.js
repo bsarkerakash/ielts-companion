@@ -37,7 +37,7 @@ const GAP=/\(\d+\)\s*_{3,}/g,BLANK=/_{3,}/;
 let back,leaveHook=null,offDismiss=null;
 // Browser Back inside a test. Opening a test pushes one history entry (same URL), so the Back button (or Alt+Left)
 // pops that entry and runs leaveHook, which saves and returns to the test list instead of jumping to the previous page.
-addEventListener('popstate',()=>{const f=leaveHook;leaveHook=null;f?.()});
+globalThis.addEventListener?.('popstate',()=>{const f=leaveHook;leaveHook=null;f?.()});
 // Leave the current test view the way the browser Back button does: through history, so no extra entry stays behind.
 const exit=()=>leaveHook?history.back():back();
 export async function launch(el,mode,{choice,timed,saved,unitId,back:done}){

@@ -1,4 +1,6 @@
 import * as DB from './db.js';
+import {mocksPage,historyView} from './exam-pages.js';
+import {mountWidgets} from './widgets/view.js';
 import {bandRound} from './bands-core.js';
 import {bandStepperHtml,bindBandSteppers,snapBand} from './band-stepper.js';
 import {MOCKS} from './bank.js';
@@ -6,6 +8,7 @@ import {library,resetLibraryUi} from './library.js';
 import {iconById,getIconId,setIconId,getIconBg,setIconBg,ICON_SURFACES,iconAccent,ICONS,DEFAULT_ICON,scoreCode} from './appicon.js';
 import {init as initNav,go} from './nav.js';
 import {stop as stopVoice} from './speech.js';
+import {stopListening} from './listening/player.js';
 import {notebook as errorNotebook} from './notebook-core.js';
 import {library as personalLibrary} from './personal-library-core.js';
 const $=(s,r=document)=>r.querySelector(s);
@@ -41,27 +44,20 @@ function mockCard(tests){
   <div class="mh-foot"><p class="mute">${n} complete mock test${n===1?'':'s'} available. ${a?`Latest result: estimated band ${a.band} (${esc(a.date.slice(0,10))}).`:'No mock results yet.'}${d===null?'':` Change from previous: ${d>0?'+':''}${d.toFixed(1)}.`}</p>
   <div class="mh-act"><a class="btn" href="#mocks">Start Full Mock Test</a><a class="btn sec" href="#history">Test History</a></div></div></section>`;
 }
-async function mocks(el){
-  el.innerHTML=`<h1>Full IELTS Academic Mock Test</h1>
-  <div class="card"><h2>Available tests</h2>${ready().length?`<ul>${ready().map(m=>`<li>${esc(m.title)}</li>`).join('')}</ul>`:'<p>No complete mock test is installed yet, so an examination cannot be started.</p><p class="mute">Still needed: genuine Listening recordings with matching questions and answer keys, three Reading passages, Writing Task 1 and 2 prompts, a Speaking set, and the examination screens.</p>'}</div>
-  <div class="card"><h2>Sequence and timing</h2><ol>${PLAN.map(([,l,t])=>`<li><b>${l}</b>: ${t}</li>`).join('')}</ol></div>
-  <div class="card"><h2>Examination instructions</h2><ul><li>Use a quiet place, headphones and a working microphone.</li><li>Take the modules in order, without notes or dictionaries.</li><li>Listening recordings are heard once.</li><li>Writing Task 2 counts twice as much as Task 1.</li><li>Any score from this app is an estimate, not an official IELTS result.</li></ul></div>
-  <p><a href="#history">View Test History</a></p>`;
-}
+async function mocks(el){mocksPage(el,{plan:PLAN,tests:ready(),icon})}
 // Reading attempts of the first test show no label (as before); attempts of later tests say which test, e.g. " (Test 2)".
 const testTag=a=>{const n=/^reading-0*(\d+)$/.exec(a.testId||'');return n&&n[1]!=='1'?` (Test ${n[1]})`:''};
 async function historyPage(el){
-  const t=await results(),parts=(await DB.all('attempts')).filter(a=>a.total).reverse();
-  el.innerHTML=`<h1>Test History</h1>${parts.length?`<div class="card"><h2>Reading passages</h2><table>${parts.map(a=>`<tr><td>${esc(a.date.slice(0,10))}</td><td>${a.full?esc(a.title)+' · Full test':'Passage '+a.part+testTag(a)+(a.testId?.startsWith('c10')?' ('+esc(a.title||a.testId)+')':'')}, ${esc(a.mode)}</td><td>${a.score}/${a.total}</td></tr>`).join('')}</table></div>`:''}<div class="card">${t.length?`<table><tr><th>Date</th><th>Test</th><th>Estimated band</th></tr>${t.map(a=>`<tr><td>${esc(a.date.slice(0,10))}</td><td>${a.module==='overall'?'Full mock':esc(a.module)}</td><td>${a.band}</td></tr>`).join('')}</table>`:'<p>No completed tests yet. Results appear here only after you finish a real test.</p><a class="btn" href="#mocks">See the mock test</a>'}</div>`;
+  historyView(el,{tests:await results(),parts:(await DB.all('attempts')).filter(a=>a.total).sort((a,b)=>String(b.date).localeCompare(String(a.date))),testTag,icon});
 }
 
 // [route, label, build stage, what it will contain]
 const SECTIONS=[
 ['dashboard','Dashboard',1],
 ['mocks','Mock Examinations',1,'Full timed Listening, Reading, Writing and Speaking mocks.'],
-['listening','Listening Practice',2,'Section-by-section practice with replayable audio and automatic marking.'],
+['listening','Listening Practice',1,'Section-by-section practice with replayable audio and automatic marking.'],
 ['reading','Reading Practice',1,'Passages and all question types with evidence highlighting.'],
-['writing','Writing Practice',2,'Timed Task 1 and Task 2 with word count, planning area and autosave.'],
+['writing','Writing Practice',1,'Timed Task 1 and Task 2 with word count, planning area and autosave.'],
 ['speaking','Speaking Practice',1,'Parts 1–3 simulator with microphone recording.'],
 ['tips','Tips & Tricks',1,'Practical strategies for Listening, Reading, Writing and Speaking.'],
 ['masterclass','IELTS Masterclass',1,'Strategy lessons for every question type, with sample answers.'],
@@ -82,17 +78,17 @@ const PROFILE0={id:'me',name:'',target:8,examDate:'',dailyMinutes:60,dailyWords:
 const getProfile=async()=>{const q={...PROFILE0,...(await DB.get('profile','me'))};const t=snapBand(q.target);q.target=t===null?'':t;
   for(const k of ['selfL','selfR','selfW','selfS']){const v=snapBand(q[k],0,9);q[k]=v===null?'':v}return q};
 
-const GROUPS=[['Learning','dashboard listening reading writing speaking'],['Masterclass','masterclass tips pronunciation vocabulary grammar'],['Personal development','tutor notebook planner analytics'],['Examination','mocks history bands'],['Personal','library profile settings']];
+const GROUPS=[['Learning','dashboard listening reading writing speaking'],['Masterclass','masterclass tips pronunciation vocabulary grammar'],['Personal development','tutor notebook planner analytics'],['Examination','mocks history bands'],['Personal','library settings']];
 const ICON={dashboard:'M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z',listening:'M4 15v-3a8 8 0 0116 0v3M4 14h3v6H4zM17 14h3v6h-3z',reading:'M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zv14',writing:'M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3',speaking:'M9 6a3 3 0 016 0v5a3 3 0 01-6 0zM5 11a7 7 0 0014 0M12 18v3',masterclass:'M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5',pronunciation:'M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4',vocabulary:'M4 8h12v12H4zM8 4h12v12',tips:'M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0012 3z',grammar:'M4 6h16M4 12h10M4 18h7M15 17l2 2 4-5',tutor:'M4 5h16v11H9l-5 4z',notebook:'M6 3h13v18H6zM10 8h5M10 12h5M3 7h3M3 17h3',planner:'M4 6h16v15H4zM4 10h16M8 3v5M16 3v5',analytics:'M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6',mocks:'M12 8v5l3 2M12 5a8 8 0 100 16 8 8 0 000-16zM9 2h6',history:'M4 12a8 8 0 103-6L4 8M4 3v5h5M12 8v4l3 2',bands:'M4 18a8 8 0 1116 0M12 18l4-5',library:'M5 4v16M10 4v16M14 5l5 15',profile:'M12 4a4 4 0 100 8 4 4 0 000-8zM4 21c1-8 15-8 16 0',settings:'M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6'};
 const icon=r=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[r]}"/></svg>`;
 function buildNav(){
   const item=r=>{const [,l,s]=SECTIONS.find(x=>x[0]===r)||[r,'My Profile',1];return `<a href="#${r}" data-r="${r}" title="${esc(l)}"${s>1?' class="soon"':''}>${icon(r)}<span>${esc(l)}</span>${s>1?'<small>Soon</small>':''}</a>`};
-  $('#nav').innerHTML='<div class="brand"><b>–</b><span>IELTS Companion<em class="credit">Built by Bishal</em></span></div>'+GROUPS.map(([g,rs])=>`<h2>${g}</h2>${rs.split(' ').map(item).join('')}`).join('')+'<a class="who" href="#profile"><span id="who">My profile</span></a><button id="fold" type="button"></button>';
-  const fold=c=>{document.body.classList.toggle('folded',c);$('#fold').textContent=c?'»':'Collapse sidebar';$('#fold').setAttribute('aria-label',c?'Expand sidebar':'Collapse sidebar')};
+  $('#nav').innerHTML='<div class="brand"><b>–</b><span>IELTS Companion<em class="credit">Built by Bishal</em></span></div><div class="nav-scroll">'+GROUPS.map(([g,rs])=>`<div class="ng"><h2>${g}</h2>${rs.split(' ').map(item).join('')}</div>`).join('')+`</div><div class="nav-foot"><a class="who" href="#profile" data-r="profile" title="My Profile">${icon('profile')}<span id="who">My profile</span></a><button id="fold" type="button"></button></div>`;
+  const fold=c=>{document.body.classList.toggle('folded',c);$('#fold').textContent=c?'»':'«';$('#fold').title=c?'Expand sidebar':'Collapse sidebar';$('#fold').setAttribute('aria-label',c?'Expand sidebar':'Collapse sidebar')};
   fold(localStorage.getItem('navFolded')==='1');
   $('#fold').onclick=()=>{const c=!document.body.classList.contains('folded');localStorage.setItem('navFolded',c?'1':'0');fold(c)};
 }
-function setActive(r){document.querySelectorAll('#nav a').forEach(a=>a.dataset.r===(r.startsWith('tips-')?'tips':r==='vocabulary-compounds'?'vocabulary':r.startsWith('masterclass-')?'masterclass':r)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+function setActive(r){document.querySelectorAll('#nav a').forEach(a=>a.dataset.r===(r.startsWith('tips-')?'tips':r==='vocabulary-compounds'?'vocabulary':r.startsWith('masterclass-')?'masterclass':r)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));document.querySelector('#nav [aria-current]')?.scrollIntoView({block:'nearest'})}
 
 /* ---------- charts (inline SVG, no libraries) ---------- */
 function lineChart(pts,target){
@@ -133,6 +129,7 @@ async function dashboard(el){
   const activity=[...tests.map(t=>[t.date.slice(0,10),`${esc(cap(t.module||'test'))} test, band ${t.band}`]),...ses.map(s=>[s.day,`${esc(cap(s.area))} study, ${s.minutes} min`])].sort((x,y)=>y[0].localeCompare(x[0])).slice(0,6);
   el.innerHTML=`<header class="head"><div class="hl"><h1>${p.name?`Welcome back, ${esc(p.name)}!`:'Welcome!'}</h1><div class="hmeta"><span class="streak" title="Consecutive days with a logged study session"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 01-10 0c0-2 1-3 2-4 .3 1.5 1 2 2 2-.5-3 .5-5 1-8z"/></svg>${streak} day study streak</span>${left>0?`<span class="mute">${left} days until your exam</span>`:left===0?'<span class="mute">Your exam is today</span>':''}</div></div>
    <form id="gf" class="gctl"><label>Target band${bandStepperHtml({id:'gt',value:target,label:'Target band'})}</label><label>Exam date<input id="gd" type="date" value="${esc(p.examDate)}"></label><button>Save</button></form></header>
+  <div id="wg"></div>
   ${mockCard([...tests].reverse())}
   <h2>Individual module practice</h2><div class="tiles">${MODS.map(tile).join('')}</div>
   <div class="dash">
@@ -152,6 +149,7 @@ async function dashboard(el){
     box.innerHTML=`<div class="month"><button class="alt" data-s="-1" aria-label="Previous month">‹</button><b>${f.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</b><button class="alt" data-s="1" aria-label="Next month">›</button></div><div class="cal">${'MTWTFSS'.split('').map(x=>`<i>${x}</i>`).join('')}${'<span></span>'.repeat((f.getDay()+6)%7)}${[...Array(new Date(y,mo+1,0).getDate())].map((_,i)=>{const k=`${y}-${pad(mo+1)}-${pad(i+1)}`;return `<span class="${studied.has(k)?'on ':''}${k===today?'now ':''}${k===p.examDate?'exam':''}" title="${k}">${i+1}</span>`}).join('')}</div>`;
     box.querySelectorAll('button').forEach(b=>b.onclick=()=>{shift+=+b.dataset.s;drawCal();box.querySelector(`[data-s="${b.dataset.s}"]`).focus()})};
   drawCal();
+  mountWidgets(el.querySelector('#wg')).catch(()=>{});
   bindBandSteppers(el);
   $('#gf').onsubmit=async e=>{e.preventDefault();await DB.put('profile',{...await getProfile(),target:$('#gt').value===''?'':+$('#gt').value,examDate:$('#gd').value});toast('Goals saved.');dashboard(el)};
   $('#sf').onsubmit=async e=>{e.preventDefault();const m=Math.round(+$('#smin').value);if(!(m>=1&&m<=720))return toast('Enter minutes between 1 and 720.','err');
@@ -164,33 +162,42 @@ async function profile(el){
   const f=(k,l,t='text',x='')=>`<div><label for="${k}">${l}</label><input id="${k}" data-k="${k}" type="${t}" value="${esc(p[k])}" ${x}></div>`;
   const band=(k,l,min,max,start)=>`<div><label for="${k}">${l}</label>${bandStepperHtml({id:k,k,value:p[k],min,max,start,label:l})}</div>`;
   const ta=(k,l)=>`<label for="${k}">${l}</label><textarea id="${k}" data-k="${k}">${esc(p[k])}</textarea>`;
-  el.innerHTML=`<h1>My Profile</h1><p class="mute">Changes save automatically. <span id="st" class="tag">Saved</span></p>
-  <div class="card"><h2>Goals</h2><div class="row">${f('name','Name')}${band('target','Target band (optional)',4,9,7)}${f('examDate','Exam date (optional)','date')}${f('dailyMinutes','Daily study minutes','number','min="5" max="720"')}${f('dailyWords','Daily new words','number','min="0" max="100"')}</div>${ta('goals','Personal study goals')}</div>
-  <div class="card"><h2>Your own level estimate</h2><p class="mute">Self-reported starting point. Test-based estimates are stored separately.</p><div class="row">${['L','R','W','S'].map(k=>band('self'+k,{L:'Listening',R:'Reading',W:'Writing',S:'Speaking'}[k],0,9,5)).join('')}</div>${ta('strengths','Strengths')}${ta('weaknesses','Weaknesses')}</div>`;
+  el.innerHTML=`<div class="pf"><header class="pf-hero"><span class="pf-av" id="pf-av" aria-hidden="true">${esc((p.name||'').trim().charAt(0).toUpperCase()||'?')}</span><div class="pf-id"><h1>My Profile</h1><p>Changes save automatically. <span id="st" class="tag">Saved</span></p></div><div class="pf-band"><strong id="pf-tb">${p.target?(+p.target).toFixed(1):'–'}</strong><span>Target band</span></div></header>
+  <div class="card pf-goals"><h2>Goals</h2><div class="row">${f('name','Name')}${band('target','Target band (optional)',4,9,7)}${f('examDate','Exam date (optional)','date')}${f('dailyMinutes','Daily study minutes','number','min="5" max="720"')}${f('dailyWords','Daily new words','number','min="0" max="100"')}</div>${ta('goals','Personal study goals')}</div>
+  <div class="card pf-level"><h2>Your own level estimate</h2><p class="mute">Self-reported starting point. Test-based estimates are stored separately.</p><div class="row">${['L','R','W','S'].map(k=>band('self'+k,{L:'Listening',R:'Reading',W:'Writing',S:'Speaking'}[k],0,9,5)).join('')}</div><div class="pf-sw"><div class="pf-s">${ta('strengths','Strengths')}</div><div class="pf-w">${ta('weaknesses','Weaknesses')}</div></div></div></div>`;
   const save=debounce(async()=>{try{await DB.put('profile',p);badge(p);$('#st').textContent='Saved'}catch(e){$('#st').textContent='Not saved';toast('Could not save: '+e.message,'err')}},400);
   bindBandSteppers(el);
+  for(const [k,t] of Object.entries({goals:'What do you want to achieve, and by when?',strengths:'What already feels comfortable?',weaknesses:'What do you want to improve?',selfL:'0–9',selfR:'0–9',selfW:'0–9',selfS:'0–9'}))$('#'+k).placeholder=t;
   el.oninput=e=>{const k=e.target.dataset.k;if(!k)return;let v=e.target.value;
     if(e.target.dataset.band!==undefined)v=v===''?'':+v; // band stepper: always a valid half band
     else if(e.target.type==='number'){if(v==='')v='';else{v=+v;const lo=+e.target.min,hi=+e.target.max;if(isNaN(v)||v<lo||v>hi){e.target.setCustomValidity('Out of range');return}}}
-    e.target.setCustomValidity('');p[k]=v;$('#st').textContent='Saving…';save()};
+    e.target.setCustomValidity('');p[k]=v;if(k==='name')$('#pf-av').textContent=v.trim().charAt(0).toUpperCase()||'?';if(k==='target')$('#pf-tb').textContent=v===''?'–':v.toFixed(1);$('#st').textContent='Saving…';save()};
 }
 
+// Settings page pieces: inline icons, the theme preview cards and readable names for the saved-data stores.
+const SET_ICON={theme:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 3v18',backup:'M12 4v11M7 10l5 5 5-5M5 20h14',storage:'M5 5h14v6H5zM5 13h14v6H5zM8 8h.01M8 16h.01',features:'M13 3L5 14h6l-1 7 9-12h-6z',data:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',erase:'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13'};
+const setHead=(k,t,sub)=>`<header class="set-h"><span class="set-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${SET_ICON[k]}"/></svg></span><div><h2>${t}</h2>${sub?`<p>${sub}</p>`:''}</div></header>`;
+const mini=m=>`<span class="set-mini ${m}"><i></i><b></b><em></em><u></u></span>`;
+const themeCard=th=>`<div class="card set-card">${setHead('theme','Appearance','Choose how the app looks on this device.')}<div class="set-themes" id="th" role="radiogroup" aria-label="Theme">${[['auto','Auto','Follows your device'],['light','Light','Bright and clear'],['dark','Dark','Easier at night']].map(([v,l,d])=>`<label class="set-theme"><input type="radio" name="th" value="${v}"${v===th?' checked':''}><span class="set-prev" aria-hidden="true">${v==='auto'?mini('light')+mini('dark half'):mini(v)}</span><span class="set-name"><strong>${l}</strong><small>${d}</small></span></label>`).join('')}</div></div>`;
+const STORE_LINKS={profile:'profile',kv:'settings',attempts:'history',sessions:'dashboard',mistakes:'dashboard',vocab:'vocabulary',writing:'writing',speaking:'speaking',evaluations:'writing',plans:'planner',notes:'writing'};
+const STORE_NAMES={profile:'Profile',kv:'Preferences',attempts:'Test attempts',sessions:'Study sessions',mistakes:'Mistakes',vocab:'Words',writing:'Writing pieces',speaking:'Speaking records',evaluations:'Evaluations',plans:'Study plans',notes:'Notes'};
 /* ---------- settings & backup ---------- */
 async function settings(el){
   const [c,bk,est,prof]=await Promise.all([DB.counts(),DB.get('kv','lastBackup'),navigator.storage?.estimate?.(),getProfile()]);
   const persisted=await navigator.storage?.persisted?.();
   const th=localStorage.getItem('theme')||'auto';
-  el.innerHTML=`<h1>Settings &amp; Backup</h1>
-  <div class="card"><h2>Appearance</h2><label for="th">Theme</label><select id="th">${['auto','light','dark'].map(t=>`<option ${t===th?'selected':''}>${t}</option>`).join('')}</select></div>
-  <div class="card"><h2>App Icon</h2><div class="ic-bg" role="radiogroup" aria-label="Icon background"><span class="ic-bg-l">Background</span>${Object.entries(ICON_SURFACES).map(([b,v])=>`<label class="ic-bgopt"><input type="radio" name="icbg" value="${b}"${b===getIconBg()?' checked':''}><span>${v.label}</span></label>`).join('')}</div><div role="radiogroup" aria-label="App icon">${['Classic','Minimal','Bubble'].map(g=>`<div class="ic-grp"><h3>${g}</h3><div class="ict">${Object.entries(ICONS).filter(([,v])=>v.group===g).map(([k,v])=>`<label class="ic-opt"><input type="radio" name="ict" value="${k}"${k===getIconId()?' checked':''} aria-label="${g} — ${v.label}"><span class="ic-prev">${iconById(k,{score:+prof.target||0,surface:getIconBg()})}</span><span class="ic-name">${v.label}${k===DEFAULT_ICON?' <em>Default</em>':v.note?` <em>${v.note}</em>`:''}</span></label>`).join('')}</div></div>`).join('')}</div>
+  el.innerHTML=`<h1>Settings &amp; Backup</h1><p class="mute"><small>IELTS Companion · Version 281</small></p>
+  ${themeCard(th)}
+  <div class="card"><h2>App Icon</h2><div class="ic-bg" role="radiogroup" aria-label="Icon background"><span class="ic-bg-l">Background</span>${Object.entries(ICON_SURFACES).map(([b,v])=>`<label class="ic-bgopt"><input type="radio" name="icbg" value="${b}"${b===getIconBg()?' checked':''}><span>${v.label}</span></label>`).join('')}</div><div role="radiogroup" aria-label="App icon">${['Symbol','Classic','Minimal','Bubble'].map(g=>`<div class="ic-grp"><h3>${g}</h3><div class="ict">${Object.entries(ICONS).filter(([,v])=>v.group===g).map(([k,v])=>`<label class="ic-opt"><input type="radio" name="ict" value="${k}"${k===getIconId()?' checked':''} aria-label="${g} — ${v.label}"><span class="ic-prev">${iconById(k,{score:+prof.target||0,surface:getIconBg()})}</span><span class="ic-name">${v.label}${k===DEFAULT_ICON?' <em>Default</em>':v.note?` <em>${v.note}</em>`:''}</span></label>`).join('')}</div></div>`).join('')}</div>
    <p class="mute">Pick one of 7 icons: Classic (cap, score and name), Minimal (ring and score only) or Bubble (speech-bubble ring with cap, score and name), on a dark or a white background. The sidebar badge and these previews show your target band (${+prof.target?(+prof.target).toFixed(1):'not set'}) and update when you change it in <a href="#profile">Profile</a>. On Android the home-screen icon switches too and shows your target band.</p></div>
-  <div class="grid"><div class="card"><h2>Backup</h2><p class="mute">Last backup: ${bk?new Date(bk.value).toLocaleString():'never'}</p><button id="ex">Download backup file</button>
-   <label for="im">Restore from a backup file</label><input id="im" type="file" accept=".json,application/json"><p class="mute">Restoring replaces all current data. Download a backup first.</p></div>
-  <div class="card"><h2>Storage</h2><p>${est?`${(est.usage/1048576).toFixed(2)} MB used`:'Usage unavailable'}</p><p class="mute">Protected from automatic clearing: <strong>${persisted?'yes':'not yet'}</strong></p>${persisted?'':'<button id="ps" class="alt">Request protection</button>'}</div>
-  <div class="card"><h2>Features and connectivity</h2><p><span class="tag">Works offline</span> Everything built so far.</p><p><span class="tag">Online AI</span> No AI service is connected. No AI evaluation will be shown unless you connect one in a later stage.</p></div></div>
-  <div class="card"><h2>Saved data</h2><table>${Object.entries(c).map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</table></div>
-  <div class="card"><h2>Erase everything</h2><p class="mute">This permanently deletes all learning history on this device. Type DELETE to enable the button.</p><div class="row"><input id="cf" aria-label="Type DELETE" autocomplete="off"><button id="cl" class="danger" disabled>Erase all data</button></div></div>
+  <div class="set-grid"><div class="card set-card set-backup">${setHead('backup','Backup')}<p class="set-pill ${bk?'ok':'warn'}">${bk?'Last backup: '+new Date(bk.value).toLocaleString():'No backup yet'}</p><button id="ex">Download backup file</button>
+   <input id="im" class="set-file" type="file" accept=".json,application/json"><label for="im" class="set-filebtn">Restore from a backup file</label><p class="mute">Restoring replaces the data listed below. Masterclass, Error Notebook, Personal Library and some other progress are not in the file.</p></div>
+  <div class="card set-card set-storage">${setHead('storage','Storage')}<p class="set-num">${est?`${(est.usage/1048576).toFixed(2)} <small>MB used</small>`:'<small>Usage unavailable</small>'}</p><p class="set-pill ${persisted?'ok':'warn'}">${persisted?'Protected from automatic clearing':'Not protected from automatic clearing'}</p>${persisted?'':'<button id="ps" class="alt">Request protection</button>'}</div>
+  <div class="card set-card set-features">${setHead('features','Features and connectivity')}<ul class="set-list"><li class="on"><strong>Works offline</strong><span>Everything built so far.</span></li><li><strong>Online AI</strong><span>No AI service is connected. No AI evaluation will be shown unless you connect one in a later stage.</span></li></ul></div></div>
+  <div class="card set-card set-data">${setHead('data','Saved data','What is stored in the app database on this device.')}<table>${Object.entries(c).map(([k,v])=>`<tr${v?'':' class="zero"'}><td>${STORE_NAMES[k]||k}</td><td><a href="#${STORE_LINKS[k]||'settings'}" data-store="${k}" aria-label="${STORE_NAMES[k]||k}: ${v}. Open">${v.toLocaleString()}</a></td></tr>`).join('')}</table></div>
+  <div class="card set-card set-erase">${setHead('erase','Erase data','Permanently deletes the saved data listed above. Masterclass and Error Notebook progress are not erased.')}<div class="row"><input id="cf" aria-label="Type DELETE" placeholder="Type DELETE to confirm" autocomplete="off"><button id="cl" class="danger" disabled>Erase saved data</button></div></div>
   <p class="mute">Note: audio recordings are not part of the backup file yet. That arrives with the Speaking module in Stage 2.</p>`;
+  const pref=el.querySelector('a[data-store=kv]');if(pref)pref.onclick=e=>{e.preventDefault();$('#th').scrollIntoView({behavior:'smooth',block:'center'})};
   $('#th').onchange=e=>{localStorage.setItem('theme',e.target.value);applyTheme()};
   const iconToast=x=>toast(x==='ok'?'Icon updated! It may take a moment to refresh on your home screen.':x==='web'?'Icon saved. The home-screen icon changes in the Android app.':'Icon saved in the app, but the home-screen icon could not be changed on this device.',x==='fail'?'err':'');
   el.querySelectorAll('input[name=ict]').forEach(r=>r.onchange=async()=>{setIconId(r.value);badge();document.documentElement.dataset.ic=iconAccent(r.value)==='mint'?'mint':'';iconToast(await applyLauncherIcon(r.value))});
@@ -199,7 +206,7 @@ async function settings(el){
     el.querySelectorAll('.ic-opt').forEach(l=>{l.querySelector('.ic-prev').innerHTML=iconById(l.querySelector('input').value,{score:+prof.target||0,surface:r.value})});
     iconToast(await applyLauncherIcon(getIconId()))});
   $('#ps')&&($('#ps').onclick=async()=>{const ok=await navigator.storage?.persist?.();toast(ok?'Storage protected.':'The browser declined. Back up regularly instead.',ok?'':'err');settings(el)});
-  $('#ex').onclick=async()=>{try{const d=await DB.exportAll();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));
+  $('#ex').onclick=async()=>{try{await (await import('./writing/store.js')).recoverJournal((await import('./writing/db-store.js')).writingStore);const d=await DB.exportAll();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));
     a.download=`ielts-companion-backup-${dayKey(Date.now())}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e4);await DB.put('kv',{id:'lastBackup',value:d.exportedAt});toast('Backup downloaded.');settings(el)}catch(e){toast('Backup failed: '+e.message,'err')}};
   $('#im').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());
     if(!confirm(`Replace all current data with this backup (exported ${d.exportedAt||'unknown date'})?`)){e.target.value='';return}
@@ -219,7 +226,7 @@ window.IELTSLibrary={saveMaterial:i=>personalLibrary.saveMaterial(i)};
 /* ---------- router ---------- */
 function applyTheme(){const t=localStorage.getItem('theme')||'auto';t==='auto'?delete document.documentElement.dataset.theme:document.documentElement.dataset.theme=t}
 async function render(){
-  stopVoice();
+  stopVoice();stopListening();
   const r=location.hash.slice(1)||'dashboard',old=$('#view'),el=old.cloneNode(false);old.replaceWith(el); // stale renders write to a detached node
   setActive(r);$('#nav').classList.remove('open');$('#menu').setAttribute('aria-expanded','false');
   try{
@@ -228,6 +235,8 @@ async function render(){
   }catch(e){el.innerHTML=`<div class="notice"><strong>Something went wrong.</strong> ${esc(e.message)} Reload the page. Your saved data is not affected.</div>`}
   try{const p=await getProfile();badge(p);$('#who').textContent=p.name||'My profile'}catch(e){}
   el.focus();
+  // Back from a link on this page: return to the same spot.
+  const y=history.state?.y;if(y!=null){history.replaceState({...history.state,y:undefined},'');scrollTo(0,y)}
   if(!window.__appReady){window.__appReady=true;dispatchEvent(new Event('ielts:ready'))}
 }
 buildNav();
@@ -237,4 +246,4 @@ addEventListener('hashchange',render);
 addEventListener('keydown',e=>{if(e.key==='Escape'){$('#nav').classList.remove('open');$('#menu').setAttribute('aria-expanded','false')}});
 initNav(render);
 DB.open().then(render).catch(e=>{$('#view').innerHTML=`<div class="notice">Storage is unavailable: ${esc(e.message)}. Private browsing modes often block it.</div>`});
-if('serviceWorker'in navigator&&location.protocol!=='file:'&&!window.Capacitor?.isNativePlatform?.())navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker'in navigator&&location.protocol!=='file:'&&!window.Capacitor?.isNativePlatform?.())navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});

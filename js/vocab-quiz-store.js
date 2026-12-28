@@ -48,7 +48,7 @@ const full=x=>obj(x)&&(typeof x.id==='string'||typeof x.id==='number')&&['text',
 export function readHistory(){
   const r=history(),list=[];let skipped=0,partial=0;
   for(const h of r.data.sessions){
-    if(!valid(h)||!['words','upgrades','phrases'].includes(h.src)||h.correct>h.answered||h.answered>h.total){skipped++;continue}
+    if(!valid(h)||!['words','upgrades','phrases','unc'].includes(h.src)||h.correct>h.answered||h.answered>h.total){skipped++;continue}
     const wrong=Array.isArray(h.wrong)?h.wrong.filter(full):[];
     if(wrong.length!==h.answered-h.correct)partial++;
     list.push({...h,wrong});

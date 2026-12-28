@@ -1,3 +1,4 @@
+import {sectionTabs} from './section-tabs.js';
 // Speaking Tests page (#speaking), Step 1A: active shell + storage. Loaded on demand by library.js (which owns the shared Reading/Listening/Writing hub).
 // Same hub chrome as the other modules (Exam/Practice, All Tests/Recent, search, Topic/Book and Status filters, Clear, Tips & Tricks and Pronunciation Academy links).
 // Step 1B-1: the offline question bank (js/qbank/data/speaking-*.js, original practice sets) feeds the cards, search, filters and the study view in the details dialog.
@@ -128,6 +129,7 @@ export async function speakingHub(el,{store=speakingStore}={}){
    <div class="sp-stats" aria-label="Speaking overview"></div>
    <div class="cards"></div><dialog aria-labelledby="dt"></dialog></div>`;
   const root=el.querySelector('.lib'),dlg=root.querySelector('dialog'),$=s=>root.querySelector(s),search=$('[type=search]'),srcSel=$('#lsrc'),stSel=$('#lst');
+  sectionTabs(root,'speaking',()=>Att.attemptRows(state.sessions,catalog,{}).filter(r=>r.ses.status==='completed').map(r=>{const v=Att.attemptView(r.ses,null).ratings;return {title:r.title,date:r.ses.completedAt,score:v.avg!==null?`Self-rated average ${v.avg.toFixed(1)}`:'Not fully self-rated'}}));
   const filtersOn=()=>!!ui.q||ui.src!=='all'||ui.status!=='all';
   const fillSources=()=>{const g=facetGroups(catalog);if(ui.src!=='all'&&![...g.books,...g.topics].includes(ui.src))ui.src='all';
     const grp=(l,a)=>a.length?`<optgroup label="${l}">${a.map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join('')}</optgroup>`:'';
