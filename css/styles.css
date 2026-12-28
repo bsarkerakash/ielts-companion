@@ -2667,7 +2667,7 @@ body.wx-open{overflow:hidden}
 
 /* Sidebar: pinned brand and profile, scrolling menu, one colour per area */
 #nav{display:flex;flex-direction:column;overflow:hidden;padding:0;width:256px}
-body:not(.folded) main,body:not(.folded) main:has(>.mc){margin-left:256px}
+@media(min-width:861px){body:not(.folded) main,body:not(.folded) main:has(>.mc){margin-left:256px}}
 #nav .brand{flex:none;padding:14px 16px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
 .nav-scroll{flex:1;min-height:0;overflow:hidden auto;padding:4px 10px 12px;scrollbar-width:thin;scrollbar-color:transparent transparent;overscroll-behavior:contain}
 #nav:hover .nav-scroll,#nav:focus-within .nav-scroll{scrollbar-color:color-mix(in srgb,var(--mute) 35%,transparent) transparent}
