@@ -66,16 +66,17 @@ export async function mountWidgets(host){
   }
   function gallery(confirm){
     const hidden=items.filter(x=>x.hidden&&W[x.type]),full=items.length>=MAX;
-    dlg.innerHTML=`<div class="wg-head"><h2>Add widgets</h2><button type="button" data-a="close">Done</button></div>${full?`<p>The limit is ${MAX} widgets. Remove one to add another.</p>`:''}${CATS.map((c,i)=>`<h3>${c}</h3><div class="wg-pick">${Object.entries(W).filter(([,d])=>d.c===i).map(([t,d])=>{const n=items.filter(x=>x.type===t).length;return `<button type="button" data-add="${t}"${full?' disabled':''}>+ ${d.t}${n?` <small>${n} added</small>`:''}</button>`}).join('')}</div>`).join('')}${hidden.length?`<h3>Hidden widgets</h3><div class="wg-pick">${hidden.map(x=>`<button type="button" data-show="${x.uid}">Show ${W[x.type].t}</button>`).join('')}</div>`:''}<hr><button type="button" data-a="${confirm?'reset':'ask'}">${confirm?'Yes, replace my arrangement':'Restore default arrangement'}</button>`;
+    dlg.innerHTML=`<div class="wg-head wg-gh"><h2>Add widgets</h2><button type="button" data-a="close">Done</button></div>${full?`<p>The limit is ${MAX} widgets. Remove one to add another.</p>`:''}${CATS.map((c,i)=>`<h3>${c}</h3><div class="wg-pick">${Object.entries(W).filter(([,d])=>d.c===i).map(([t,d])=>{const n=items.filter(x=>x.type===t).length;return `<div class="wg-row"><span>${d.t}${n?` <small>${n} added</small>`:''}</span><button type="button" data-del="${t}" aria-label="Remove one ${d.t}"${n?'':' disabled'}>−</button><button type="button" data-add="${t}" aria-label="Add ${d.t}"${full?' disabled':''}>+</button></div>`}).join('')}</div>`).join('')}${hidden.length?`<h3>Hidden widgets</h3><div class="wg-pick">${hidden.map(x=>`<button type="button" data-show="${x.uid}">Show ${W[x.type].t}</button>`).join('')}</div>`:''}<hr><button type="button" data-a="${confirm?'reset':'ask'}">${confirm?'Yes, replace my arrangement':'Restore default arrangement'}</button>`;
   }
   dlg.onclick=e=>{
-    const b=e.target.closest('button');if(!b)return;const {a,add:t,show}=b.dataset;
+    const b=e.target.closest('button');if(!b)return;const {a,add:t,show,del}=b.dataset;
     if(a==='close'){history.back();return}
     if(a==='ask'){gallery(true);dlg.querySelector('[data-a=reset]').focus();return}
     if(a==='reset')commit(defaults(),'Default arrangement restored.');
     if(t)commit(add(items,t),W[t].t+' added.');
+    if(del){const last=items.filter(x=>x.type===del).pop();if(last)commit(items.filter(x=>x!==last),W[del].t+' removed.')}
     if(show)commit(items.map(x=>x.uid===show?{...x,hidden:false}:x),'Widget shown.');
-    const top=dlg.scrollTop;gallery();dlg.scrollTop=top;(t?dlg.querySelector(`[data-add="${t}"]`):dlg.querySelector('[data-a=close]'))?.focus();
+    const top=dlg.scrollTop;gallery();dlg.scrollTop=top;(dlg.querySelector(t?`[data-add="${t}"]`:`[data-del="${del}"]:not(:disabled)`)||dlg.querySelector(del?`[data-add="${del}"]`:'[data-a=close]'))?.focus({preventScroll:true});
   };
   dlg.oncancel=e=>{e.preventDefault();history.back()};
   host.onclick=e=>{
@@ -86,7 +87,7 @@ export async function mountWidgets(host){
     if(a==='gallery'){gallery();enterSub();addEventListener('popstate',()=>{if(dlg.open)dlg.close()},{once:true});dlg.showModal();return}
     const uid=b.closest('.wg-item')?.dataset.id;if(!uid)return; // a gallery button redrawn before the click bubbled here
     const sel=`[data-id="${uid}"] [data-a=menu]`;
-    if(a==='menu'){menu=menu===uid?null:uid;draw();host.querySelector(menu?`[data-id="${uid}"] .wg-menu button`:sel)?.focus();return}
+    if(a==='menu'){menu=menu===uid?null:uid;draw();const m=host.querySelector('.wg-menu');if(m&&m.getBoundingClientRect().left<8){m.style.right='auto';m.style.left='8px'}host.querySelector(menu?`[data-id="${uid}"] .wg-menu button`:sel)?.focus();return}
     const set=p=>items.map(x=>x.uid===uid?{...x,...p}:x);
     if(a.startsWith('size:'))commit(set({size:a.slice(5)}),'Size saved.',sel);
     else if(a==='hide')commit(set({hidden:true}),'Widget hidden. Show it again from Add Widget.','[data-a=gallery]');

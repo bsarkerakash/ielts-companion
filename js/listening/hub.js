@@ -1,4 +1,5 @@
 // Listening catalog shell, using the shared hub markup.
+import {FILTER_BTN} from '../filter-sheet.js';
 import * as L from '../qbank/listening/index.js';
 import {sectionTabs} from '../section-tabs.js';
 import {mountPlayer,stopListening} from './player.js';
@@ -9,10 +10,10 @@ const opts=a=>a.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
 export function listeningHub(el){
   const ui={mode:'exam',cat:'all',diff:'all',audio:'all',q:''};
   el.innerHTML=`<div class="lib" style="--m:#0f766e">
-  <header class="lhead"><span class="lic">${ICON}</span><div><small>IELTS Academic · Listening</small><h1>Listening Tests</h1><p>4 parts · 40 questions · about 30 min</p></div><a class="btn sec tipsbtn" href="#tips-listening">Tips &amp; Tricks</a></header>
+  <header class="lhead"><span class="lic">${ICON}</span><div><small>IELTS Academic · Listening</small><h1>Listening Tests</h1><p>40 questions · 30 min</p></div><a class="btn sec tipsbtn" href="#tips-listening"><span class="f">Tips &amp; Tricks</span><span class="s">Tips</span></a></header>
   <div class="seg" role="group" aria-label="Mode"><button type="button" data-mode="exam">Exam Mode</button><button type="button" data-mode="practice">Practice Mode</button></div>
   <div class="ltabs" role="group" aria-label="Show"><button type="button" data-cat="all">All Tests</button><button type="button" data-cat="recent">Recent</button></div>
-  <div class="lbar"><label class="sb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5"/></svg><input type="search" placeholder="Search tests..." aria-label="Search tests"></label>
+  <div class="lbar"><label class="sb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5"/></svg><input type="search" placeholder="Search tests..." aria-label="Search tests"></label>${FILTER_BTN}
    <select data-f="diff" aria-label="Difficulty">${opts([['all','All levels'],...L.DIFFICULTIES.map(d=>[d,d])])}</select>
    <select data-f="audio" aria-label="Audio">${opts([['all','All audio'],['ready','Audio ready'],['pending_audio','Audio pending']])}</select></div>
   <div class="cards"></div><p class="mute">${L.ATTRIBUTION}</p><dialog aria-labelledby="ldt"></dialog></div>`;

@@ -1,4 +1,5 @@
 // Writing Studio hub (#writing), loaded on demand by library.js. Reuses the shared library chrome (.lib, .tc, .seg ...).
+import {FILTER_BTN} from '../filter-sheet.js';
 import * as Bank from '../qbank/writing/index.js';
 import {writingStore as store} from './db-store.js';
 import {statusOf,recoverJournal,newId,countWords} from './store.js';
@@ -45,9 +46,9 @@ export async function writingHub(el,keep=false){
   await load();
 
   el.innerHTML=`<div class="lib wst" style="--m:#c2410c">
-   <header class="lhead"><span class="lic">${svg('tests')}</span><div><small>IELTS Academic · Writing</small><h1>Writing Tests</h1><p>Develop your IELTS Academic Writing skills through structured practice and timed examinations.</p></div><a class="btn sec tipsbtn" href="#tips-writing">Tips &amp; Tricks</a><button type="button" class="btn sec tipsbtn pronbtn" data-custom>Add your own prompt</button></header>
+   <header class="lhead"><span class="lic">${svg('tests')}</span><div><small>IELTS Academic · Writing</small><h1>Writing Tests</h1><p>Task 1 + 2 · 60 min</p></div><a class="btn sec tipsbtn" href="#tips-writing"><span class="f">Tips &amp; Tricks</span><span class="s">Tips</span></a><button type="button" class="btn sec tipsbtn pronbtn" data-custom><span class="f">Add your own prompt</span><span class="s">+ Prompt</span></button></header>
    <div class="seg" role="group" aria-label="Mode"><button type="button" data-mode="exam">Exam Mode</button><button type="button" data-mode="practice">Practice Mode</button></div>
-   <nav class="wsec" aria-label="Writing sections">${NAV.map(([k,t])=>`<button type="button" class="btn sec" data-view="${k}">${t.replace('Band 9 Writing ','Band 9 ').replace('Writing ','')}</button>`).join('')}</nav>
+   <nav class="wsec" aria-label="Writing sections">${NAV.map(([k,t])=>`<button type="button" class="btn sec" data-view="${k}">${svg(k)}<span class="f">${t.replace('Band 9 Writing ','Band 9 ').replace('Writing ','')}</span><span class="s">${{tests:'Tests',learn:'Learn',evaluation:'Evaluate',notebook:'Notebook',library:'Band 9'}[k]}</span></button>`).join('')}</nav>
    ${failed?`<p class="wnote" role="alert">Saved writing could not be read (${esc(failed)}). You can still browse the questions.</p>`:''}
    <div id="wpanel"></div><dialog class="wd" aria-labelledby="wdt"></dialog></div>`;
   const root=el.querySelector('.wst'),panel=root.querySelector('#wpanel'),dlg=root.querySelector('dialog');
@@ -63,6 +64,7 @@ export async function writingHub(el,keep=false){
 
   const parts=id=>{const f=Bank.listFullTests().find(x=>x.id===id);return `<ul class="pl">${[f.task1Id,f.task2Id].map((q,i)=>`<li>Task ${i+1}: ${esc(Bank.getQuestion(q).title)}</li>`).join('')}</ul>`};
   function grid(){
+    const c=panel.querySelector('.lbar [data-clear]');if(c)c.disabled=!(ui.q||ui.src!=='all'||ui.status!=='all');
     // Full tests only; other cards appear only for your own prompts or work you already saved.
     let list=cards().map(c=>({...c,...info(c)})).filter(c=>(c.type==='full'||c.custom||c.draft||c.last)&&(ui.quick==='all'||c.type===ui.quick)&&(ui.status==='all'||c.status===ui.status)&&(ui.src==='all'||c.origin===ui.src||c.topics.includes(ui.src))&&(ui.cat==='all'||c.draft)&&`${c.title} ${c.sub} ${c.text}`.toLowerCase().includes(ui.q));
     if(ui.cat==='recent')list.sort((a,b)=>b.last.localeCompare(a.last));
@@ -82,8 +84,8 @@ export async function writingHub(el,keep=false){
   function tests(){
     const topics=[...new Set(cards().flatMap(c=>[c.origin,...c.topics]))];
     panel.innerHTML=`<div class="ltabs" role="group" aria-label="Show"><button type="button" data-cat="all">All Tests</button><button type="button" data-cat="recent">Recent</button></div>
-     <div class="lbar"><label class="sb">${svg('search')}<input type="search" placeholder="Search writing tests..." aria-label="Search writing tests" value="${esc(ui.q)}"></label>
-      <select data-f="src" aria-label="Topic or book">${opt('all','All Topics / Books',ui.src)}${topics.map(t=>opt(t,t,ui.src)).join('')}</select>
+     <div class="lbar"><label class="sb">${svg('search')}<input type="search" placeholder="Search writing tests..." aria-label="Search writing tests" value="${esc(ui.q)}"></label>${FILTER_BTN}
+      <select data-f="src" aria-label="Topic or book">${opt('all','All topics',ui.src)}${topics.map(t=>opt(t,t,ui.src)).join('')}</select>
       <select data-f="status" aria-label="Status">${opt('all','All statuses',ui.status)}${Object.keys(CLS).map(s=>opt(s,s,ui.status)).join('')}</select>
       <button type="button" class="clr" data-clear>Clear</button></div>
      <div class="cards"></div><div class="wr-past"></div>`;
