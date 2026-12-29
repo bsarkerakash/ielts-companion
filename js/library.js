@@ -1,5 +1,6 @@
 // One module hub (header, mode switch, tabs, filter toolbar, card grid, selection dialog) shared by Listening, Reading, Writing and Speaking.
 // Add content/engine per module in CFG. A module with no tests (no `live` content) shows one empty-state card instead of a grid.
+import {FILTER_BTN} from './filter-sheet.js';
 import * as DB from './db.js';
 import {sectionTabs} from './section-tabs.js';
 import * as Bank from './qbank/index.js';
@@ -46,11 +47,11 @@ export async function library(el,m){
   };
   const opts=(arr,all0)=>[[all0[0],all0[1]],...arr.map(x=>[x,x])].map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('');
   el.innerHTML=`<div class="lib" style="--m:${c.color}">
-   <header class="lhead"><span class="lic">${svg(c.key)}</span><div><small>IELTS Academic · ${c.name}</small><h1>${c.name} Tests</h1><p>${c.sub}</p></div><a class="btn sec tipsbtn" href="#tips-${m}">Tips &amp; Tricks</a>${m==='speaking'?'<a class="btn sec tipsbtn pronbtn" href="#pronunciation">Pronunciation Academy</a>':''}</header>
+   <header class="lhead"><span class="lic">${svg(c.key)}</span><div><small>IELTS Academic · ${c.name}</small><h1>${c.name} Tests</h1><p>${m==='reading'?'40 questions · 60 min':c.stats}</p></div><a class="btn sec tipsbtn" href="#tips-${m}"><span class="f">Tips &amp; Tricks</span><span class="s">Tips</span></a>${m==='speaking'?'<a class="btn sec tipsbtn pronbtn" href="#pronunciation">Pronunciation Academy</a>':''}</header>
    <div class="seg" role="group" aria-label="Mode"><button data-mode="exam">Exam Mode</button><button data-mode="practice">Practice Mode</button></div>
    <div class="ltabs" role="group" aria-label="Show"><button data-cat="all">All Tests</button><button data-cat="recent">Recent</button></div>
-   <div class="lbar"><label class="sb">${svg('search')}<input type="search" placeholder="Search tests..." aria-label="Search tests"></label>
-    <select id="lsrc" aria-label="Topic or book">${opts(sources,['all','All Topics / Books'])}</select>
+   <div class="lbar"><label class="sb">${svg('search')}<input type="search" placeholder="Search tests..." aria-label="Search tests"></label>${FILTER_BTN}
+    <select id="lsrc" aria-label="Topic or book">${opts(sources,['all','All topics'])}</select>
     <select id="lst" aria-label="Status">${['All','Available','In progress','Completed'].map(s=>`<option value="${s==='All'?'all':s}">${s==='All'?'All statuses':s}</option>`).join('')}</select>
     <button type="button" class="clr" data-clear>Clear</button></div>
    <div class="cards"></div><dialog aria-labelledby="dt"></dialog></div>`;

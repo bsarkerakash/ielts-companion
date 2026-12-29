@@ -39,9 +39,10 @@ const ready=()=>MOCKS.filter(m=>MODS.every(k=>m[k]));
 const results=async()=>(await DB.all('attempts')).filter(a=>typeof a.band==='number'&&a.date).sort((a,b)=>b.date.localeCompare(a.date));
 function mockCard(tests){
   const [a,b]=tests.filter(t=>t.module==='overall'),n=ready().length,d=a&&b?a.band-b.band:null;
-  return `<section class="card mockhero" aria-labelledby="mh"><div class="mh-top"><h2 id="mh">Full IELTS Academic Mock Test</h2><p>One complete examination covering all four modules, about 2 hours 45 minutes.</p></div>
-  <ul class="mh-mods">${PLAN.map(([k,l,t])=>`<li class="${k}"><span class="ib">${icon(k)}</span><span><b>${l}</b><small>${t}</small></span></li>`).join('')}</ul>
-  <div class="mh-foot"><p class="mute">${n} complete mock test${n===1?'':'s'} available. ${a?`Latest result: estimated band ${a.band} (${esc(a.date.slice(0,10))}).`:'No mock results yet.'}${d===null?'':` Change from previous: ${d>0?'+':''}${d.toFixed(1)}.`}</p>
+  const short={listening:'30 min+',reading:'60 min',writing:'60 min',speaking:'11–14 min'};
+  return `<section class="card mockhero" aria-labelledby="mh"><div class="mh-top"><h2 id="mh">Full IELTS Academic Mock Test</h2><p>All four modules · about 2 h 45 min</p></div>
+  <ul class="mh-mods">${PLAN.map(([k,l])=>`<li class="${k}"><span class="ib">${icon(k)}</span><b>${l}</b><small>${short[k]}</small></li>`).join('')}</ul>
+  <div class="mh-foot"><p class="mute">${n?`${n} mock test${n===1?'':'s'}`:'No full mock tests yet'}${a?` · Latest band ${a.band}${d===null?'':` (${d>0?'+':''}${d.toFixed(1)})`}`:n?' · No results yet':''}</p>
   <div class="mh-act"><a class="btn" href="#mocks">Start Full Mock Test</a><a class="btn sec" href="#history">Test History</a></div></div></section>`;
 }
 async function mocks(el){mocksPage(el,{plan:PLAN,tests:ready(),icon})}
@@ -125,7 +126,7 @@ async function dashboard(el){
   const empty=t=>`<p class="empty">${t}</p>`,card=(c,h,b)=>`<section class="card ${c}"><h2>${h}</h2>${b}</section>`,list=x=>`<ul class="plain">${x.map(i=>`<li>${i}</li>`).join('')}</ul>`;
   const goal=(l,v,g,u)=>`<div class="goal"><div class="gl"><span>${l}</span><b>${v} / ${g}${u?' '+u:''}</b></div><div class="gbar" role="progressbar" aria-label="${l}" aria-valuemin="0" aria-valuemax="${g||1}" aria-valuenow="${Math.min(v,g||1)}"><i style="width:${Math.min(100,v/(g||1)*100)}%"></i></div></div>`;
   const scale=v=>`<div class="scale">${v!=null?`<u style="width:${v/9*100}%"></u>`:''}${target?`<em style="left:${target/9*100}%" title="Target ${target}"></em>`:''}</div>`;
-  const tile=m=>{const t=of(m),avg=t.length?t.reduce((s,x)=>s+x.band,0)/t.length:null,soon=m!=='reading';return `<section class="card tile ${m}"><h3><span class="ib">${icon(m)}</span>${cap(m)}${soon?'<small class="soonpill">Soon</small>':''}</h3><p class="avg">${avg!=null?avg.toFixed(1):'—'}<small>average</small>${target?`<span class="tgt">Target ${target.toFixed(1)}</span>`:''}</p>${scale(avg)}<p class="mute help">${t.length?`${t.length} test${t.length>1?'s':''} saved.`:soon?'':'No tests yet.'}${soon?' Practice is not built yet.':''}</p><a class="btn pb" href="#${m}">Practice →</a><a class="tlink" href="#tips-${m}">Tips &amp; Tricks for ${cap(m)}</a></section>`};
+  const tile=m=>{const t=of(m),avg=t.length?t.reduce((s,x)=>s+x.band,0)/t.length:null;return `<section class="card tile ${m}"><h3><span class="ib">${icon(m)}</span>${cap(m)}</h3><p class="avg">${avg!=null?avg.toFixed(1):'—'}<small>average</small>${target?`<span class="tgt">Target ${target.toFixed(1)}</span>`:''}</p>${scale(avg)}<p class="mute help">${t.length?`${t.length} band result${t.length>1?'s':''}.`:'No band results yet.'}</p><a class="btn pb" href="#${m}">Practice →</a><a class="tlink" href="#tips-${m}" aria-label="Tips and tricks for ${cap(m)}">Tips &amp; Tricks</a></section>`};
   const activity=[...tests.map(t=>[t.date.slice(0,10),`${esc(cap(t.module||'test'))} test, band ${t.band}`]),...ses.map(s=>[s.day,`${esc(cap(s.area))} study, ${s.minutes} min`])].sort((x,y)=>y[0].localeCompare(x[0])).slice(0,6);
   el.innerHTML=`<header class="head"><div class="hl"><h1>${p.name?`Welcome back, ${esc(p.name)}!`:'Welcome!'}</h1><div class="hmeta"><span class="streak" title="Consecutive days with a logged study session"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 01-10 0c0-2 1-3 2-4 .3 1.5 1 2 2 2-.5-3 .5-5 1-8z"/></svg>${streak} day study streak</span>${left>0?`<span class="mute">${left} days until your exam</span>`:left===0?'<span class="mute">Your exam is today</span>':''}</div></div>
    <form id="gf" class="gctl"><label>Target band${bandStepperHtml({id:'gt',value:target,label:'Target band'})}</label><label>Exam date<input id="gd" type="date" value="${esc(p.examDate)}"></label><button>Save</button></form></header>
@@ -186,7 +187,7 @@ async function settings(el){
   const [c,bk,est,prof]=await Promise.all([DB.counts(),DB.get('kv','lastBackup'),navigator.storage?.estimate?.(),getProfile()]);
   const persisted=await navigator.storage?.persisted?.();
   const th=localStorage.getItem('theme')||'auto';
-  el.innerHTML=`<h1>Settings &amp; Backup</h1><p class="mute"><small>IELTS Companion · Version 281</small></p>
+  el.innerHTML=`<h1>Settings &amp; Backup</h1><p class="mute"><small>IELTS Companion · Version 293</small></p>
   ${themeCard(th)}
   <div class="card"><h2>App Icon</h2><div class="ic-bg" role="radiogroup" aria-label="Icon background"><span class="ic-bg-l">Background</span>${Object.entries(ICON_SURFACES).map(([b,v])=>`<label class="ic-bgopt"><input type="radio" name="icbg" value="${b}"${b===getIconBg()?' checked':''}><span>${v.label}</span></label>`).join('')}</div><div role="radiogroup" aria-label="App icon">${['Symbol','Classic','Minimal','Bubble'].map(g=>`<div class="ic-grp"><h3>${g}</h3><div class="ict">${Object.entries(ICONS).filter(([,v])=>v.group===g).map(([k,v])=>`<label class="ic-opt"><input type="radio" name="ict" value="${k}"${k===getIconId()?' checked':''} aria-label="${g} — ${v.label}"><span class="ic-prev">${iconById(k,{score:+prof.target||0,surface:getIconBg()})}</span><span class="ic-name">${v.label}${k===DEFAULT_ICON?' <em>Default</em>':v.note?` <em>${v.note}</em>`:''}</span></label>`).join('')}</div></div>`).join('')}</div>
    <p class="mute">Pick one of 7 icons: Classic (cap, score and name), Minimal (ring and score only) or Bubble (speech-bubble ring with cap, score and name), on a dark or a white background. The sidebar badge and these previews show your target band (${+prof.target?(+prof.target).toFixed(1):'not set'}) and update when you change it in <a href="#profile">Profile</a>. On Android the home-screen icon switches too and shows your target band.</p></div>
@@ -234,7 +235,8 @@ async function render(){
     else{const s=SECTIONS.find(x=>x[0]===r);s?pending(el,s):go('dashboard')}
   }catch(e){el.innerHTML=`<div class="notice"><strong>Something went wrong.</strong> ${esc(e.message)} Reload the page. Your saved data is not affected.</div>`}
   try{const p=await getProfile();badge(p);$('#who').textContent=p.name||'My profile'}catch(e){}
-  el.focus();
+  // Focus without scrolling: a plain focus() pushed the page top ("Welcome!") under the sticky top bar.
+  el.focus({preventScroll:true});if(el.getBoundingClientRect().top>0)scrollTo(0,0);
   // Back from a link on this page: return to the same spot.
   const y=history.state?.y;if(y!=null){history.replaceState({...history.state,y:undefined},'');scrollTo(0,y)}
   if(!window.__appReady){window.__appReady=true;dispatchEvent(new Event('ielts:ready'))}

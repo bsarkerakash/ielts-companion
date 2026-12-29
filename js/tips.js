@@ -58,21 +58,32 @@ const readingExamples=()=>`<section class="tsec" aria-labelledby="trex"><header 
   <div class="trx-grid">${READING_EXTRA.examples.map(rxCard).join('')}</div></section>
 `;
 // Sub-switchers (Reading, Speaking and Writing): one view at a time so the tab avoids long scrolling. The default view holds the numbered strategy cards.
-const SUBS={speaking:[['criteria','The 4 Speaking Criteria'],['pron','Pronunciation Tips & Common Mistakes'],['other','Other Tips'],['topics','Common Topics'],['examples','Examples']],writing:[['tips','Tips & Strategy'],['criteria','4 Writing Criteria'],['examples','Examples']],reading:[['tips','Tips & Strategy'],['qtypes','Question Types'],['examples','Examples']]};
+const SUBS={speaking:[['criteria','Criteria'],['pron','Pronunciation'],['other','Tips'],['topics','Topics'],['examples','Examples']],writing:[['tips','Tips'],['criteria','Criteria'],['examples','Examples']],reading:[['tips','Tips'],['qtypes','Question types'],['examples','Examples']]};
 const SUB0={speaking:'other',writing:'tips',reading:'tips'};
 const subSwitch=(mod,sub)=>`<div class="tsub${SUBS[mod].length>4?' tsub-many':''}" role="group" aria-label="${TIPS[mod].name} sections">${SUBS[mod].map(([k,l])=>`<button type="button" data-sub="${k}" aria-pressed="${k===sub}">${esc(l)}</button>`).join('')}</div>`;
+// Long cards become collapsed rows; one open at a time, remembered across redraws.
+function fold(el,view,open){
+  el.querySelectorAll('article.tip,article.tcrit,article.tex,article.trx,article.ttop,article.tpt,article.tmis').forEach((a,i)=>{
+    const d=document.createElement('details'),s=document.createElement('summary'),b=document.createElement('div'),key=view+i;
+    d.className=a.className+' tfold';s.className='tfold-s';b.className='tfold-b';
+    s.append(a.firstElementChild);if(a.firstElementChild?.matches('.trx-title'))s.append(a.firstElementChild);
+    b.append(...a.childNodes);d.append(s,b);d.open=open.key===key;a.replaceWith(d);
+    d.addEventListener('toggle',()=>{if(d.open){open.key=key;el.querySelectorAll('details.tfold[open]').forEach(x=>{if(x!==d)x.open=false})}else if(open.key===key)open.key=''});
+  });
+}
 export async function tips(el,initial){
   let P=(await DB.get('kv',KEY))||{id:KEY,done:{}};P.done||={};
-  let cur=ORDER.includes(initial)?initial:'listening';const subs={...SUB0};
+  let cur=ORDER.includes(initial)?initial:'listening';const subs={...SUB0},open={key:''};
   const draw=()=>{
     stopSpeech();
     const m=TIPS[cur],n=m.tips.filter(t=>P.done[t.id]).length,sw=SUBS[cur],sub=subs[cur],listOn=!sw||sub===SUB0[cur];
     el.innerHTML=`<div class="tips ${cur}"><header class="thead"><span class="g-badge">Masterclass · Module</span><h1>Tips &amp; Tricks</h1><p>Practical strategies for each IELTS module. Read a tip, try it in practice, then mark it as done.</p></header>
     <div class="ttabs" role="group" aria-label="Module">${ORDER.map(k=>`<button type="button" data-m="${k}" class="${k}" aria-pressed="${k===cur}">${ico(k)}<span>${TIPS[k].name}</span><i>${TIPS[k].tips.filter(t=>P.done[t.id]).length}/${TIPS[k].tips.length}</i></button>`).join('')}</div>
-    <section class="card tintro"><div><h2>${m.name}: how to crack it</h2><p>${esc(m.intro)}</p><p class="bn tbn" lang="bn">${esc(m.bn)}</p></div>
+    <section class="card tintro"><div><h2>${m.name}: how to crack it</h2><details class="tover"><summary>Overview</summary><p>${esc(m.intro)}</p><p class="bn tbn" lang="bn">${esc(m.bn)}</p></details></div>
     <div class="tprog"><b>${n}<small> / ${m.tips.length}</small></b><span>tips tried</span><div class="gbar" role="progressbar" aria-label="Tips tried" aria-valuemin="0" aria-valuemax="${m.tips.length}" aria-valuenow="${n}"><i style="width:${n/m.tips.length*100}%"></i></div></div></section>
     ${sw?subSwitch(cur,sub):''}${cur==='speaking'&&sub==='criteria'?speakingCriteria():''}${cur==='speaking'&&sub==='topics'?speakingTopics():''}${cur==='speaking'&&sub==='examples'?speakingExamples():''}${cur==='writing'&&sub==='criteria'?writingCriteria():''}${cur==='writing'&&sub==='examples'?writingExamples():''}${cur==='reading'&&sub==='qtypes'?readingQTypes():''}${cur==='reading'&&sub==='examples'?readingExamples():''}<div class="tlist"${listOn?'':' hidden'}>${m.tips.map((t,i)=>`<article class="card tip${P.done[t.id]?' is-done':''}"><div class="tip-h"><span class="tip-n">${i+1}</span><h3>${esc(t.t)}</h3></div><ul>${t.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>${t.ex?`<p class="thabit"><b>Example</b>${esc(t.ex)}</p>`:''}<p class="trap"><b>Common trap</b>${esc(t.trap)}</p>${t.bn?`<p class="bn tbn" lang="bn">${esc(t.bn)}</p>`:''}<button type="button" class="gbtn sm ${P.done[t.id]?'ghost':'pri'}" data-t="${t.id}" aria-pressed="${!!P.done[t.id]}">${P.done[t.id]?'✓ Tried · undo':'Mark as tried'}</button></article>`).join('')}</div>
     ${cur==='speaking'&&sub==='pron'?speakingPron():''}<div class="tcta"><a class="btn" href="#${cur}">Practise ${m.name} →</a><a class="btn sec" href="#grammar">Grammar Academy</a></div></div>`;
+    fold(el,cur+subs[cur],open);
     el.querySelectorAll('.ttabs button').forEach(b=>b.onclick=()=>{cur=b.dataset.m;draw();el.querySelector(`.ttabs [data-m="${cur}"]`).focus()});
     el.querySelectorAll('.tsub button').forEach(b=>b.onclick=()=>{subs[cur]=b.dataset.sub;draw();el.querySelector(`.tsub [data-sub="${subs[cur]}"]`).focus()});
     el.querySelectorAll('[data-say]').forEach(b=>b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();const x=SPEAKING_EXTRA.examples.find(e=>e.id===b.dataset.say);if(x)speak(x.answer,b)});

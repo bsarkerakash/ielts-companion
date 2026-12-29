@@ -10,13 +10,14 @@ const EVAL={
   reading:['See how Academic Reading is marked and review your scores.','How scoring works',marks('reading')],
   speaking:['Review a finished session and rate yourself against the four criteria.','The four criteria',[['Fluency and Coherence','Speak at length with few long pauses, and link your ideas clearly.'],['Lexical Resource','Use a range of words for the topic, and paraphrase when you need to.'],['Grammatical Range and Accuracy','Mix simple and complex structures and keep errors rare.'],['Pronunciation','Be easy to understand, with natural stress and intonation.']]]
 };
+const SHORT={tests:['Tests','M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3'],learn:['Learn','M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5'],results:['Evaluate','M4 6h16M4 12h10M4 18h7M15 17l2 2 4-5'],notebook:['Notebook','M6 3h13v18H6zM10 8h5M10 12h5M3 7h3M3 17h3'],tips:['Strategy','M5 4v16M10 4v16M14 5l5 15']};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // results: () => [{title,score,date}], read each time the tab opens
 export function sectionTabs(root,skill,results){
   const [name,learn]={listening:['Listening','Learn to Listen'],reading:['Reading','Learn to Read'],speaking:['Speaking','Learn to Speak']}[skill];
   const NAV={tests:'Tests',learn,results:'Evaluation',notebook:'Notebook',tips:'Strategy Library'};
   const nav=document.createElement('nav');nav.className='wsec';nav.setAttribute('aria-label',name+' sections');
-  nav.innerHTML=Object.entries(NAV).map(([k,t])=>`<button type="button" class="btn sec" data-rs="${k}">${t}</button>`).join('');
+  nav.innerHTML=Object.entries(NAV).map(([k,t])=>`<button type="button" class="btn sec" data-rs="${k}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SHORT[k][1]}"/></svg><span class="f">${t}</span><span class="s">${SHORT[k][0]}</span></button>`).join('');
   const box=document.createElement('section');box.className='wbox';
   root.classList.add('wst');
   root.querySelector('.seg').after(nav);nav.after(box);

@@ -1,3 +1,4 @@
+import {FILTER_BTN} from './filter-sheet.js';
 import {sectionTabs} from './section-tabs.js';
 // Speaking Tests page (#speaking), Step 1A: active shell + storage. Loaded on demand by library.js (which owns the shared Reading/Listening/Writing hub).
 // Same hub chrome as the other modules (Exam/Practice, All Tests/Recent, search, Topic/Book and Status filters, Clear, Tips & Tricks and Pronunciation Academy links).
@@ -117,10 +118,10 @@ export async function speakingHub(el,{store=speakingStore}={}){
   let catalog=[],state=store.read();
   const refresh=()=>{state=store.read();catalog=buildCatalog(bank,state.tests)};refresh();
   el.innerHTML=`<div class="lib sp" style="--m:${COLOR}">
-   <header class="lhead"><span class="lic">${svg('speaking')}</span><div><small>IELTS Academic \u00B7 Speaking</small><h1>Speaking Tests</h1><p>${SUB}</p></div><a class="btn sec tipsbtn" href="#tips-speaking">Tips &amp; Tricks</a><a class="btn sec tipsbtn pronbtn" href="#pronunciation">Pronunciation Academy</a></header>
+   <header class="lhead"><span class="lic">${svg('speaking')}</span><div><small>IELTS Academic \u00B7 Speaking</small><h1>Speaking Tests</h1><p>3 parts · 11–14 min</p></div><a class="btn sec tipsbtn" href="#tips-speaking"><span class="f">Tips &amp; Tricks</span><span class="s">Tips</span></a><a class="btn sec tipsbtn pronbtn" href="#pronunciation"><span class="f">Pronunciation Academy</span><span class="s">Sounds</span></a></header>
    <div class="seg" role="group" aria-label="Mode"><button type="button" data-mode="exam">Exam Mode</button><button type="button" data-mode="practice">Practice Mode</button></div>
    <div class="ltabs" role="group" aria-label="Show"><button type="button" data-cat="all">All Tests</button><button type="button" data-cat="recent">Recent</button></div>
-   <div class="lbar"><label class="sb">${svg('search')}<input type="search" placeholder="Search tests..." aria-label="Search tests" autocomplete="off"></label>
+   <div class="lbar"><label class="sb">${svg('search')}<input type="search" placeholder="Search tests..." aria-label="Search tests" autocomplete="off"></label>${FILTER_BTN}
     <select id="lsrc" aria-label="Topic or book"></select>
     <select id="lst" aria-label="Status">${['All','Available','In progress','Completed'].map(s=>`<option value="${s==='All'?'all':s}">${s==='All'?'All statuses':s}</option>`).join('')}</select>
     <button type="button" class="clr" data-clear>Clear</button></div>
@@ -133,7 +134,7 @@ export async function speakingHub(el,{store=speakingStore}={}){
   const filtersOn=()=>!!ui.q||ui.src!=='all'||ui.status!=='all';
   const fillSources=()=>{const g=facetGroups(catalog);if(ui.src!=='all'&&![...g.books,...g.topics].includes(ui.src))ui.src='all';
     const grp=(l,a)=>a.length?`<optgroup label="${l}">${a.map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join('')}</optgroup>`:'';
-    srcSel.innerHTML=`<option value="all">All Topics / Books</option>`+grp('Books and sources',g.books)+grp('Topics',g.topics);srcSel.value=ui.src};
+    srcSel.innerHTML=`<option value="all">All topics</option>`+grp('Books and sources',g.books)+grp('Topics',g.topics);srcSel.value=ui.src};
   const note=()=>{const n=$('.sp-note');let h='';
     if(state.unavailable)h='<strong>Storage is unavailable.</strong> This browser is blocking storage, so Speaking notes and progress cannot be saved here.';
     else if(state.damaged)h='<strong>Saved Speaking data could not be read.</strong> A copy is kept and the list below starts empty. <button type="button" class="clr" data-recover>Start fresh</button>';

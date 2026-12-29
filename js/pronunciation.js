@@ -32,7 +32,7 @@ export function overviewCounts(st=pronState,ps=pairState){const t=ps.total();ret
 export function overviewHtml(st=pronState,ps=pairState){
   const c=overviewCounts(st,ps),any=c.practiced||c.difficult||c.pairAttempts;
   return `<ul><li><strong data-ov="practiced">${c.practiced}</strong><span>Sounds practiced (of ${c.total})</span></li><li><strong data-ov="difficult">${c.difficult}</strong><span>Marked difficult</span></li><li><strong data-ov="pairs">${c.pairAttempts}</strong><span>Minimal-pair answers</span></li><li><strong data-ov="accuracy">${c.pairPct===null?'—':c.pairPct+'%'}</strong><span>Pair accuracy</span></li></ul>
-    <p data-ov-note>${any?'Saved on this device only. Numbers update as you mark sounds and answer Listen &amp; Identify questions.':'Nothing recorded yet. Mark a sound Practiced or Difficult, or answer a Listen &amp; Identify question, and the numbers appear here.'}</p>`;
+    <p data-ov-note>${any?'Saved on this device only. Numbers update as you mark sounds and answer Listen &amp; Identify questions.':'Nothing recorded yet. Mark a sound or answer a quiz to start.'}</p>`;
 }
 
 // ---- Filters and search (part 2A-3) ----
@@ -86,7 +86,9 @@ export const sndLabel=(id,accent,table=BUNDLED)=>bundledPath(id,accent,table)?'P
 // One card as an HTML string (pure; the state is passed in so Node tests need no DOM or storage).
 export function vowelCard(p,i,{practiced=false,difficult=false,accent='en-US',table=BUNDLED}={}){
   return `<article class="card pn-vc" data-id="${esc(p.id)}" aria-labelledby="pn-vn-${i}">
+    <button type="button" class="pn-x" data-x aria-expanded="false" aria-label="Details for ${esc(p.ipa)} ${esc(p.label)}">${svg('M7 10l5 5 5-5')}</button>
     <div class="pn-vt"><button type="button" class="pn-ipa pn-ipab" data-snd aria-label="Hear the sound ${esc(p.ipa)}" title="Hear this sound">/${esc(p.ipa)}/<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg></button><div><h3 id="pn-vn-${i}"><span class="sr">IPA </span>${esc(p.ipa)} <span class="pn-vl">${esc(p.label)}</span></h3><span class="tag">${p.type==='consonant'?`Consonant · ${esc(p.group)}`:`British · ${p.group==='diphthong'?'diphthong':'vowel'}`}</span></div></div>
+    <p class="pn-peek" aria-hidden="true">${p.words.slice(0,2).map(esc).join(', ')}</p>
     <p class="pn-vw" role="group" aria-label="Example words for ${esc(p.ipa)}">${p.words.map(w=>`<button type="button" class="pn-w" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</p>
     <p class="pn-va"><button type="button" class="btn sec pn-snd" data-snd data-snd-label>${esc(sndLabel(p.id,accent,table))}</button></p>
     <dl class="pn-vd"><dt>Articulation</dt><dd>${esc(p.artic)}</dd><dt>Voicing</dt><dd>${esc(p.voicing)}</dd><dt>Airflow</dt><dd>${esc(p.air)}</dd><dt>American English</dt><dd>${esc(p.ame)}</dd></dl>
@@ -101,7 +103,7 @@ export function vowelBoard(st=pronState,accent=getAccent()){
   let off=0;
   const secs=SECTIONS.map(([h],i)=>{const l=L[i],o=off;off+=l.length;return `<div class="pn-sec" data-sec><h3 class="pn-sh">${h} <span class="tag">${l.length}</span></h3>
     <div class="pn-vg">${l.map((p,j)=>vowelCard(p,o+j,{practiced:st.isPracticed(p.id),difficult:st.isDifficult(p.id),accent})).join('')}</div></div>`}).join('');
-  return `<div class="pn-bd"><h2>IPA Sound Board</h2><p>Vowels so far: the ${v.length} British (RP) single vowel sounds and the ${d.length} diphthongs (gliding vowels). All ${nc} consonants: plosives, fricatives, affricates, nasals, liquids and glides.</p>
+  return `<div class="pn-bd"><h2>IPA Sound Board</h2><p>All ${nc} consonants, ${v.length} British (RP) vowels and ${d.length} diphthongs.</p>
     <details class="pn-how"><summary>How the sound board works</summary><p class="pn-nt">Tap any sound (the big symbol on a card, a symbol in the guide below, or “Play sound”) to hear it. Example words use your device’s computer voice. The single-sound clips are computer-made guides, so they are not a native speaker’s recording; plosives such as /p/ and /t/ carry a tiny extra vowel, because they cannot be said completely alone. “Practiced” and “Difficult” are saved on this device only.</p>
     <p class="bn" lang="bn">স্বরধ্বনি: ${v.length}টি ব্রিটিশ একক স্বর ও ${d.length}টি যৌগিক স্বর (এক স্বর থেকে আরেক স্বরে গড়ানো); ব্যঞ্জন: ${nc}টি। যেকোনো ধ্বনির চিহ্নে ট্যাপ করলে ধ্বনিটি শোনা যায়। এগুলো কম্পিউটারে তৈরি নির্দেশিকা, মূল বক্তার রেকর্ড নয়; p, t-র মতো ধ্বনির শেষে সামান্য স্বর যোগ হয়, কারণ এগুলো একা উচ্চারণ করা যায় না।</p></details>
     ${guideHtml()}<p class="pn-cs pn-gcs" role="status"></p>${filterBar()}${secs}</div>`;
@@ -125,6 +127,13 @@ export function bindBoard(root,{st=pronState,au=audio,onChange}={}){
     if(b&&b.matches('[data-ipa]')&&root.contains(b)){const p=PHONEMES.find(x=>x.ipa===b.dataset.ipa);if(p)await hear(b,p.id,root.querySelector?.('.pn-gcs'));return}
     const card=b&&b.closest('.pn-vc');if(!card||!root.contains(card))return;
     const id=card.dataset.id;
+    if(b.matches('[data-x]')){
+      const open=!card.classList.contains('open');
+      root.querySelectorAll('.pn-vc.open').forEach(c=>{c.classList.remove('open');c.querySelector('[data-x]').setAttribute('aria-expanded','false')});
+      card.classList.toggle('open',open);b.setAttribute('aria-expanded',String(open));
+      card.scrollIntoView?.({block:'nearest'});
+      return;
+    }
     if(b.matches('[data-nb-save]')){setNote(b,saveEntry(soundEntry(id)));return}
     if(b.matches('[data-practiced],[data-difficult]')){
       const prac=b.matches('[data-practiced]'),on=b.getAttribute('aria-pressed')!=='true';
@@ -148,7 +157,7 @@ export async function pronunciation(el){
     <nav class="pn-links" aria-label="Related pages"><a class="btn sec" href="#speaking">Speaking Practice</a><a class="btn sec" href="#planner">Study Planner</a></nav>
     <div class="pn-acc"><div class="pn-ag" role="group" aria-label="Accent preference"><span class="pn-al" id="pn-al">Accent</span>${Object.entries(ACCENTS).map(([k,n])=>`<button type="button" data-acc="${k}" aria-pressed="false">${n} <small>${k}</small></button>`).join('')}</div><p class="pn-vs" id="pn-vs" role="status"></p></div></header>
   <section class="card pn-ov" aria-label="Overview">${overviewHtml()}</section>
-  <section class="card pn-tabs"><div class="pn-tl" role="tablist" aria-label="Pronunciation tools">${TABS.map(([id,l],i)=>`<button type="button" role="tab" id="pn-tab-${id}" aria-controls="pn-p-${id}" aria-selected="${i===0}" tabindex="${i===0?0:-1}">${esc(l)}</button>`).join('')}</div>
+  <section class="card pn-tabs"><div class="pn-tl" role="tablist" aria-label="Pronunciation tools">${TABS.map(([id,l,,,,ic],i)=>`<button type="button" role="tab" id="pn-tab-${id}" aria-controls="pn-p-${id}" aria-selected="${i===0}" tabindex="${i===0?0:-1}">${svg(ic)}<span>${esc(l)}</span></button>`).join('')}</div>
   ${TABS.map(([id,l,h,d,bn,ic],i)=>id==='ipa'?`<div class="pn-p pn-board" role="tabpanel" id="pn-p-ipa" aria-labelledby="pn-tab-ipa" tabindex="0">${vowelBoard()}</div>`:id==='practice'?`<div class="pn-p pn-board pn-prac" role="tabpanel" id="pn-p-practice" aria-labelledby="pn-tab-practice" tabindex="0" hidden>${practiceHtml()}${stressHtml()}</div>`:id==='shadow'?`<div class="pn-p pn-sh" role="tabpanel" id="pn-p-shadow" aria-labelledby="pn-tab-shadow" tabindex="0" hidden>${shadowHtml()}</div>`:id==='twisters'?`<div class="pn-p pn-board pn-tt" role="tabpanel" id="pn-p-twisters" aria-labelledby="pn-tab-twisters" tabindex="0" hidden>${twistersHtml()}</div>`:`<div class="pn-p" role="tabpanel" id="pn-p-${id}" aria-labelledby="pn-tab-${id}" tabindex="0"${i?' hidden':''}>
     <span class="ib pn-ic" aria-hidden="true">${svg(ic)}</span>
     <div><h2>${esc(h)}</h2><p>${esc(d)}</p><p class="bn" lang="bn">${esc(bn)}</p><p class="pn-st"><span class="tag">Not available yet</span> This tool is being built. Nothing here is saved or scored.</p></div></div>`).join('')}</section></div>`;

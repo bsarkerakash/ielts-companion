@@ -14,7 +14,7 @@ const backLink=c=>{const f=history.state?.t?.[1];return LEARN[f]?link(f,'← Bac
 import {deepen} from './masterclass-depth.js';
 import {sayBar,sayClick} from './masterclass-say.js';
 import {lessonNav} from './masterclass-contents.js';
-import {callout,calloutSection,noteCards,workedExample,canonical} from './masterclass-blocks.js';
+import {callout,calloutSection,noteCards,workedExample,canonical,CALLOUTS} from './masterclass-blocks.js';
 expand(LESSONS);
 mc5(LESSONS);
 deepen(LESSONS);
@@ -35,14 +35,16 @@ const CHART=svg('120 90',P('M10 8v72h104','#64748B',2)+[[20,24],[42,38],[64,30],
 const FIG=svg('360 80',P('M20 40h320','#94A3B8',3)+[[50,'#D97706','First mention'],[180,'#DC2626','Signal: but…'],[310,'#16A34A','Final answer']].map(([x,c,l])=>`<circle cx="${x}" cy="40" r="11" fill="${c}"/><text x="${x}" y="68" text-anchor="middle" font-size="12" fill="currentColor">${l}</text>`).join(''),'mc-fig');
 const link=(h,t,c='mc-btn')=>`<a class="${c}" href="#${h}">${t}</a>`;
 const STEPS=[['Foundation','Intro and basic mechanics',1],['Question Types','Step-by-step question labs',14],['Advanced Strategies','Distractors and speed tactics',34],['Exam Mastery','Band 8.0+ mock and polish',54]];
+const TIPS=[['booster','booster'],['remember','takeaway'],['trap','trap']];
 function hub(s,n){
   const next=full(s.last)&&!s.done[s.last]?s.last:'listening-9',goal=Math.min(54,(Math.floor(n/5)+1)*5),at=STEPS.findIndex(x=>n<x[2]),pct=Math.round(n/54*100);
-  return `<h1>IELTS Masterclass</h1><p class="mute">54 classes across Listening, Reading, Writing and Speaking</p>
-<section class="mc-hero"><div><h2>Learn. Practise. <em>Excel.</em></h2><p>Master every IELTS skill with expert strategies and guided lessons.</p>
-<div class="mc-prog"><span class="mc-ring" style="--p:${pct}">${pct}%</span><span><b>Your learning progress</b><br>${n} / 54 classes completed</span><span><b>Next milestone</b><br>${n<54?`Complete ${goal} classes`:'All classes complete'}</span>${link('masterclass-'+next,'Continue Learning →','mc-btn gold')}</div></div>${HERO}</section>
-<div class="mc-tracks">${TRACKS.map(t=>`<article class="mc-card mc-${t.key}"><div class="mc-head">${svg('180 90',ART[t.key])}<span>${t.classes.length} classes</span></div><div class="mc-pad"><h3>${t.name} Masterclass</h3><p>${t.blurb}</p><p class="mute">About ${t.hrs} hours · ${t.level}</p>${link('masterclass-'+t.key,'Explore Track →')}</div></article>`).join('')}</div>
-<section class="mc-box"><h3>Your Learning Roadmap</h3><ol class="mc-road">${STEPS.map(([a,b,g],i)=>`<li class="${n>=g?'done':i===at?'now':''}"><i>${n>=g?'✓':i+1}</i><span><b>${a}</b><br><small>${b}</small></span></li>`).join('')}</ol></section>
-<section class="mc-box mc-writing"><h3>Featured Lesson Preview</h3><div class="mc-fx"><div class="mc-fx-top">${CHART}<div><small>WRITING · CLASS 02</small><h4>Task 1: Understanding Charts</h4><p>${LESSONS['writing-2'].intro}</p></div>${link('masterclass-writing-2','Preview Lesson →')}</div><div class="mc-fx-tips">${callout('booster',LESSONS['writing-2'].booster)}${callout('remember',LESSONS['writing-2'].takeaway)}${callout('trap',LESSONS['writing-2'].trap)}</div></div></section>`;
+  const L=LESSONS['writing-2'],step=at<0?3:at;
+  return `<section class="mc-hero mx-hero"><span class="mc-ring" style="--p:${pct}">${pct}%</span><div><h1>IELTS Masterclass</h1><p>${n} / 54 done · ${n<54?`next goal ${goal}`:'all complete'}</p></div>${link('masterclass-'+next,'Continue','mc-btn gold')}</section>
+<nav class="mx-tracks" aria-label="Masterclass modules">${TRACKS.map(t=>`<a class="mc-${t.key}" href="#masterclass-${t.key}">${svg('180 90',ART[t.key])}<b>${t.name}</b><small>${t.classes.length} classes</small></a>`).join('')}</nav>
+<section class="mc-box mx-road"><h3>Your Learning Roadmap</h3><ol>${STEPS.map(([a,,g],i)=>`<li class="${n>=g?'done':i===at?'now':''}"><i>${n>=g?'✓':i+1}</i><span>${a}</span></li>`).join('')}</ol><p>${STEPS[step][1]}</p></section>
+<section class="mc-box mc-writing mx-fx">${CHART}<div><small>Writing, class 02</small><h3>Task 1: Understanding Charts</h3><p>${L.intro}</p></div>${link('masterclass-writing-2','Preview')}</section>
+<div class="mx-tips">${TIPS.map(([k,f])=>`<button type="button" data-tip="${k}" aria-expanded="false" aria-controls="mx-${k}">${CALLOUTS[k][2]}<b>${CALLOUTS[k][0]}</b><i aria-hidden="true"></i></button>`).join('')}</div>
+${TIPS.map(([k,f])=>`<div class="mx-panel" id="mx-${k}" inert><div><div class="mc-fx-tips">${callout(k,L[f])}</div></div></div>`).join('')}`;
 }
 const t0=c=>c.track[0].toUpperCase()+c.track.slice(1);
 const prevBtn=c=>{const p=CLASSES.find(x=>x.track===c.track&&x.no===c.no-1);return p?`<button type="button" class="alt" data-prev="${p.id}">← Previous lesson</button>`:''};
@@ -65,6 +67,8 @@ export function masterclass(el,sub,{toast=()=>{}}={}){
   const nav=lessonNav(box,c&&s.view[c.id],m=>{if(c){s.view[c.id]=m;save();disc.refresh(m)}});
   const disc=disclosure(box,id=>{if(!c)return;const a=Array.isArray(s.exploredNodeIds[c.id])?s.exploredNodeIds[c.id]:[];if(!a.includes(id)){s.exploredNodeIds[c.id]=[...a,id];save()}});
   let filter='all';
+  const fit=()=>{if(box.querySelector('.mx-hero')){const top=box.getBoundingClientRect().top+scrollY,pad=parseFloat(getComputedStyle(el).paddingBottom)||0;box.style.setProperty('--mx-h',`${Math.floor(innerHeight-top-pad)}px`);box.classList.add('mx-page')}};
+  requestAnimationFrame(fit);
   const draw=()=>{const playing=box.querySelector('.mc-say.on');box.innerHTML=L?lesson(c,L,s,nav.frame):t?trackView(t,s,svg('180 90',ART[t.key])):sub==='revision'?revision(s,filter):hub(s,CLASSES.filter(x=>s.done[x.id]).length);const n=box.querySelector('#mc-note');if(n)n.value=s.notes[c.id]||'';if(t)wireTrack(box);if(playing)box.querySelector('.mc-say')?.replaceWith(playing);disc.refresh(null,L?.expansion?.nodes);nav.refresh()};
   if(L&&!L.preview){s.last=c.id;s.opened[c.id]=1;save()}
   draw();
@@ -73,6 +77,7 @@ export function masterclass(el,sub,{toast=()=>{}}={}){
   // Redraw in place and keep keyboard focus on the answered or retried item.
   const redraw=k=>{save();const y=scrollY;draw();scrollTo(0,y);if(k)box.querySelector(`[data-item="${k}"]`)?.focus({preventScroll:true})};
   box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+    if(d.tip){const open=b.getAttribute('aria-expanded')!=='true';box.querySelectorAll('[data-tip]').forEach(x=>{const on=x===b&&open;x.setAttribute('aria-expanded',on);const q=box.querySelector('#mx-'+x.dataset.tip);q.classList.toggle('open',on);q.inert=!on});return}
     if(c&&sayClick(b,c,L))return;
     if(d.filter){filter=d.filter;draw();box.querySelector(`[data-filter="${filter}"]`)?.focus();return}
     if(d.prev){go('masterclass-'+d.prev);scrollTo(0,0);return}

@@ -80,11 +80,11 @@ export function practiceHtml(st = pairState, sel = PAIRS[0].id, q = null) {
   return `<div class="pp"><h2>Minimal Pairs</h2>
     <p>Words that differ by one sound. Train your ear first: if you can hear the difference, you can say it.</p>
     <p class="bn" lang="bn">একটি ধ্বনির তফাতে দুই শব্দ। আগে কানকে তৈরি করুন, তারপর উচ্চারণ।</p>
-    <div class="pp-stats" data-stats>${statsHtml(st)}</div>
     <div class="pn-fp pp-pills" role="group" aria-label="Choose a sound pair">${PAIRS.map(x => `<button type="button" data-pair="${x.id}" aria-pressed="${x.id === p.id}">${esc(label(x))}</button>`).join('')}</div>
     <div class="pp-body" data-body>${pairBodyHtml(p, q)}</div>
+    <div class="pp-foot"><div class="pp-stats" data-stats>${statsHtml(st)}</div>
     <p class="pp-audio-note">Words use your device’s computer voice, a guide rather than a recording. If speech is unavailable, Listen &amp; Identify cannot run and nothing is counted.</p>
-    <p><button type="button" class="btn sec" data-reset-stats>Reset pair stats</button></p></div>`;
+    <p><button type="button" class="btn sec" data-reset-stats>Reset pair stats</button></p></div></div>`;
 }
 
 // Wires the Minimal Pairs panel. deps injectable for Node/jsdom: st (state), au (audio helper), rng, ask (confirm), onChange.
