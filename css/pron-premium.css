@@ -119,3 +119,32 @@
   .pn .tt-steps li:not(:last-child)::after{left:52px;right:-6px;top:21px;bottom:auto;width:auto;height:2px}
   .pn .tt-notes{grid-template-columns:1fr 1.4fr 1fr}
 }
+/* v298: phones: Tongue Twister views in one row, Time and Level side by side */
+@media(max-width:480px){
+.pn .tt-views{flex-wrap:nowrap;gap:4px}
+.pn .tt-views button{flex:1 1 auto;min-width:0;padding-inline:2px;white-space:nowrap;font-size:clamp(.68rem,3.1vw,.86rem)}
+.pn .tt-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px 8px}
+.pn .tt-opts .tt-field{min-width:0;max-width:none}
+.pn .tt-field select{width:100%;min-width:0;padding-inline:6px;font-size:clamp(.8rem,3.6vw,.95rem)}
+}
+/* v299: phones: shorter controls inside the Tongue Twister card */
+@media(max-width:480px){
+.pn .tt-arena .tt-card{gap:6px;padding:10px 12px}
+.pn .tt-card .tt-row{gap:6px;align-items:center}
+.pn .tt-card .btn{min-height:40px;margin:0;padding:4px 10px;line-height:1.2}
+.pn .tt-card [data-say]{flex:1 1 40%}
+.pn .tt-card [data-new]{flex:1 1 auto}
+.pn .tt-card .tt-slow{height:40px;min-height:0;padding:0;margin:0}
+.pn .tt-card .tt-tip{font-size:.82rem;line-height:1.35}
+.pn .tt-card .tt-miss summary{min-height:36px;line-height:36px}
+}
+/* v300: phones: card, clock and Start in one screen (clock size unchanged) */
+@media(max-width:480px){
+.pn .tt-arena{gap:8px;scroll-margin-top:8px}
+.pn .tt-arena .tt-play{gap:8px;padding-block:8px}
+.pn .tt-play>*{order:2}
+.pn .tt-play>:is(.tt-watch,.tt-skin){order:0;margin-block:6px}
+.pn .tt-play>.tt-row{order:1}
+.pn .tt-play .tt-row [data-toggle]{order:-1;flex:1 1 100%;min-height:44px}
+.pn .tt-arena .card p.tt-text.para{max-height:8.1em;overflow-y:auto;line-height:1.35;font-size:1rem}
+}
