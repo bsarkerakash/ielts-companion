@@ -46,7 +46,7 @@ const tile=(k,v,sub,extra='')=>`<div class="vbu-tile${extra}"><span class="vbu-k
 // ---- sorting ---------------------------------------------------------------------------------------------------------------------------
 // Sort is a view setting only (in memory, never saved). Default 'random': one shuffled order per page visit, so cards do not jump when you star, expand or filter; the Shuffle button re-mixes.
 // 'priority' = weak (Review Later / often missed) first, then due for review, then favourites, then New, Learning, Mastered; ties keep the dataset order.
-export const SORTS=[['random','Sort: Random'],['az','Sort: A\u2013Z'],['za','Sort: Z\u2013A'],['order','Sort: In order'],['priority','Sort: Highly prioritised']];
+export const SORTS=[['random','Random'],['az','A\u2013Z'],['za','Z\u2013A'],['order','In order'],['priority','Priority']];
 export function shuffleIds(items,rng=Math.random){const a=items.map(u=>u.id);for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 export function sortItems(list,mode,o={}){
   const base=new Map((o.all||list).map((u,i)=>[u.id,i])),by=f=>[...list].sort((a,b)=>f(a,b)||base.get(a.id)-base.get(b.id));
@@ -171,10 +171,10 @@ export function topicsHtml(sums,activeTopic){
 // Final UI: one toolbar row (search, Skill, Mastery, Difficulty, Favourites, Weak queue, Clear when active, count). Topic is chosen with the tiles above.
 export function filtersHtml(f,topics,count,total,skills=['Speaking','Writing','Both'],sort='random'){
   const sel=(id,label,opts,cur)=>`<label class="vbu-f"><span class="vbu-sr">${label}</span><select id="${id}" data-vbu-f="${id.replace('vbu-f-','')}" aria-label="${label}">${opts.map(([v,l])=>opt(v,l,cur)).join('')}</select></label>`;
-  return `<div class="vbu-sec"><div class="vbu-bar2"><label class="vbu-f vbu-q"><span class="vbu-sr">Search</span><input type="search" id="vbu-q" data-vbu-f="q" value="${esc(f.q)}" placeholder="Search ${total} phrases, upgrades or Bengali meanings..." autocomplete="off" spellcheck="false" aria-label="Search upgrades"></label>
-    ${sel('vbu-f-skill','Skill',[['All','All Skills'],...skills.map(x=>[x,x])],f.skill)}${sel('vbu-f-mastery','Mastery',[['All','Mastery: All'],...MASTERY],f.mastery)}${sel('vbu-f-sort','Sort',SORTS,sort)}${sort==='random'?'<button type="button" class="vbtn ghost sm" data-vbu="shuffle" id="vbu-shuffle" title="Mix the cards again">Shuffle</button>':''}${sel('vbu-f-difficulty','Difficulty',[['All','Difficulty: All'],...['Core','Intermediate','Advanced'].map(x=>[x,x])],f.difficulty)}
+  return `<div class="vbu-sec"><div class="vbu-bar2"><label class="vbu-f vbu-q"><span class="vbu-sr">Search</span><input type="search" id="vbu-q" data-vbu-f="q" value="${esc(f.q)}" placeholder="Search upgrades or Bengali" autocomplete="off" spellcheck="false" aria-label="Search upgrades"></label>
+    ${sel('vbu-f-skill','Skill',[['All','Skills'],...skills.map(x=>[x,x])],f.skill)}${sel('vbu-f-mastery','Mastery',[['All','Mastery'],...MASTERY],f.mastery)}${sel('vbu-f-sort','Sort',SORTS,sort)}${sort==='random'?'<button type="button" class="vbtn ghost sm" data-vbu="shuffle" id="vbu-shuffle" title="Mix the cards again">Shuffle</button>':''}${sel('vbu-f-difficulty','Difficulty',[['All','Level'],...['Core','Intermediate','Advanced'].map(x=>[x,x])],f.difficulty)}
     <label class="vbu-fav"><input type="checkbox" id="vbu-f-fav" data-vbu-f="fav"${f.fav?' checked':''}><span>Favourites</span></label><label class="vbu-fav"><input type="checkbox" id="vbu-f-weak" data-vbu-f="weak"${f.weak?' checked':''}><span>Weak queue</span></label><button type="button" class="vbtn ghost sm" data-vbu="clear" id="vbu-clear"${filtersActive(f)?'':' disabled'}>Clear</button>
-    <span class="vbu-count" id="vbu-count" aria-live="polite">Showing ${count} of ${total} upgrades</span></div><div id="vbu-list"></div></div>`;
+    <span class="vbu-count" id="vbu-count" aria-live="polite">Showing <b>${count}</b> of ${total} upgrades</span></div><div id="vbu-list"></div></div>`;
 }
 const chips=a=>(a||[]).length?`<ul class="vbu-chips">${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
 // Final UI: a compact card. Top line = topic + skill badges, with chevron, star and speaker at the right; then common -> upgrade; then the Bengali gloss with the status pill (\u2022 New ...) at the right.
@@ -268,7 +268,7 @@ export async function upgrades(el,store=upgradesStore,deps={}){
   };
   const paintList=()=>{
     const list=sortItems(filterItems(items,filters,state.progress,state.drills),sortMode,{all:items,order,progress:state.progress,drills:state.drills,now:now()});
-    set('#vbu-count',`Showing ${list.length} of ${items.length} upgrades`);
+    set('#vbu-count',`Showing <b>${list.length}</b> of ${items.length} upgrades`);
     const clr=$('#vbu-clear');if(clr)clr.disabled=!filtersActive(filters);
     set('#vbu-list',list.length?`<div class="vbu-list">${list.map(u=>rowHtml(u,state.progress[u.id],u.id===openId,speakOn,now(),bfb)).join('')}</div>`
       :`<div class="vbu-empty" role="note"><b>No upgrades match.</b> Try a shorter search or clear the filters.${filtersActive(filters)?' <button type="button" class="vbtn sec sm" data-vbu="clear">Clear Filters</button>':''}</div>`);

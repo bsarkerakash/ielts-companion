@@ -9,11 +9,11 @@ const CHEV='<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9
   SEARCH='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
 const tcls=t=>'tp-'+t.toLowerCase().replace(/[^a-z]+/g,'-');
 const accentText=()=>getAccent()==='en-GB'?'🔊 UK':'🔊 US';
-const opt=(label,list)=>`<select aria-label="${label}" data-f="${label}"><option value="">All ${label}</option>${list.map(x=>`<option>${esc(x)}</option>`).join('')}</select>`;
+const opt=(label,list,all)=>`<select aria-label="${label}" data-f="${label}"><option value="">${all}</option>${list.map(x=>`<option>${esc(x)}</option>`).join('')}</select>`;
 export async function phrases(el){
   const saved={...(await DB.get('kv','phrases'))?.items},f={},open=new Set();
   const state=p=>saved[p.phrase]||{status:'new'};
-  el.innerHTML=`<div class="phr"><div class="vbar"><div class="vsearch">${SEARCH}<input type="search" data-f="q" placeholder="Search phrases, meanings…" aria-label="Search phrases" autocomplete="off"><button type="button" class="vclear" aria-label="Clear search" hidden>×</button></div>${opt('categories',CATEGORIES)}${opt('registers',['Speaking','Neutral','Academic Writing'])}${opt('statuses',['New','Learning','Mastered','Bookmarked'])}<span class="vcount" aria-live="polite"></span>${canSpeak?`<button type="button" class="vaccent" aria-label="Pronunciation accent">${accentText()}</button>`:''}</div><div class="vlist"></div></div>`;
+  el.innerHTML=`<div class="phr"><div class="vbar"><div class="vsearch">${SEARCH}<input type="search" data-f="q" placeholder="Search phrases, meanings…" aria-label="Search phrases" autocomplete="off"><button type="button" class="vclear" aria-label="Clear search" hidden>×</button><span class="vcount" aria-live="polite"></span></div>${opt('categories',CATEGORIES,'Topic')}${opt('registers',['Speaking','Neutral','Academic Writing'],'Register')}${opt('statuses',['New','Learning','Mastered','Bookmarked'],'Status')}${canSpeak?`<button type="button" class="vaccent" aria-label="Pronunciation accent">${accentText()}</button>`:''}</div><div class="vlist"></div></div>`;
   const root=el.firstElementChild,list=root.querySelector('.vlist');
   const spk=(t,c='spk sm')=>canSpeak?`<button type="button" class="${c}" data-say="${esc(t)}" aria-label="Hear it" title="Hear it">${SPK}</button>`:'';
   const card=(p,i)=>{const s=state(p),[label,cls,next]=ST[s.status],o=open.has(i);
@@ -25,7 +25,7 @@ export async function phrases(el){
       const ok=(!f.categories||p.category===f.categories)&&(!f.registers||p.register===f.registers)&&(!f.statuses||(f.statuses==='Bookmarked'?s.bookmarked:ST[s.status][0]===f.statuses))&&(!q||[p.phrase,p.meaning,p.bengali].join(' ').toLowerCase().includes(q));
       return ok?card(p,i):''}).filter(Boolean);
     root.querySelector('.vclear').hidden=!f.q;list.innerHTML=html.join('')||'<div class="vempty"><h2>No phrases match</h2><p>Try a different search or clear the filters.</p></div>';
-    root.querySelector('.vcount').textContent=`${html.length} of ${DATA.length} phrases`};
+    root.querySelector('.vcount').innerHTML=`<b>${html.length}</b> of ${DATA.length} phrases`};
   root.oninput=e=>{const k=e.target.dataset.f;if(k){f[k]=e.target.value;draw()}};
   root.onclick=async e=>{const b=e.target.closest('button');if(!b)return;
     if(b.classList.contains('vaccent')){setAccent(getAccent()==='en-GB'?'en-US':'en-GB');b.textContent=accentText();return}

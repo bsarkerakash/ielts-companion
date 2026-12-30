@@ -49,10 +49,13 @@ export function paintRecorder(box, view, note, { supported = true, doc = globalT
 export const speedHtml = (cur = DEFAULT_SPEED) => `<div class="sh-sp" role="group" aria-label="Model speed"><span class="sh-sl">Speed</span>${SPEEDS.map(r => `<button type="button" data-sh-spd="${r}" aria-pressed="${r === cur}">${speedLabel(r)}</button>`).join('')}</div>`;
 
 export const shadowHtml = () => `<div class="sh pp"><h2>Shadowing Studio</h2>
-  <p>Shadowing means speaking right after a model, copying its rhythm, stress and intonation. Press <strong>Play Model</strong> (or the speaker beside a single sentence), listen, then say the answer aloud in the same way. Use <strong>0.75x</strong> while you learn the rhythm and <strong>1x</strong> when you are ready.</p>
-  <p class="bn" lang="bn">${esc(SHADOW_BN)}</p>
-  <p class="bn" lang="bn">${esc(REC_BN)}</p>
-  <p class="sh-priv">Voice Recorder: press <strong>Record</strong> next to a model, say the answer, press <strong>Stop</strong>, then play your recording and the model to compare. Your recording stays on this device, in memory only. It is never uploaded or saved, and it is deleted when you leave this tab.</p>
+  <details class="sh-how"><summary>How shadowing works</summary>
+    <div class="sh-hc"><h3>Shadowing</h3>
+    <p>Shadowing means speaking right after a model, copying its rhythm, stress and intonation. Press <strong>Play Model</strong> (or the speaker beside a single sentence), listen, then say the answer aloud in the same way. Use <strong>0.75x</strong> while you learn the rhythm and <strong>1x</strong> when you are ready.</p>
+    <p class="bn" lang="bn">${esc(SHADOW_BN)}</p></div>
+    <div class="sh-hc"><h3>Voice Recorder</h3>
+    <p class="sh-priv">Press <strong>Record</strong> next to a model, say the answer, press <strong>Stop</strong>, then play your recording and the model to compare. Your recording stays on this device, in memory only. It is never uploaded or saved, and it is deleted when you leave this tab.</p>
+    <p class="bn" lang="bn">${esc(REC_BN)}</p></div></details>
   ${speedHtml()}
   <p class="sh-key"><strong>CAPITALS</strong> with a big dot = stressed word. Small dot = keep it light. <span aria-hidden="true">↘</span> = the pitch falls on the last important word.</p>
   <ul class="sh-l">${SHADOW_PROMPTS.map(promptHtml).join('')}</ul>
