@@ -1400,3 +1400,9 @@ Add one `def(...)` in `catalog.js`, with any new rule in `model.js`. A new sourc
 
 ## v281
 Version label matches the sw.js cache. Appearance already precedes App Icon.
+
+## v305: Vocabulary view tiles
+`.vtabs` in `js/vocab.js` renders from `TABS` (key, label, full name, icon). 4 x 2 grid, one row from 900px. Display only; tab keys unchanged.
+
+## v306: default starter words
+`seedOnce()` in `js/vocab.js` adds missing starter words the first time the Vocabulary Bank opens, then sets kv `vocabSeeded`. No database version change.
