@@ -18,21 +18,21 @@ export async function bands(el,{toast,onTarget}){
   const range=(key,label,val,max,step)=>`<label for="${key}">${label}</label><input class="be-range" id="${key}" data-k="${key}" type="range" min="0" max="${max}" step="${step}" value="${val}">`;
 
   const overall=()=>`<section class="card be-hero" aria-live="polite"><div><h2>Estimated Overall Band</h2><strong id="ov"></strong></div>
-    <div><p>Exact average <b id="avg"></b></p><p id="gap"></p><label for="tg">Target band</label><input id="tg" type="number" min="4" max="9" step="0.5" value="${target}"></div></section>
-    <div class="be-grid">${MODS.map(([k,l])=>`<div class="card ${k}">${range('scores.'+k,l,s.scores[k],9,.5)}<output id="o-${k}"></output></div>`).join('')}</div>
+    <div><label for="tg">Target band</label><input id="tg" type="number" min="4" max="9" step="0.5" value="${target}"></div><p>Exact average <b id="avg"></b> · <span id="gap"></span></p></section>
+    <div class="be-grid">${MODS.map(([k,l])=>`<div class="card ${k}">${range('scores.'+k,l,s.scores[k],9,.5).replace(/<input[^>]*>/,i=>`<output id="o-${k}"></output><button type="button" class="be-step" data-step="-1" data-for="scores.${k}" aria-label="${l}: down half a band">−</button>${i}<button type="button" class="be-step" data-step="1" data-for="scores.${k}" aria-label="${l}: up half a band">+</button>`)}</div>`).join('')}</div>
     <button id="snap">Save estimate</button>
-    <section class="card be-saved"><h2>Saved Estimates</h2>${s.saved.length?`<ul class="plain">${s.saved.map((x,i)=>`<li><span><b>${f(+x.overall)}</b> ${esc(x.date)}<small>L ${+x.listening}, R ${+x.reading}, W ${+x.writing}, S ${+x.speaking}. Target ${+x.target}</small></span><button class="alt" data-del="${i}" aria-label="Delete estimate from ${esc(x.date)}">Delete</button></li>`).join('')}</ul>`:'<p class="mute">No saved estimates yet. Save one to track your progress.</p>'}</section>`;
+    <section class="card be-saved"><h2>Saved Estimates</h2>${s.saved.length?`<ul class="plain">${s.saved.map((x,i)=>`<li><span><b>${f(+x.overall)}</b> ${esc(x.date)}<small>L ${+x.listening}, R ${+x.reading}, W ${+x.writing}, S ${+x.speaking}. Target ${+x.target}</small></span><button class="alt" data-del="${i}" aria-label="Delete estimate from ${esc(x.date)}">Delete</button></li>`).join('')}</ul>`:'<p class="mute">None yet.</p>'}</section>`;
 
-  const raw=()=>`<div class="be-grid">${['listening','reading'].map(m=>`<section class="card ${m}"><h2>${m==='listening'?'Listening':'Academic Reading'}</h2>
+  const raw=m=>`<div class="be-grid">`+`<section class="card ${m}"><h2>${m==='listening'?'Listening':'Academic Reading'}</h2>
     ${range('raw.'+m,'Correct answers out of 40',s.raw[m],40,1)}<input class="be-num" data-k="raw.${m}" type="number" min="0" max="40" value="${s.raw[m]}" aria-label="${m} raw score">
-    <p class="be-band" id="b-${m}"></p><div id="n-${m}"></div><button data-send="${m}">Send to Overall Calculator</button></section>`).join('')}</div>`;
+    <p class="be-band" id="b-${m}"></p><div id="n-${m}"></div><button class="be-cta" data-send="${m}">Send to Overall Calculator</button></section></div>`;
 
   const rubric=(k,title)=>`<section class="card"><h2>${title} <span class="pill" id="p-${k}"></span></h2>${SETS[k].map(c=>`<div class="be-crit">${range(k+'.'+c,NAMES[c],s[k][c],9,1)}<p id="d-${k}-${c}"></p></div>`).join('')}</section>`;
-  const prod=()=>`<div class="be-grid">${rubric('t1','Writing Task 1')}${rubric('t2','Writing Task 2')}</div>
-    <p class="be-band" id="wr"></p><button data-send="writing">Apply Writing to Overall Calculator</button>
-    <div class="be-speak">${rubric('sp','Speaking')}<button data-send="speaking">Apply Speaking to Overall Calculator</button></div>`;
+  const writing=()=>`<div class="be-grid">${rubric('t1','Writing Task 1')}${rubric('t2','Writing Task 2')}</div>
+    <section class="card be-act writing"><p><span>Estimated Writing band</span><b id="wr"></b></p><button class="be-cta" data-send="writing">Apply Writing to Overall Calculator</button></section>`;
+  const speaking=()=>`<div class="be-speak">${rubric('sp','Speaking')}<section class="card be-act"><p><span>Estimated Speaking band</span><b id="sb"></b></p><button class="be-cta" data-send="speaking">Apply Speaking to Overall Calculator</button></section></div>`;
 
-  const TABS=[['overall','Overall Calculator',overall],['raw','Listening & Reading',raw],['prod','Writing & Speaking',prod]];
+  const TABS=[['overall','Overall',overall],['listening','Listening',()=>raw('listening')],['reading','Reading',()=>raw('reading')],['writing','Writing',writing],['speaking','Speaking',speaking]];
   const est=m=>m==='writing'?writingBand(task('t1'),task('t2')):m==='speaking'?task('sp'):rawBand(m,s.raw[m]);
   const set=(id,h)=>{const e=el.querySelector('#'+id);if(e)e.innerHTML=h};
 
@@ -41,17 +41,17 @@ export async function bands(el,{toast,onTarget}){
       const avg=mean(MODS.map(([k])=>s.scores[k])),ov=bandRound(avg),gap=target-ov;
       set('ov',f(ov));set('avg',String(avg));set('gap',gap>0?`${f(gap)} below your target of ${f(target)}`:`Target of ${f(target)} reached`);
       MODS.forEach(([k])=>set('o-'+k,f(s.scores[k])));
-    }else if(s.tab==='raw')['listening','reading'].forEach(m=>{
+    }else if(s.tab==='listening'||s.tab==='reading')[s.tab].forEach(m=>{
       set('b-'+m,`Band ${f(est(m))}`);const n=nextSteps(m,s.raw[m]);
       set('n-'+m,n.length?`<table><tr><th>Next band</th><th>Score needed</th><th>More correct</th></tr>${n.map(x=>`<tr><td>${f(x.band)}</td><td>${x.min}</td><td>+${x.more}</td></tr>`).join('')}</table>`:'<p>You are in the top band.</p>');
     });else{
       for(const k in SETS){set('p-'+k,'Band '+f(task(k)));SETS[k].forEach(c=>{const [en,bn]=describe(c,s[k][c]);set(`d-${k}-${c}`,`<b>${s[k][c]}</b> ${en}<span lang="bn">${bn}</span>`)})}
-      set('wr',`Estimated Writing band ${f(est('writing'))}`);
+      set('wr',f(est('writing')));set('sb',f(est('speaking')));
     }
   }
   function draw(){
     el.innerHTML=`<div class="be"><h1>Band Score Engine</h1><div class="be-tabs">${TABS.map(([k,l])=>`<button type="button" data-tab="${k}" aria-pressed="${k===s.tab}">${l}</button>`).join('')}</div>
-      ${(TABS.find(t=>t[0]===s.tab)||TABS[0])[2]()}<p class="mute">These are transparent estimates based on public IELTS criteria, not official results. Raw-score boundaries vary slightly between test versions.</p></div>`;
+      ${(TABS.find(t=>t[0]===s.tab)||TABS[0])[2]()}<p class="mute">Estimates only, not official results. Raw-score boundaries vary by test.</p></div>`;
     update();
   }
   el.oninput=e=>{
@@ -69,7 +69,8 @@ export async function bands(el,{toast,onTarget}){
   };
   el.onclick=async e=>{
     const b=e.target.closest('button');if(!b)return;
-    const {tab,send,del}=b.dataset;
+    const {tab,send,del,step}=b.dataset;
+    if(step){const i=el.querySelector(`input[type=range][data-k="${b.dataset.for}"]`);i.value=+i.value+step*+i.step;i.dispatchEvent(new Event('input',{bubbles:true}));return}
     if(tab)s.tab=tab;
     else if(send){s.scores[send]=est(send);s.tab='overall';toast(`${send[0].toUpperCase()+send.slice(1)} set to ${f(s.scores[send])}.`)}
     else if(del!==undefined)s.saved.splice(+del,1);

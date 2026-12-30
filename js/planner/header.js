@@ -4,12 +4,10 @@
 // After any save it dispatches a bubbling "planner:change" event on the host, detail {profile, settings, todayMinutes, goal, active},
 // so the Today's Plan, Focus Timer and Weekly Overview parts can react without this file knowing about them.
 import * as DB from '../db.js';
+import {bandStepperHtml,bindBandSteppers,snapBand} from '../band-stepper.js';
 import {loadSettings,saveSettings,normSettings,effectiveGoal,daysUntil,minutesOn,isActiveDay,greeting,longDate,validate,dayKey,DAYS,GOAL_MIN,GOAL_MAX} from './store.js';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const svg=p=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
-const IC={target:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 8a4 4 0 100 8 4 4 0 000-8z',clock:'M12 4a8 8 0 100 16 8 8 0 000-16zM12 8v4l3 2',today:'M4 6h16v15H4zM4 10h16M8 3v5M16 3v5M9 15l2 2 4-4'};
-const bn=n=>n.toLocaleString('bn-BD');
 
 export async function header(host,{getProfile,onProfile,toast}){
   const st={profile:await getProfile(),settings:await loadSettings(),sessions:await DB.all('sessions'),errors:{},draft:null};
@@ -23,40 +21,59 @@ export async function header(host,{getProfile,onProfile,toast}){
   const top=()=>{
     const p=st.profile,now=Date.now(),active=isActiveDay(st.settings,now),left=daysUntil(p.examDate,now);
     const name=p.name?`, ${esc(p.name)}`:'';
-    const sub=(active?'Today is an active study day.':'Today is a rest day, so it won’t count as missed.')+(p.name?'':' <a href="#profile">Add your name</a> to personalise this page.');
-    let count;
-    if(left===null)count=`<div class="pl-count none"><span class="k">Exam countdown</span><span class="n">No date set</span><span class="d">Add your exam date to start the countdown.</span><button type="button" class="alt" data-focus="pl-date">Set exam date</button></div>`;
-    else if(left>0)count=`<div class="pl-count"><span class="k">Exam countdown</span><span class="n">${left}<small>${left===1?'day':'days'} to go</small></span><span class="d">${esc(longDate(p.examDate))}</span><span class="bn" lang="bn">পরীক্ষার আর ${bn(left)} দিন বাকি</span></div>`;
-    else if(left===0)count=`<div class="pl-count"><span class="k">Exam countdown</span><span class="n">Today</span><span class="d">Exam day. ${esc(longDate(p.examDate))}</span><span class="bn" lang="bn">আজই পরীক্ষা</span></div>`;
-    else count=`<div class="pl-count pass"><span class="k">Exam countdown</span><span class="n">Date passed</span><span class="d">${esc(longDate(p.examDate))} was ${-left} ${left===-1?'day':'days'} ago. Set your next exam date.</span><button type="button" class="alt" data-focus="pl-date">Update exam date</button></div>`;
-    put('pl-top',`<div class="pl-top"><div class="pl-hello"><span class="pl-eye">Study Planner</span><h1 id="pl-h1">${greeting(new Date(now).getHours())}${name}!</h1><p class="pl-sub">${sub}</p></div>${count}</div>`);
+    const sub=(active?'Active study day':'Rest day, not counted as missed')+(p.name?'':' · <a href="#profile">Add your name</a>');
+    put('pl-top',`<div class="pl-hello"><h1 id="pl-h1">${greeting(new Date(now).getHours())}${name}!</h1><p class="pl-sub">${sub}</p></div>`);
+  };
+
+  // The countdown is the first of the four square tiles. With no upcoming date the whole tile focuses the date field.
+  const countdown=()=>{
+    const p=st.profile,left=daysUntil(p.examDate,Date.now());
+    const tile=(v,note,label)=>`<li class="pl-cd"${label?` title="${esc(label)}"`:''}><span class="l">Exam</span><b>${v}</b><small>${note}</small></li>`;
+    const act=(v,note,label)=>`<li class="pl-cd"><button type="button" data-focus="pl-date" aria-label="${label}"><span class="l">Exam</span><b>${v}</b><small>${note}</small></button></li>`;
+    if(left===null)return act('Set','add date','Set exam date');
+    if(left<0)return act('Passed','update','Exam date passed. Update exam date');
+    return tile(left?left:'Today',left?(left===1?'day left':'days left'):'exam day',longDate(p.examDate));
   };
 
   const stats=()=>{
     const p=st.profile,t=+p.target||0,goal=effectiveGoal(st.settings,p),mins=minutesOn(st.sessions,dayKey(Date.now())),active=isActiveDay(st.settings);
-    const note=goal?(mins>=goal?'Goal reached':`${goal-mins} min left today`):'No daily goal yet';
-    put('pl-stats',`<ul class="pl-stats">
-      <li><span class="ib" style="--c:var(--acc)">${svg(IC.target)}</span><div><span class="l">Target band</span><b>${t?t.toFixed(1):'Not set'}</b><small>${t?'Overall IELTS band goal':'Set one below'}</small></div></li>
-      <li><span class="ib" style="--c:var(--acc)">${svg(IC.clock)}</span><div><span class="l">Daily study goal</span><b>${goal?goal+' min':'Not set'}</b><small>${goal?'On each active study day':'Choose one below'}</small></div></li>
-      <li><span class="ib" style="--c:var(--acc)">${svg(IC.today)}</span><div class="pl-today"><span class="l">Studied today</span><b>${mins}${goal?` / ${goal}`:''} min</b>${goal?`<div class="pl-pb" role="progressbar" aria-label="Today’s study minutes" aria-valuemin="0" aria-valuemax="${goal}" aria-valuenow="${Math.min(mins,goal)}"><i style="width:${Math.min(100,mins/goal*100)}%"></i></div>`:''}<small>${note}${active?'':' · Rest day'}</small></div></li></ul>`);
+    const note=!active?'Rest day':goal?(mins>=goal?'Goal reached':`${goal-mins} min left`):'no goal';
+    put('pl-stats',`<ul class="pl-stats">${countdown()}
+      <li><span class="l">Target</span><b>${t?t.toFixed(1):'–'}</b><small>${t?'band':'not set'}</small></li>
+      <li><span class="l">Goal</span><b>${goal||'–'}</b><small>${goal?'min a day':'not set'}</small></li>
+      <li><span class="l">Today</span><b>${mins}${goal?`<i>/${goal}</i>`:' <i>min</i>'}</b>${goal?`<div class="pl-pb" role="progressbar" aria-label="Today’s study minutes" aria-valuemin="0" aria-valuemax="${goal}" aria-valuenow="${Math.min(mins,goal)}"><i style="width:${Math.min(100,mins/goal*100)}%"></i></div>`:''}<small>${note}</small></li></ul>`);
   };
 
   const form=()=>{
     const p=st.profile,goal=effectiveGoal(st.settings,p),d=st.draft,e=st.errors;
     const val=(k,cur)=>esc(d?d[k]:cur);
-    const fld=(k,id,label,hint,input)=>`<div><label for="${id}">${label}</label>${input.replace('>',` aria-describedby="${id}-h${e[k]?` ${id}-e`:''}"${e[k]?' aria-invalid="true"':''}>`)}<small class="pl-hint" id="${id}-h">${hint}</small>${e[k]?`<small class="pl-err" id="${id}-e" role="alert">${esc(e[k])}</small>`:''}</div>`;
+    // Errors sit under the whole row, so a long message never squeezes into one narrow column.
+    const fld=(k,id,label,input)=>`<div><label for="${id}">${label}</label>${input.replace('>',` aria-describedby="pl-shared${e[k]?` ${id}-e`:''}"${e[k]?' aria-invalid="true"':''}>`)}</div>`;
+    const errs=[['examDate','pl-date'],['goal','pl-goal']].filter(([k])=>e[k]).map(([k,id])=>`<small class="pl-err" id="${id}-e" role="alert">${esc(e[k])}</small>`).join('');
     put('pl-form',`<form class="pl-ctl" id="pl-f" novalidate aria-labelledby="pl-ch"><h2 id="pl-ch">Quick controls</h2><div class="pl-fields">
-      ${fld('target','pl-target','Target band','Shared with Dashboard and Profile.',`<input id="pl-target" name="target" type="number" min="4" max="9" step="0.5" inputmode="decimal" placeholder="Not set" value="${val('target',+p.target||'')}">`)}
-      ${fld('examDate','pl-date','Exam date','Shared with Dashboard and Profile.',`<input id="pl-date" name="examDate" type="date" value="${val('examDate',p.examDate||'')}">`)}
-      ${fld('goal','pl-goal','Daily study goal (minutes)','Used by the planner only.',`<input id="pl-goal" name="goal" type="number" min="${GOAL_MIN}" max="${GOAL_MAX}" step="5" inputmode="numeric" placeholder="e.g. 60" value="${val('goal',goal??'')}">`)}
-      <div class="pl-save"><span class="pl-sp" aria-hidden="true">&nbsp;</span><button type="submit" id="pl-save">Save changes</button></div></div></form>`);
+      <div><label for="pl-target">Target band</label>${bandStepperHtml({id:'pl-target',value:val('target',snapBand(p.target||'')??''),label:'Target band'}).replace('data-band ','data-band name="target" ')}</div>
+      ${fld('examDate','pl-date','Exam date',`<input id="pl-date" name="examDate" type="date" value="${val('examDate',p.examDate||'')}">`)}
+      ${fld('goal','pl-goal','Daily mins',`<input id="pl-goal" name="goal" type="number" min="${GOAL_MIN}" max="${GOAL_MAX}" step="5" inputmode="numeric" placeholder="60" value="${val('goal',goal??'')}">`)}
+      </div>${errs}<small class="pl-hint" id="pl-shared">Band and date also update Dashboard and Profile.</small><button type="submit" id="pl-save">Save changes</button></form>`);
+    bandLimits();
+  };
+
+  // Target band uses arrows only, limited to 4–9: the arrow that would pass a limit is not shown.
+  const bandLimits=()=>{
+    const box=host.querySelector('#pl-f .bstep'),inp=box.querySelector('input'),[up,down]=box.querySelectorAll('button');
+    bindBandSteppers(host.querySelector('#pl-f'));
+    const sync=()=>{const n=snapBand(inp.value);up.style.visibility=n===9?'hidden':'';down.style.visibility=n===4?'hidden':''};
+    // The shared stepper clears the value when stepping down from 4; here it stops at 4.
+    const step=down.onclick;down.onclick=()=>{if(snapBand(inp.value)!==4)step()};
+    const keys=inp.onkeydown;inp.onkeydown=e=>{if(e.key==='Backspace'||e.key==='Delete'||(e.key==='ArrowDown'&&snapBand(inp.value)===4))return e.preventDefault();keys(e)};
+    inp.addEventListener('input',sync);sync();
   };
 
   const days=()=>{
     const on=st.settings.activeDays,today=new Date().getDay()||7,rest=DAYS.filter(([n])=>!on.includes(n)).map(([,s])=>s);
     put('pl-days',`<div class="pl-dh"><h2 id="pl-dh">Active study days</h2><p class="pl-dsum" aria-live="polite">${on.length} active ${on.length===1?'day':'days'} a week · ${rest.length?'Rest: '+rest.join(', '):'No rest days'}</p></div>
-      <div class="pl-dl" role="group" aria-labelledby="pl-dh">${DAYS.map(([n,s,l])=>`<button type="button" class="pl-day${n===today?' today':''}" id="pl-day-${n}" data-d="${n}" aria-pressed="${on.includes(n)}" aria-label="${l}${n===today?' (today)':''}"><span>${s}</span><small>${on.includes(n)?'Study':'Rest'}</small></button>`).join('')}</div>
-      <p class="pl-hint">Turn a day off to make it a rest day. Rest days are never counted as missed.</p>`);
+      <div class="pl-dl" role="group" aria-labelledby="pl-dh">${DAYS.map(([n,s,l])=>`<button type="button" class="pl-day${n===today?' today':''}" id="pl-day-${n}" data-d="${n}" aria-pressed="${on.includes(n)}" aria-label="${l}${n===today?' (today)':''}"><span>${s}</span><small aria-hidden="true">${on.includes(n)?'✓':'–'}</small></button>`).join('')}</div>
+      <p class="pl-hint">Tap a day to switch study or rest. Rest days never count as missed.</p>`);
   };
 
   const all=()=>{top();stats();form();days()};

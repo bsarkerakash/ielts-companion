@@ -70,7 +70,12 @@ function summaryView(z){
     ${z.review?`<div class="vq-why">${wrong.map(([q,i])=>`<div class="vq-miss"><p><b>${esc(q.text)}</b></p><p>You: ${esc(q.given)}<br>Answer: ${esc(q.ans)}</p>${q.why?`<p>${esc(q.why)}</p>`:''}${q.ex?`<p><b>Example:</b> ${esc(q.ex)}</p>`:''}<button class="vbtn sm ghost" data-a="log" data-n="${i}"${q.logged?' disabled':''}>${q.logged||'Log to Notebook'}</button></div>`).join('')}</div>`:''}</div>`
 }
 // One tab row for every quiz screen, so no option can go missing on one of them.
-export const sourceTabs=on=>`<div class="vq-seg" role="group" aria-label="Quiz source">${[...Object.entries(SOURCES).map(([k,l])=>['data-src="'+k+'"',l,k]),['data-a="unq"','Uncountable & Zero-Plural','unc'],['data-a="bee"','Spelling Bee','bee']].map(([at,l,k])=>`<button type="button" ${at} aria-pressed="${k===on}">${esc(l)}</button>`).join('')}</div>`;
+const ICONS={words:'<path d="M5 19.5V5a2 2 0 0 1 2-2h12v18H7a2 2 0 0 1-2-1.5 2 2 0 0 1 2-2h12M9 8h6"/>',
+  upgrades:'<path d="m3 20 6-6 4 3 8-8M16 9h5v5M7 2l1.3 2.7L11 5l-2 2 .5 3L7 8.6 4.5 10 5 7 3 5l2.7-.3z"/>',
+  phrases:'<path d="M3 4h12v9H8l-4 3v-3H3zM18 9h3v8h-1v3l-4-3h-5v-1"/><path d="M7 8h.01M11 8h.01"/>',
+  unc:'<circle cx="12" cy="12" r="7"/><path d="M5 19 19 5"/>',
+  bee:'<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>'};
+export const sourceTabs=on=>`<div class="vq-seg" role="group" aria-label="Quiz source">${[...Object.entries(SOURCES).map(([k,l])=>['data-src="'+k+'"',l,k]),['data-a="unq"','Uncountable & Zero-Plural','unc'],['data-a="bee"','Spelling Bee','bee']].map(([at,l,k])=>`<button type="button" ${at} aria-pressed="${k===on}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg><span>${esc(l)}</span></button>`).join('')}</div>`;
 export function setupView(s,pool){
   const types=Object.entries(FORMATS[s.src]).map(([k,f])=>[k,f[0],usable(s.src,k,pool).length]);
   if(!types.find(t=>t[0]===s.fmt&&t[2]))s.fmt=(types.find(t=>t[2])||types[0])[0];
@@ -121,7 +126,7 @@ export async function progressData(DB){
   return out;
 }
 const tally=l=>{const s=l.filter(h=>h.answered>0),n=s.reduce((a,h)=>a+h.answered,0),ok=s.reduce((a,h)=>a+h.correct,0);return {sessions:s.length,n,ok,acc:n?Math.round(ok/n*100):null}};
-export const filterView=sel=>`<div class="vq-seg" role="group" aria-label="Progress source">${Object.entries(FILTERS).map(([k,l])=>`<button type="button" data-ps="${k}" aria-pressed="${k===sel}">${esc(l)}</button>`).join('')}</div>`;
+export const filterView=sel=>`<div class="vq-seg vq-srcrow" role="group" aria-label="Progress source">${Object.entries(FILTERS).map(([k,l])=>`<button type="button" data-ps="${k}" aria-pressed="${k===sel}">${esc(l)}</button>`).join('')}</div>`;
 export function countsNote(sel,data){
   const keys=sel==='all'?Object.keys(SOURCES):[sel],missing=keys.filter(k=>k!=='words'&&!data?.[k]);
   const notes=['Saved means every item in the set. Bookmarked counts the items you starred.'];

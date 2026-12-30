@@ -17,6 +17,17 @@ const first=s=>String(s||'').split(';')[0].trim();
 export const toList=x=>(Array.isArray(x)?x:String(x??'').split(/[;,]/)).map(t=>String(t).trim()).filter(Boolean);
 export const toStr=x=>toList(x).join('; ');
 // Accepts both the app's own field names and the long names (bengali, partOfSpeech, example, synonyms, antonyms, band).
+// Vocabulary view tiles: [key, short label, full name if shortened, icon paths]. Two rows of four on phones.
+const TABS=[
+  ['words','Words','','<path d="M5 19.5V5a2 2 0 0 1 2-2h12v18H7a2 2 0 0 1-2-1.5 2 2 0 0 1 2-2h12M9 8h6"/>'],
+  ['phrases','Phrases & Idioms','','<path d="M3 4h12v9H8l-4 3v-3H3zM18 9h3v8h-1v3l-4-3h-5v-1"/><path d="M7 8h.01M11 8h.01"/>'],
+  ['compounds','Compound Words','','<path d="M4 8h5a2.5 2.5 0 1 1 5 0h4v4a2.5 2.5 0 1 1 0 5v4H4v-5a2.5 2.5 0 1 0 0-4z"/>'],
+  ['uncountable','Uncountable','Uncountable & Zero-Plural','<circle cx="12" cy="12" r="7"/><path d="M5 19 19 5"/>'],
+  ['upgrades','Band Upgrades','','<path d="m3 20 6-6 4 3 8-8M16 9h5v5M7 2l1.3 2.7L11 5l-2 2 .5 3L7 8.6 4.5 10 5 7 3 5l2.7-.3z"/>'],
+  ['cards','Flashcards','','<rect x="9" y="5" width="11" height="15" rx="2" transform="rotate(8 14.5 12.5)"/><path d="M8 4 5 4.6a2 2 0 0 0-1.5 2.3L5.5 17"/>'],
+  ['quiz','Quizzes','','<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="m8 12 3 3 5-6"/>'],
+  ['progress','Progress','','<circle cx="12" cy="12" r="9" opacity=".25"/><path d="M12 3a9 9 0 1 1-8 13"/>']
+];
 export function norm(e){const r={...e},al={bengali:'bn',partOfSpeech:'pos',example:'ex',synonyms:'syn',antonyms:'ant'};
   for(const[k,t]of Object.entries(al)){if(r[k]!=null&&(r[t]==null||r[t]===''))r[t]=r[k];delete r[k]}
   for(const k of['syn','ant']){if(r[k]==null)continue;const t=toStr(r[k]);if(t)r[k]=t;else delete r[k]}
@@ -35,6 +46,10 @@ export function schedule(v,mark,now=Date.now()){
   return {...v,status:mark,box,due:now+(mark==='learned'?DAYS[box]*DAY:mark==='difficult'?6e5:0),reviews:(v.reviews||0)+1,lastReview:now};
 }
 // Adds entries, skipping words already saved. Existing records are never overwritten.
+// Loads the starter words once, on first opening. The flag lives in kv, so deleted words stay deleted
+// and "Erase data" brings the defaults back. One shared promise prevents a double load.
+let seeding=null;
+const seedOnce=()=>seeding??=(async()=>{if(await DB.get('kv','vocabSeeded'))return;await addWords(STARTER);await DB.put('kv',{id:'vocabSeeded',at:new Date().toISOString()})})().finally(()=>{seeding=null});
 export async function addWords(list){
   const have=new Set((await DB.all('vocab')).map(v=>key(v.word)));let n=0;
   for(const raw of list){const e=raw&&typeof raw==='object'?norm(raw):{};const k=key(e.word);if(!k||have.has(k))continue;const v={};for(const f of [...Object.keys(FIELDS),'status','box','due','reviews','bookmarked','createdAt','source'])if(e[f]!=null)v[f]=e[f];await DB.put('vocab',v);have.add(k);n++}
@@ -107,9 +122,9 @@ export async function vocab(el,start){
   const pillRow=(cls,label,x)=>{const l=toList(x);return l.length?`<div class="pills ${cls}"><small>${label}</small>${say(l.join(', '),'Hear all '+label.toLowerCase())}<ul>${l.map(t=>`<li>${canSpeak?`<button type="button" class="pt" data-a="say" data-t="${esc(t)}" title="Hear “${esc(t)}”">${esc(t)}</button>`:esc(t)}</li>`).join('')}</ul></div>`:''};
   const wordCard=v=>{const st=stOf(v),[sl,sc]=STATUS[st],o=open.has(v.id),next=STATUS[NEXT[st]][0];
     const facts=[['coll','Collocations'],['family','Word family'],['context','Meaning in context'],['note','Usage notes']].filter(([k])=>v[k]).map(([k,l])=>`<div><dt>${l}</dt><dd>${['coll','family'].includes(k)?String(v[k]).split(';').map(x=>esc(x.trim())).filter(Boolean).join(' · '):esc(v[k])}</dd></div>`).join('');
-    return `<article class="wc${o?' open':''}" data-id="${v.id}"><div class="wc-row">
-      <button class="wc-main" data-a="toggle" aria-expanded="${o}" aria-controls="wm${v.id}">${SVG.chev}<span class="hw">${esc(v.word)}</span>${v.bn?`<span class="bn">${esc(v.bn)}</span>`:''}${v.topic?`<span class="badge ${tcls(v.topic)}">${esc(v.topic)}</span>`:''}${v.bookmarked?'<span class="star" title="Bookmarked" aria-label="Bookmarked">★</span>':''}</button>
-      <div class="wc-ctl"><span class="badge st ${sc}">${sl}</span>${spkBtn('speak')}</div></div>
+    return `<article class="wc wd${o?' open':''}" data-id="${v.id}"><div class="wc-row">
+      <button class="wc-main" data-a="toggle" aria-expanded="${o}" aria-controls="wm${v.id}">${SVG.chev}<span class="hw">${esc(v.word)}</span>${v.bn?`<span class="bn">${esc(v.bn)}</span>`:''}${v.topic?`<span class="badge ${tcls(v.topic)}">${esc(v.topic)}</span>`:''}${v.bookmarked?'<span class="star" title="Bookmarked" aria-label="Bookmarked">★</span>':''}<span class="badge st ${sc}">${sl}</span></button>
+      <div class="wc-ctl">${spkBtn('speak')}</div></div>
       <div class="wc-more" id="wm${v.id}"${o?'':' inert'}><div><div class="wc-in">${meta(v)}${v.def?`<p class="wc-def">${esc(v.def)}</p>`:''}
         ${v.ex?`<blockquote class="wc-ex"><div class="wc-exh"><small>Example</small>${say(v.ex,'Hear the example sentence')}</div><p>${esc(v.ex)}</p>${v.exBn?`<p class="bn">${esc(v.exBn)}</p>`:''}</blockquote>`:''}${pillRow('syn','Synonyms',v.syn)}${pillRow('ant','Antonyms',v.ant)}${facts?`<dl class="wc-facts">${facts}</dl>`:''}
         ${v.source?`<p class="mute">From: ${esc(v.source.title)}, passage ${v.source.passage}: ${esc(v.source.sentence)}</p>`:''}
@@ -179,17 +194,17 @@ export async function vocab(el,start){
     if(!dlg.open)dlg.showModal();dlg.querySelector('[data-first]').focus()};
   const body=list=>tab==='cards'?card():tab==='quiz'?question():tab==='progress'?progress():wordsBody(list);
   el.innerHTML=`<div class="vocab"><div class="vhead"><div><h1>Vocabulary Bank</h1><p>${SUBTITLE}</p></div></div>
-    <div class="vtabs" role="group" aria-label="Vocabulary views">${[['words','Words'],['upgrades','Band Upgrades'],['phrases','Phrases & Idioms'],['compounds','Compound Words'],['uncountable','Uncountable & Zero-Plural'],['cards','Flashcards'],['quiz','Quizzes'],['progress','Progress']].map(([k,l])=>`<button data-tab="${k}" aria-pressed="${k===tab}">${l}</button>`).join('')}</div>
-    <div class="vbar"><div class="vsearch">${SVG.search}<input id="vq" type="search" placeholder="Search words, meanings…" aria-label="Search words" autocomplete="off"><button class="vclear" data-a="clear" aria-label="Clear search" hidden>×</button></div>
+    <div class="vtabs" role="group" aria-label="Vocabulary views">${TABS.map(([k,l,full,icon])=>`<button type="button" data-tab="${k}" aria-pressed="${k===tab}"${full?` aria-label="${full}" title="${full}"`:''}><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg><span>${l}</span></button>`).join('')}</div>
+    <div class="vbar"><div class="vsearch">${SVG.search}<input id="vq" type="search" placeholder="Search" aria-label="Search words" autocomplete="off"><button class="vclear" data-a="clear" aria-label="Clear search" hidden>×</button><span class="vcount" id="vcount" aria-live="polite"></span></div>
       <select id="vtopic" aria-label="Topic">${opts([['','All topics'],...TOPICS.map(t=>[t,t])],'')}</select><select id="vset" aria-label="Word set">${opts([['all','All words'],['due','Due for review'],['new','New'],['bookmarked','Bookmarked'],['difficult','Difficult'],['unfamiliar','Unfamiliar'],['learned','Known']],'all')}</select>
-      <span class="vcount" id="vcount" aria-live="polite"></span>${canSpeak?`<button class="vaccent" data-a="accent" title="Pronunciation accent" aria-label="Pronunciation accent"></button>`:''}</div>
-    <div class="vact" id="vact"><button class="vbtn pri" data-a="add">+ Add word</button><button class="vbtn sec" data-a="seed">Add starter words (${SEED.length})</button>
+      ${canSpeak?`<button class="vaccent" data-a="accent" title="Pronunciation accent" aria-label="Pronunciation accent"></button>`:''}</div>
+    <div class="vact" id="vact"><button class="vbtn pri" data-a="add">+ Add word</button><button class="vbtn sec" data-a="seed">Starter words (${SEED.length})</button>
         <div class="vmenuwrap"><button class="vbtn ghost" data-a="menu" aria-haspopup="true" aria-expanded="false" aria-controls="vmenu">Data ▾</button><div class="vmenu" id="vmenu" hidden><button data-a="export">Export JSON</button><label class="vfile">Import JSON <input type="file" id="imp" accept=".json"></label></div></div></div>
     <div id="vbody"></div><dialog class="vmodal" id="vdlg" aria-labelledby="vmt"></dialog></div>`;
   const root=el.querySelector('.vocab'),$=x=>root.querySelector(x),dlg=$('#vdlg');
   const closeMenu=()=>{$('#vmenu').hidden=true;$('[data-a=menu]').setAttribute('aria-expanded','false')};
   const accentLabel=()=>{const b=$('[data-a=accent]');if(b)b.textContent=accent==='en-GB'?'🔊 UK':'🔊 US'};
-  const draw=()=>{liveView={root,tab,ps,src:qs.src};accent=getAccent();const ph=tab==='phrases',up=tab==='upgrades',cw=tab==='compounds';const sb=tab==='quiz'&&bee;$('.vbar').hidden=ph||up||cw||tab==='uncountable';const g=cur(),list=mixed()?mixedRows():tab==='progress'?base():tab==='quiz'?qPool():pool();
+  const draw=()=>{liveView={root,tab,ps,src:qs.src};accent=getAccent();const ph=tab==='phrases',up=tab==='upgrades',cw=tab==='compounds';const sb=tab==='quiz'&&bee;$('.vbar').hidden=ph||up||cw||tab==='uncountable';$('.vbar').classList.toggle('v1row',['cards','quiz','progress'].includes(tab));const g=cur(),list=mixed()?mixedRows():tab==='progress'?base():tab==='quiz'?qPool():pool();
     $('#vq').value=g.q;$('#vtopic').innerHTML=opts([['','All topics'],...(mixed()?mixedTopics():alt()?bank[qs.src]?.topics||[]:wordTopics()).map(t=>[t,t])],g.topic);$('#vset').innerHTML=opts(mixed()?[['all',ps==='all'?'All items':SETS[ps][0][1]]]:SETS[alt()?qs.src:'words'],g.set);if(sb){const unc=bee==='unc';$('#vbody').innerHTML=`<div class="vpanel vq-setup"><h2>Quizzes</h2><p>${unc?'Questions come from your current search and filters.':'Hear a word and spell it, or pick the correct spelling.'}</p>${Q.sourceTabs(unc?'unc':'bee')}<div class="sbee"></div></div>`;const host=$('#vbody .sbee'),opt={q:g.q,topic:g.topic,onState:barState(host,unc)};(unc?import('./vocab/uncountable-quiz.js').then(m=>{if(host.isConnected)m.uncountableQuiz(host,opt)}):import('./spelling-bee.js?v=262').then(m=>m.spellingBee(host,words,opt))).catch(()=>{if(host.isConnected)host.textContent=unc?'This quiz could not load.':'Spelling Bee could not load. The other quizzes are not affected.'})}else if(tab==='uncountable'){$('#vbody').innerHTML='<div></div>';const host=$('#vbody').firstChild;import('./vocab/uncountable-ui.js').then(m=>{if(host.isConnected)m.uncountable(host)}).catch(()=>{host.textContent='This tab could not load.'})}else if(cw){$('#vbody').innerHTML='<div></div>';compounds($('#vbody').firstChild)}else if(ph){$('#vbody').innerHTML='<div></div>';phrases($('#vbody').firstChild)}else if(up){$('#vbody').innerHTML='<div></div>';const host=$('#vbody').firstChild;import('./vocab-upgrades.js?v=264').then(m=>{if(tab==='upgrades'&&host.isConnected)m.upgrades(host,undefined,{keep:BUKEEP})}).catch(()=>{if(host.isConnected)host.innerHTML='<p class="vbu-note warn" role="status">Band Upgrades could not load. The other tabs are not affected.</p>'})}else $('#vbody').innerHTML=body(list);
     $('#vcount').innerHTML=tab==='words'?`<b>${list.length}</b> of ${words.length} words`:`<b>${list.length}</b> ${mixed()?{all:'items',upgrades:'upgrades',phrases:'phrases'}[ps]:alt()?(qs.src==='phrases'?'phrases':'upgrades'):'words'} in this set`;
     $('#vact').hidden=tab!=='words';{const vs=$('#vset');vs.disabled=tab==='progress'||!!(quiz&&tab==='quiz');vs.title=tab==='progress'&&!sb?'Use the cards below instead':''}$('#vq').disabled=$('#vtopic').disabled=!!(quiz&&tab==='quiz');$('.vclear').hidden=!g.q||!!(quiz&&tab==='quiz');accentLabel();
@@ -205,6 +220,7 @@ export async function vocab(el,start){
       <div class="vm-f"><p role="alert"></p><button type="button" class="vbtn ghost" data-a="close">Cancel</button><button type="submit" class="vbtn pri" data-a="save">Save</button></div></form>`;
     dlg.showModal();dlg.querySelector('[name=word]').focus()};
   if(bootView){bootView=false;if(wasReload()){const v=savedView();if(v){tab=v.tab;if(VIEWSETS.includes(v.ps))ps=v.ps;if(VIEWSETS.includes(v.src))qs.src=v.src}}}
+  await seedOnce().catch(e=>console.warn('Starter words not loaded',e));
   await load();
   if(tab==='progress')pdata=await Q.progressData(DB);
   if(alt())try{bank[qs.src]=await Q.loadSource(qs.src,DB)}catch{qs.src='words'}

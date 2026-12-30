@@ -26,7 +26,7 @@ export async function today(slot,{toast,getProfile}){
   /* ---------- views ---------- */
   const actions=()=>{
     const s=taskStats(st.rec.tasks);
-    act.innerHTML=`<button type="button" class="alt" id="pl-regen" data-a="regen"${st.busy?' disabled aria-busy="true"':''} title="Add or refresh recommended tasks. Your own tasks and completed tasks are never changed.">${svg(IC.refresh)}${st.busy?'Working…':'Regenerate recommendations'}</button><button type="button" class="alt" data-a="reset"${s.done?'':' disabled'}>Reset checklist</button><button type="button" id="pl-add" data-a="add" aria-expanded="${st.adding}" aria-controls="pl-addf">${svg(IC.plus)}Add task</button>`;
+    act.innerHTML=`<button type="button" class="alt" id="pl-regen" data-a="regen" aria-label="Regenerate recommendations"${st.busy?' disabled aria-busy="true"':''} title="Add or refresh recommended tasks. Your own tasks and completed tasks are never changed.">${svg(IC.refresh)}${st.busy?'Working…':'Regenerate'}</button><button type="button" class="alt" data-a="reset"${s.done?'':' disabled'} aria-label="Reset checklist">Reset</button><button type="button" id="pl-add" data-a="add" aria-expanded="${st.adding}" aria-controls="pl-addf">${svg(IC.plus)}Add task</button>`;
   };
 
   const addForm=()=>{

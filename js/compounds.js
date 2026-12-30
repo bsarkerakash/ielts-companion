@@ -4,9 +4,9 @@ import {COMPOUNDS} from './compounds-core.js';
 export {COMPOUNDS};
 export const KEY='ielts_compound_words_v1';
 const LABEL={closed:'Closed',hyphenated:'Hyphenated',open:'Open',multiword:'Multiword'};
-const RELS=[['','All Skills'],['listening','Listening'],['reading','Reading'],['both','Both']],PARTS=['','noun','adjective','verb','adverb'];
+const RELS=[['','Skill'],['listening','Listening'],['reading','Reading'],['both','Both']],PARTS=['','noun','adjective','verb','adverb'];
 const relOk=(e,r)=>!r||e.ieltsRelevance===r||(r!=='both'&&e.ieltsRelevance==='both');
-const FORMS=[['all','All Forms'],['closed','Closed'],['hyphenated','Hyphenated'],['open','Open'],['multiword','Multiword']];
+const FORMS=[['all','Form'],['closed','Closed'],['hyphenated','Hyphenated'],['open','Open'],['multiword','Multiword']];
 const formOk=(e,f)=>f==='all'||e.compoundForm===f;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const WARN={contrast:['Not interchangeable','Different grammar or meaning: writing the wrong form loses marks.'],spelling:['Spelling variants','IELTS answer keys may accept either spelling if your answer stays within the word limit.']};
@@ -21,22 +21,22 @@ const row=(e,o)=>`<article class="wc${o?' open':''}" data-rel="${e.ieltsRelevanc
 export function compounds(el){
   let filter='all',rel='',pos='',traps=false,q='';const open=new Set();
   try{const s=JSON.parse(localStorage.getItem(KEY));if(FORMS.some(f=>f[0]===s?.filter))filter=s.filter;if(RELS.some(r=>r[0]===s?.rel))rel=s.rel;if(PARTS.includes(s?.pos))pos=s.pos;traps=s?.traps===true||s?.filter==='traps'}catch{}
-  const opts=(list,fn)=>list.map(([v,l])=>`<option value="${v}">${l}${fn?` (${COMPOUNDS.filter(e=>fn(e,v)).length})`:''}</option>`).join('');
-  el.innerHTML=`<div class="cmpd"><section class="cw-rule" aria-labelledby="cw-rule-h"><header><h3 id="cw-rule-h"><span aria-hidden="true">ℹ️</span> IELTS WORD-COUNT RULE</h3><span>Crucial for Writing &amp; Listening short-answer questions</span></header>
+  const opts=(list,fn)=>list.map(([v,l])=>`<option value="${v}">${l}${fn&&v&&v!=='all'?` (${COMPOUNDS.filter(e=>fn(e,v)).length})`:''}</option>`).join('');
+  el.innerHTML=`<div class="cmpd"><details class="cw-rule"><summary><span aria-hidden="true">ℹ️</span> IELTS WORD-COUNT RULE</summary><p class="cw-sub">Crucial for Writing &amp; Listening short-answer questions</p>
 <div class="cw-cards"><div class="cw-card cw-one"><h4><span aria-hidden="true">👉</span> Counts as 1 WORD</h4><p>Closed &amp; hyphenated compounds</p><ul><li><span>rainfall</span> <span aria-hidden="true">➔</span> <b>1 Word</b> <small>(Closed)</small></li><li><span>long-term</span> <span aria-hidden="true">➔</span> <b>1 Word</b> <small>(Hyphenated)</small></li><li><span>state-of-the-art</span> <span aria-hidden="true">➔</span> <b>1 Word</b> <small>(Multi-hyphen)</small></li></ul></div>
-<div class="cw-card cw-many"><h4><span aria-hidden="true">👉</span> Counts each separate word</h4><p>Open compounds &amp; multiword expressions</p><ul><li><span>carbon footprint</span> <span aria-hidden="true">➔</span> <b>2 Words</b> <small>(Open)</small></li><li><span>quality of life</span> <span aria-hidden="true">➔</span> <b>3 Words</b> <small>(Multiword)</small></li><li><span>air conditioning unit</span> <span aria-hidden="true">➔</span> <b>3 Words</b></li></ul></div></div></section>
-<div class="cw-bar"><input type="search" class="cw-q" placeholder="Search compounds…" aria-label="Search compounds">
+<div class="cw-card cw-many"><h4><span aria-hidden="true">👉</span> Counts each separate word</h4><p>Open compounds &amp; multiword expressions</p><ul><li><span>carbon footprint</span> <span aria-hidden="true">➔</span> <b>2 Words</b> <small>(Open)</small></li><li><span>quality of life</span> <span aria-hidden="true">➔</span> <b>3 Words</b> <small>(Multiword)</small></li><li><span>air conditioning unit</span> <span aria-hidden="true">➔</span> <b>3 Words</b></li></ul></div></div></details>
+<div class="cw-bar"><div class="cw-search"><input type="search" class="cw-q" placeholder="Search compounds…" aria-label="Search compounds"><p class="cw-count" role="status"></p></div>
 <select data-s="filter" aria-label="Compound form">${opts(FORMS,formOk)}</select>
 <select data-s="rel" aria-label="IELTS skill">${opts(RELS,relOk)}</select>
-<select data-s="pos" aria-label="Part of speech">${opts([['','Parts of Speech']])}${opts(PARTS.slice(1).map(v=>[v,v[0].toUpperCase()+v.slice(1)]),(e,v)=>e.partOfSpeech===v)}</select>
-<button type="button" class="vbtn sm ghost cw-traps" data-x="traps" title="Word-Limit Traps only">⚠️ Traps (${COMPOUNDS.filter(e=>e.wordLimitTrap).length})</button>
-<p class="cw-count" role="status"></p></div><div class="cw-list"></div></div>`;
+<select data-s="pos" aria-label="Part of speech">${opts([['','Type']])}${opts(PARTS.slice(1).map(v=>[v,v[0].toUpperCase()+v.slice(1)]),(e,v)=>e.partOfSpeech===v)}</select>
+<button type="button" class="vbtn sm ghost cw-traps" data-x="traps" title="Word-Limit Traps only (${COMPOUNDS.filter(e=>e.wordLimitTrap).length})">⚠️ Traps</button>
+</div><div class="cw-list"></div></div>`;
   const root=el.firstChild,$=s=>root.querySelector(s);
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({filter,rel,pos,traps}))}catch{}};
   $('[data-s=filter]').value=filter;$('[data-s=rel]').value=rel;$('[data-s=pos]').value=pos;
   const draw=()=>{const list=COMPOUNDS.filter(e=>formOk(e,filter)&&(!traps||e.wordLimitTrap)&&relOk(e,rel)&&(!pos||e.partOfSpeech===pos)&&[e.term,e.bn,...e.variants.map(v=>v.term)].join(' ').toLowerCase().includes(q));
     $('[data-x=traps]').setAttribute('aria-pressed',traps);
-    $('[role=status]').textContent=list.length+' of '+COMPOUNDS.length+' compounds';$('.cw-list').innerHTML=list.map(e=>row(e,open.has(e.id))).join('')};
+    $('[role=status]').innerHTML=`<b>${list.length}</b><span> of ${COMPOUNDS.length} compounds</span>`;$('.cw-list').innerHTML=list.map(e=>row(e,open.has(e.id))).join('')};
   root.addEventListener('input',e=>{e.stopPropagation();const k=e.target.dataset.s,v=e.target.value;if(k){if(k==='filter')filter=v;else if(k==='rel')rel=v;else pos=v;save()}else q=v.trim().toLowerCase();draw()});
   root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.say)return speak(b.dataset.say,b,b.dataset.lang);
     if(b.dataset.x==='traps'){traps=!traps;save();return draw()}

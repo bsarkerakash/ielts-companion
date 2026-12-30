@@ -35,7 +35,7 @@ function matches(l,f){
 }
 function filterLabel(f){
   const bits=[f.pillar&&PNAME[f.pillar],f.band&&'Band '+f.band,f.src&&SRC_LABEL[f.src],f.status&&(f.status==='done'?'Completed':'Not completed'),f.q&&'“'+f.q+'”'].filter(Boolean);
-  return bits.length?bits.join(' · '):'All topics';
+  return bits.length>1?bits.length+' filters':bits[0]||'All topics';
 }
 const SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>';
 const sayBtn=(what,label)=>canSpeak?`<button type="button" class="spk g-spk" data-say="${what}" aria-label="${label}" aria-pressed="false" title="${label}">${SPK}</button>`:'';
@@ -62,8 +62,8 @@ export async function grammar(el){
     stop();state.view='list';const f=state.filters;
     shell(`<div class="gfilters" role="search"><label class="gsearch"><span class="sr">Search lessons</span><input id="gq" type="search" placeholder="Search topics, rules or examples" value="${esc(f.q)}" autocomplete="off"></label>
       <select id="gb" aria-label="IELTS band">${[['','All bands'],...BANDS.map(b=>[b,'Band '+b])].map(([v,l])=>`<option value="${v}"${f.band===v?' selected':''}>${l}</option>`).join('')}</select>
-      <select id="gs" aria-label="Source book">${[['','Both books'],...SOURCES.map(([v,l])=>[v,l==='Both Books'?'Covered in both':l])].map(([v,l])=>`<option value="${v}"${f.src===v?' selected':''}>${l}</option>`).join('')}</select>
-      <select id="gt" aria-label="Status">${[['','Any status'],['todo','Not completed'],['done','Completed']].map(([v,l])=>`<option value="${v}"${f.status===v?' selected':''}>${l}</option>`).join('')}</select>
+      <select id="gs" aria-label="Source book">${[['','Both books'],...SOURCES.map(([v,l])=>[v,l==='Both Books'?'In both':l])].map(([v,l])=>`<option value="${v}"${f.src===v?' selected':''}>${l}</option>`).join('')}</select>
+      <select id="gt" aria-label="Status">${[['','Any status'],['todo','To do'],['done','Done']].map(([v,l])=>`<option value="${v}"${f.status===v?' selected':''}>${l}</option>`).join('')}</select>
       <button class="gbtn ghost sm" id="greset" type="button">Reset</button></div>
       <div class="gpills" role="group" aria-label="Grammar pillars"><button type="button" data-p="" aria-pressed="${!f.pillar}">All pillars <i>${LESSONS.length}</i></button>${PILLARS.map(([k,n])=>`<button type="button" data-p="${k}" aria-pressed="${f.pillar===k}">${esc(n)} <i>${LESSONS.filter(l=>l.p===k).length}</i></button>`).join('')}</div>
       <div id="glist"></div>`);
@@ -86,7 +86,7 @@ export async function grammar(el){
       const dn=ls.filter(l=>P.lessons[l.id]?.done).length;
       return `<section class="gsec" aria-labelledby="gp-${k}"><div class="gsec-h"><h2 id="gp-${k}">${esc(n)}</h2><span class="mute">${esc(d)} · ${dn}/${ls.length} completed</span></div>
       <div class="gcards">${ls.map(l=>{const v=P.lessons[l.id],a=pct(v?.right,v?.tries);
-        return `<button class="gcard${v?.done?' is-done':''}" type="button" data-id="${l.id}"><span class="gc-top">${bandTag(l.band)}${srcTag(l.src)}${v?.done?'<span class="g-tag g-ok">Completed</span>':''}</span>
+        return `<button class="gcard${v?.done?' is-done':''}" type="button" data-id="${l.id}" data-n="${LESSONS.filter(x=>x.p===k).indexOf(l)+1}"><span class="gc-top">${bandTag(l.band)}${srcTag(l.src)}${v?.done?'<span class="g-tag g-ok">Completed</span>':''}</span>
         <b class="gc-t">${esc(l.title)}</b><span class="bn">${esc(l.bnTitle)}</span>
         <span class="gc-f">${l.ex.length} exercises${a!=null?` · ${a}% accuracy`:''}<span class="gc-go" aria-hidden="true">Open →</span></span></button>`}).join('')}</div></section>`}).join('');
     box.querySelectorAll('.gcard').forEach(c=>c.onclick=()=>openLesson(c.dataset.id));

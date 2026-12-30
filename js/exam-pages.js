@@ -3,19 +3,19 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const day=d=>new Date(String(d).slice(0,10)+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
 const cap=s=>String(s).charAt(0).toUpperCase()+String(s).slice(1);
 const MINUTES={listening:30,reading:60,writing:60,speaking:14};
-const RULES=[['Set up','A quiet place, headphones and a working microphone.'],['No help','Take the modules in order, without notes or dictionaries.'],['One listen','Listening recordings are heard once.'],['Writing weight','Task 2 counts twice as much as Task 1.'],['Your score','An estimate from this app, not an official IELTS result.']];
+const RULES=[['Set up','Quiet room, headphones, working mic.'],['No help','In order, no notes or dictionaries.'],['One listen','Recordings play once.'],['Writing','Task 2 counts double.'],['Score','App estimate, not an official result.']];
 
 export function mocksPage(el,{plan,tests,icon}){
   const open=tests.length>0;
-  el.innerHTML=`<div class="xp">
-  <header class="xp-hero"><div><h1>Full IELTS Academic Mock Test</h1><p>One complete examination covering all four modules, about 2 hours 45 minutes.</p>
-    <span class="xp-status${open?' ok':''}">${open?`${tests.length} test${tests.length>1?'s':''} available`:'Full mock not available yet'}</span></div>
-    <a class="xp-btn" href="#history">View Test History</a></header>
+  el.innerHTML=`<div class="xp mk">
+  <header class="xp-hero"><div><h1>Full IELTS Academic Mock Test</h1><p>All four modules, about 2 h 45 min.</p>
+    <span class="xp-status${open?' ok':''}">${open?`${tests.length} test${tests.length>1?'s':''} available`:'Not available yet'}</span></div>
+    <a class="xp-btn" href="#history">Test History</a></header>
   <section class="xp-panel"><h2>Sequence and timing</h2>
     <div class="xp-bar" aria-hidden="true">${plan.map(([k])=>`<i class="${k}" style="flex:${MINUTES[k]}"></i>`).join('')}</div>
-    <ol class="xp-steps">${plan.map(([k,l,t],n)=>`<li class="${k}"><span class="xp-ic">${icon(k)}</span><small>Part ${n+1}</small><b>${l}</b><span>${t}</span><a href="#${k}">Practise ${l}</a></li>`).join('')}</ol></section>
+    <ol class="xp-steps">${plan.map(([k,l,t],n)=>`<li class="${k}"><span class="xp-ic">${icon(k)}</span><small>Part ${n+1}</small><b>${l}</b><span>${k==='listening'?'30 min + any transfer':t}</span><a href="#${k}" aria-label="Practise ${l}">Practise</a></li>`).join('')}</ol></section>
   <div class="xp-two"><section class="xp-panel"><h2>Before you start</h2><dl class="xp-rules">${RULES.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></section>
-  <section class="xp-panel"><h2>Available tests</h2>${open?`<ul>${tests.map(m=>`<li>${esc(m.title)}</li>`).join('')}</ul>`:`<p>No complete mock test is installed yet, so an examination cannot be started. Use the module practice above in the meantime.</p><p class="mute">Still needed:</p><ul class="xp-need"><li>Listening recordings with matching questions and answer keys</li><li>Three Reading passages</li><li>Writing Task 1 and 2 prompts</li><li>A Speaking set</li><li>The examination screens</li></ul>`}</section></div></div>`;
+  <section class="xp-panel"><h2>Available tests</h2>${open?`<ul>${tests.map(m=>`<li>${esc(m.title)}</li>`).join('')}</ul>`:`<p>No full mock yet. Practise each module above.</p><details class="mk-need"><summary>What’s still needed</summary><ul class="xp-need"><li>Listening recordings with matching questions and answer keys</li><li>Three Reading passages</li><li>Writing Task 1 and 2 prompts</li><li>A Speaking set</li><li>The examination screens</li></ul></details>`}</section></div></div>`;
 }
 
 export function historyView(el,{tests,parts,testTag,icon}){

@@ -38,22 +38,22 @@ const cmpLine=(c,unit,label)=>c?`<p class="an-cmp">${c.delta===0?'No change':c.d
 function kpis(A,T){
   const K=A.kpis,UN='Could not be read. Your saved data is not affected.',P=A.period,cm=T.compare;
   const tag=t=>`<span class="an-tag">${t}</span>`;
-  const card=(label,bn,v,sub,state,t,extra='')=>`<article class="an-k${state==='unavailable'?' un':state==='empty'?' em':''}"><h2>${label} ${tag(t)}</h2><p class="an-bn" lang="bn">${bn}</p><p class="an-v">${v}</p><p class="an-s">${sub}</p>${extra}</article>`;
+  const card=(label,v,sub,state,t,extra='')=>`<article class="an-k${state==='unavailable'?' un':state==='empty'?' em':''}"><h2>${label} ${tag(t)}</h2><p class="an-v">${v}</p><p class="an-s">${sub}</p>${extra}</article>`;
   const b=K.band,t=K.target,c=K.completed,a=K.accuracy,h=K.hours,s=K.streak,per=P.label,none='None in this period.';
   return [
-    card('Estimated Overall Band','আনুমানিক ওভারঅল ব্যান্ড',b.status==='ok'?b.value.toFixed(1):b.status==='unavailable'?'Unavailable':'—',
+    card('Estimated Overall Band',b.status==='ok'?b.value.toFixed(1):b.status==='unavailable'?'Unavailable':'—',
       b.status==='ok'?(b.source==='tests'?'Average of your latest test band in each skill':'From your Band Score Engine estimates (all four skills)')
-      :b.status==='unavailable'?UN:'Needs a band for all four skills'+(b.missing.length?': '+b.missing.map(m=>cap(m)).join(', ')+' missing':'')+'.',b.status,'Current'),
-    card('Target Band','লক্ষ্য ব্যান্ড',t.status==='ok'?t.value.toFixed(1):t.status==='unavailable'?'Unavailable':'Not set',
-      t.status==='ok'?(t.source==='app-default'?'App default, not chosen by you. <a href="#profile">Set yours</a>':'From your profile'):t.status==='unavailable'?UN:'<a href="#profile">Set a target in My Profile</a>',t.status,'Current'),
-    card('Completed Tests','সম্পন্ন টেস্ট',c.status==='unavailable'?'Unavailable':String(c.value),
-      c.status==='ok'?`${c.full} full · ${c.practice} practice`:c.status==='unavailable'?UN:c.outside?none:'No scored tests recorded yet. <a href="#reading">Start Reading practice</a>',c.status,per,cmpLine(cm?.tests,'',cm?.label)),
-    card('Overall Accuracy','সামগ্রিক নির্ভুলতা',a.status==='ok'?a.value+'%':a.status==='unavailable'?'Unavailable':'—',
-      a.status==='ok'?`${a.correct} of ${a.total} marks over ${plural(a.attempts,'scored attempt')}`:a.status==='unavailable'?UN:a.outside?none:'Appears after your first scored attempt.',a.status,per,cmpLine(cm?.accuracy,' pts',cm?.label)),
-    card('Recorded Study Hours','নথিভুক্ত পড়ার সময়',h.status==='unavailable'?'Unavailable':h.value+' h',
-      h.status==='ok'?`${plural(h.sessions,'session')} on ${plural(h.days,'day')}`:h.status==='unavailable'?UN:h.outside?none:'No study sessions logged yet. Log one on the <a href="#dashboard">Dashboard</a>.',h.status,per,cmpLine(cm?.hours,' h',cm?.label)),
-    card('Study Streak','টানা অধ্যয়নের দিন',s.status==='unavailable'?'Unavailable':plural(s.value,'day'),
-      s.status==='ok'?`Longest ${plural(s.longest,'day')} · last studied ${esc(dayLabel(s.lastDay))}`:s.status==='unavailable'?UN:'Starts with your first logged session.',s.status,'Current')
+      :b.status==='unavailable'?UN:(b.missing.length&&b.missing.length<4?'Missing: '+b.missing.map(m=>cap(m)).join(', '):'Needs all four skills'),b.status,'Current'),
+    card('Target Band',t.status==='ok'?t.value.toFixed(1):t.status==='unavailable'?'Unavailable':'Not set',
+      t.status==='ok'?(t.source==='app-default'?'<span class="an-def">Default <a class="an-chip" href="#profile">Set yours</a></span>':'From your profile'):t.status==='unavailable'?UN:'<a href="#profile">Set a target in My Profile</a>',t.status,'Current'),
+    card('Completed Tests',c.status==='unavailable'?'Unavailable':String(c.value),
+      c.status==='ok'?`${c.full} full · ${c.practice} practice`:c.status==='unavailable'?UN:c.outside?none:'No tests yet',c.status,per,cmpLine(cm?.tests,'',cm?.label)),
+    card('Overall Accuracy',a.status==='ok'?a.value+'%':a.status==='unavailable'?'Unavailable':'—',
+      a.status==='ok'?`${a.correct} of ${a.total} marks over ${plural(a.attempts,'scored attempt')}`:a.status==='unavailable'?UN:a.outside?none:'After your first test',a.status,per,cmpLine(cm?.accuracy,' pts',cm?.label)),
+    card('Recorded Study Hours',h.status==='unavailable'?'Unavailable':h.value+' h',
+      h.status==='ok'?`${plural(h.sessions,'session')} on ${plural(h.days,'day')}`:h.status==='unavailable'?UN:h.outside?none:'No sessions yet',h.status,per,cmpLine(cm?.hours,' h',cm?.label)),
+    card('Study Streak',s.status==='unavailable'?'Unavailable':plural(s.value,'day'),
+      s.status==='ok'?`Longest ${plural(s.longest,'day')} · last studied ${esc(dayLabel(s.lastDay))}`:s.status==='unavailable'?UN:'No sessions yet',s.status,'Current')
   ].join('');
 }
 
@@ -72,7 +72,7 @@ function progressLine(label,p,ch,target){
 function historyPanel(A,T){
   const H=T.history,win=T.period,hasAny=A.sources.attempts.tests>0||A.sources.bands.savedEstimates>0;
   const win2=win.start?{start:win.start,end:win.end}:null;
-  const head=`<h2 id="an-h-band">Band History &amp; Target Progress</h2><p class="an-bn" lang="bn">ব্যান্ড ইতিহাস ও লক্ষ্যের অগ্রগতি</p>`;
+  const head=`<h2 id="an-h-band">Band History &amp; Target Progress</h2>`;
   if(!H.available)return `<section class="card an-panel" aria-labelledby="an-h-band">${head}<p class="an-off">Unavailable: test history could not be read. Your saved data is not affected.</p></section>`;
   const tgt=H.target.value===null?'No target set':`Target ${H.target.value.toFixed(1)}${H.target.source==='app-default'?' (app default, not chosen by you)':''}`;
   const kinds=`<ul class="an-kinds">
@@ -83,7 +83,7 @@ function historyPanel(A,T){
     <p class="an-s">${esc(tgt)}. A single skill never produces an overall band, and a raw score is never converted into a band here.</p>`;
   const bandPts=[...H.mocks.points,...H.engine.points];
   const none=!bandPts.length&&!H.practice.count&&!H.skillBands.count;
-  if(none)return `<section class="card an-panel" aria-labelledby="an-h-band">${head}${kinds}<div class="an-emptybox"><p><strong>${hasAny?'No scored tests in this period.':'No scored tests yet.'}</strong>${hasAny?' Choose All Time to see earlier results.':' Your history appears here after your first scored attempt.'}</p><p><a href="#reading">Reading Practice</a> · <a href="#mocks">Mock Examinations</a></p></div></section>`;
+  if(none)return `<section class="card an-panel" aria-labelledby="an-h-band">${head}<p class="an-s">${hasAny?'No tests in this period. Choose All Time.':'No band history yet.'}</p><div class="an-row"><p class="an-s">${esc(tgt.replace(', not chosen by you',''))}</p><a class="an-act" href="#mocks">Take a mock test</a></div></section>`;
   const t=H.target.value;
   const chart=bandPts.length?`<h3>Overall band over time</h3><p class="an-key"><span class="k1"></span>Full mock band <span class="k2"></span>Band Score Engine estimate <span class="k3"></span>Target</p>${bandChart({mock:H.mocks.points,engine:H.engine.points,target:t,win:win2})}`
     :`<p class="an-s">No overall band in this period: a full mock band or four-skill Band Score Engine estimate is needed. Single-skill results are shown separately below.</p>`;
@@ -105,10 +105,10 @@ function extremeNote(x,what){
 }
 const T_MIN=5;
 function breakdownPanel(A,T){
-  const B=T.breakdown,N=T.notebook,head=`<h2 id="an-h-acc">Accuracy &amp; Mistake Breakdown</h2><p class="an-bn" lang="bn">নির্ভুলতা ও ভুলের বিশ্লেষণ</p>`;
+  const B=T.breakdown,N=T.notebook,head=`<h2 id="an-h-acc">Accuracy &amp; Mistake Breakdown</h2>`;
   let main;
   if(!B.available)main=`<p class="an-off">Unavailable: test results could not be read. Your saved data is not affected.</p>`;
-  else if(!B.skills.some(s=>s.hasData))main=`<div class="an-emptybox"><p><strong>${A.sources.attempts.scored>0?'No scored tests in this period.':'No scored tests yet.'}</strong>${A.sources.attempts.scored>0?' Choose All Time to see earlier results.':' Accuracy by skill and question type appears after your first scored attempt.'}</p><p><a href="#reading">Reading Practice</a> · <a href="#mocks">Mock Examinations</a></p></div>`;
+  else if(!B.skills.some(s=>s.hasData))main=`<p class="an-s">${A.sources.attempts.scored>0?'No tests in this period. Choose All Time.':'Appears after your first test.'}</p>`;
   else{
     const n=v=>v===null?'—':v;
     const skRows=B.skills.map(s=>s.hasData?`<tr><th scope="row">${cap(s.skill)}</th><td>${s.correct}</td><td>${n(s.incorrect)}</td><td>${n(s.unanswered)}</td><td>${s.questions}</td><td class="an-acc">${accCell(s)}</td></tr>`
@@ -123,46 +123,46 @@ function breakdownPanel(A,T){
   if(!N.available)nb=`<h3>Error &amp; Revision Notebook</h3><p class="an-off">Unavailable: the notebook could not be read. Your saved data is not affected.</p>`;
   else nb=`<h3>Error &amp; Revision Notebook</h3>${N.added||N.reviewed?`<ul class="an-kinds"><li><strong>Mistakes added</strong><span>${N.added}</span></li><li><strong>Needs review</strong><span>${N.needsReview}</span></li><li><strong>Mastered</strong><span>${N.mastered}${N.masteredPct!==null?` (${N.masteredPct}%)`:''}</span></li><li><strong>Reviewed in this period</strong><span>${N.reviewed}</span></li></ul>
     ${N.bySkill.length?`<p class="an-s">By skill: ${N.bySkill.map(x=>`${esc(cap(x.skill))} ${x.count}`).join(' · ')}</p>`:''}${N.undated?`<p class="mute an-fn">${plural(N.undated,'entry').replace('entrys','entries')} without a readable date ${N.undated===1?'counts':'count'} in All Time only.</p>`:''}`
-    :`<p class="an-s">${A.sources.notebook.total?'No notebook activity in this period.':'No notebook entries yet.'} <a href="#notebook">Open the notebook</a></p>`}`;
+    :`<div class="an-row"><p class="an-s">${A.sources.notebook.total?'No notebook activity in this period.':'No entries yet.'}</p><a class="an-act" href="#notebook">Open notebook</a></div>`}`;
   return `<section class="card an-panel" aria-labelledby="an-h-acc">${head}${main}${nb}</section>`;
 }
 
 /* ---------- Step 2A: study time, module snapshots, data transparency ---------- */
 const mins=n=>n>=60?`${Math.round(n/6)/10} h`:`${n} min`;
 function studyPanel(S){
-  const head=`<h2 id="an-h-study">Study Time &amp; Planner Consistency</h2><p class="an-bn" lang="bn">অধ্যয়নের সময় ও পরিকল্পনার ধারাবাহিকতা</p>
-    <p class="mute an-fn">Only time you logged counts: Study Planner Focus Timer runs that finished and sessions you logged on the <a href="#dashboard">Dashboard</a>. Page visits, running timers and checked tasks add nothing.</p>`;
+  const head=`<h2 id="an-h-study">Study Time &amp; Planner Consistency</h2>
+    <p class="mute an-fn">Finished timers and logged sessions.</p>`;
   const T=S.totals;
   if(T.status==='unavailable')return `<section class="card an-panel" aria-labelledby="an-h-study">${head}<p class="an-off">Unavailable: logged study sessions could not be read. Your saved data is not affected.</p></section>`;
   const tag=`<span class="an-tag">${esc(S.period.label)}</span>`;
   const tot=T.status==='ok'?`<ul class="an-kinds"><li><strong>Logged time ${tag}</strong><span>${mins(T.minutes)}</span></li><li><strong>Sessions ${tag}</strong><span>${plural(T.sessions,'session')} on ${plural(T.studyDays,'day')}</span></li>
       <li><strong>Average per study day</strong><span>${T.avgPerStudyDay} min</span></li><li><strong>Focus Timer</strong><span>${plural(T.timerRuns,'run')}, ${mins(T.timerMinutes)}</span></li><li><strong>Logged by hand</strong><span>${plural(T.manualSessions,'session')}, ${mins(T.manualMinutes)}</span></li></ul>
       ${table(['Focus area','Time','Sessions'],T.byFocus.map(f=>`<tr><th scope="row">${esc(f.label)}</th><td>${bar(Math.round(f.minutes/T.minutes*100))} ${mins(f.minutes)}</td><td>${f.sessions}</td></tr>`))}`
-    :`<div class="an-emptybox"><p><strong>${T.outside?'No study time logged in this period.':'No study time logged yet.'}</strong>${T.outside?' Choose All Time to see earlier sessions.':' Start a Focus Timer in the <a href="#planner">Study Planner</a> or log a session on the <a href="#dashboard">Dashboard</a>.'}</p></div>`;
+    :`<div class="an-emptybox"><p><strong>${T.outside?'No study time logged in this period.':'No study time logged yet.'}</strong>${T.outside?' Choose All Time to see earlier sessions.':''}</p>${T.outside?'':'<p class="an-acts"><a class="an-act pri" href="#planner">Start Focus Timer</a><a class="an-act" href="#dashboard">Log a session</a></p>'}</div>`;
   const g=S.goal,st=S.strip;
   const goalLine=g.value?`Daily goal <strong>${g.value} min</strong> (${g.source==='planner'?'set in the Study Planner':'from your profile'})${st.goalDays?` · reached on <strong>${st.goalDays.reached} of ${st.goalDays.of}</strong> active days in the last 7`:''}.`
-    :`No daily goal set. <a href="#planner">Set one in the Study Planner</a> to see goal indicators.`;
+    :'';
   const cols=st.days.map(d=>{
     const h=st.scale>0?Math.round(d.minutes/st.scale*100):0;
     const ind=!d.active?'Rest day':g.value?(d.goalReached?'Goal met':'Below goal'):'No goal';
     return `<li class="an-day${d.isToday?' today':''}${d.goalReached?' met':''}${!d.active?' rest':''}"><span class="an-dv">${d.minutes?mins(d.minutes):'0'}</span>
       <span class="an-dbar" aria-hidden="true"${g.value&&st.scale>0?` style="--g:${Math.round(g.value/st.scale*100)}%"`:''}><i style="height:${h}%"></i></span>
-      <span class="an-dl">${esc(d.label)}${d.isToday?' (today)':''}</span><span class="an-di">${ind}</span><span class="an-dt">${d.tasks&&d.tasks.total?`Tasks ${d.tasks.done}/${d.tasks.total}`:'Tasks not tracked'}</span></li>`}).join('');
-  const strip=`<h3>Last 7 days ${'<span class="an-tag">fixed window</span>'}</h3>${st.available?`<ol class="an-strip" aria-label="Minutes logged per day">${cols}</ol><p class="an-s">${goalLine} Studied on <strong>${st.studyDays} of 7</strong> days.</p>`:'<p class="an-off">Unavailable.</p>'}`;
+      <span class="an-dl">${esc(d.label)}</span><span class="an-di">${ind}</span><span class="an-dt">${d.tasks&&d.tasks.total?`Tasks ${d.tasks.done}/${d.tasks.total}`:'Tasks not tracked'}</span></li>`}).join('');
+  const strip=`<h3>Last 7 days ${'<span class="an-tag">fixed window</span>'}</h3>${st.available?`<ol class="an-strip" aria-label="Minutes logged per day">${cols}</ol><div class="an-row"><p class="an-s">${goalLine} Studied <strong>${st.studyDays} of 7</strong> days.</p>${g.value?'':'<a class="an-act" href="#planner">Set daily goal</a>'}</div>`:'<p class="an-off">Unavailable.</p>'}`;
   const TD=S.tasksToday,tk=!TD.available?'<p class="an-off">Unavailable: planner tasks could not be read.</p>'
-    :`<p class="an-s">${TD.total?`Today's plan: <strong>${TD.completed} completed</strong>, <strong>${TD.pending} pending</strong> of ${TD.total}. The checklist starts unchecked each day.`:'No tasks planned for today. <a href="#planner">Open the Study Planner</a>'}</p>
-      <p class="an-s">${st.tasks?`Saved plans in the last 7 days: <strong>${st.tasks.done} of ${st.tasks.total}</strong> tasks done across ${plural(st.tasks.days,'day')}.`:'Earlier task completion: Not tracked (no saved daily plans in the last 7 days).'}</p>`;
+    :`<p class="an-s">${TD.total?`Today's plan: <strong>${TD.completed} completed</strong>, <strong>${TD.pending} pending</strong> of ${TD.total}. The checklist starts unchecked each day.`:'No tasks today.'}</p>
+      <p class="an-s">${st.tasks?`Saved plans in the last 7 days: <strong>${st.tasks.done} of ${st.tasks.total}</strong> tasks done across ${plural(st.tasks.days,'day')}.`:'Past tasks: not tracked.'}</p>`;
   const W=S.weekly,wk=!W.available?'<p class="an-off">Unavailable.</p>':W.hasTargets
     ?table(['Weekly target','Progress','Done'],W.items.map(i=>`<tr><th scope="row">${esc(i.label)}</th><td>${bar(i.pct)} ${i.pct}%</td><td>${i.done} of ${i.target} ${i.unit}${i.reached?' · target reached':''}</td></tr>`),'<p class="mute an-fn">The current week, Monday to Sunday.</p>')
-    :'<p class="an-s">No weekly targets set. <a href="#planner">Set them in the Study Planner</a>.</p>';
-  return `<section class="card an-panel" aria-labelledby="an-h-study">${head}${tot}${strip}<h3>Planner tasks</h3>${tk}<h3>Weekly targets <span class="an-tag">this week</span></h3>${wk}</section>`;
+    :'<div class="an-row"><p class="an-s">No targets set.</p><a class="an-act" href="#planner">Set targets</a></div>';
+  return `<section class="card an-panel" aria-labelledby="an-h-study">${head}${tot}${strip}<h3>Planner tasks</h3><div class="an-row"><div>${tk}</div><a class="an-act" href="#planner">Open planner</a></div><h3>Weekly targets <span class="an-tag">this week</span></h3>${wk}</section>`;
 }
 
 function snapshotGrid(cards){
   const val=f=>f.state==='unavailable'?'<span class="an-off">Unavailable</span>':f.state==='untracked'?'<span class="an-off">Not tracked</span>':`${f.value}${f.of!==undefined?` <small>of ${f.of}</small>`:''}`;
-  return `<section aria-labelledby="an-h-mod" class="an-panel"><h2 id="an-h-mod">Module Progress Snapshot</h2><p class="an-bn" lang="bn">মডিউল অগ্রগতির সারসংক্ষেপ</p>
-    <p class="mute an-fn">All time, from what each module has saved. “Not tracked” means the module does not record it.</p>
-    <div class="an-mgrid">${cards.map(c=>`<article class="an-mc"><h3><a href="${c.route}">${esc(c.label)}</a></h3><p class="an-bn" lang="bn">${c.bn}</p>
+  return `<section aria-labelledby="an-h-mod" class="an-panel"><h2 id="an-h-mod">Module Progress Snapshot</h2>
+    <p class="mute an-fn">All time. Tap a card to open it.</p>
+    <div class="an-mgrid">${cards.map(c=>`<article class="an-mc"><h3><a href="${c.route}">${esc(c.label)}</a></h3>
       <dl>${c.fields.map(f=>`<div><dt>${esc(f.label)}</dt><dd>${val(f)}</dd></div>`).join('')}</dl>${c.foot?`<p class="an-fn mute">${esc(c.foot)}</p>`:''}<a class="an-go" href="${c.route}">Open ${esc(c.label)}</a></article>`).join('')}</div></section>`;
 }
 
@@ -170,19 +170,19 @@ function transparency(X){
   const order=['connected','awaiting','soon','unrecognised'],C=X.counts;
   const seg=order.filter(k=>C[k]).map(k=>`<i class="tp-${k}" style="flex:${C[k]}"></i>`).join('');
   const sum=order.map(k=>`${C[k]} ${STATUS_LABEL[k].toLowerCase()}`).join(', ');
-  return `<section class="card an-panel" aria-labelledby="an-h-tr"><h2 id="an-h-tr">Data Transparency</h2><p class="an-bn" lang="bn">ডেটার স্বচ্ছতা</p>
+  return `<details class="card an-panel an-fold" aria-labelledby="an-h-tr"><summary><h2 id="an-h-tr">Data Transparency</h2></summary>
     <p class="mute an-fn">Which modules feed these analytics. “Unrecognised” data is left untouched and never counted.</p>
     <div class="an-tbar" role="img" aria-label="${esc(X.total+' modules: '+sum)}">${seg}</div>
     <ul class="an-legend">${order.map(k=>`<li><i class="tp-${k}"></i>${STATUS_LABEL[k]} <strong>${C[k]}</strong></li>`).join('')}</ul>
-    <ul class="an-mods">${X.modules.map(m=>`<li><a href="${m.route}">${esc(m.label)}</a><span class="st-${m.status}">${STATUS_LABEL[m.status]}</span>${m.detail?`<em>${esc(m.detail)}</em>`:''}</li>`).join('')}</ul></section>`;
+    <ul class="an-mods">${X.modules.map(m=>`<li><a href="${m.route}">${esc(m.label)}</a><span class="st-${m.status}">${STATUS_LABEL[m.status]}</span>${m.detail?`<em>${esc(m.detail)}</em>`:''}</li>`).join('')}</ul></details>`;
 }
 
 /* ---------- Step 2B: Focus Next, Copy Summary, Print ---------- */
 function focusCard(F){
-  const head=`<h2 id="an-h-focus">Focus Next</h2><p class="an-bn" lang="bn">পরবর্তী ফোকাস</p>`;
-  const note=`<p class="mute an-fn">Picked by fixed rules from your saved data, in this order: overdue vocabulary reviews, today's unfinished planner tasks, notebook mistakes needing review, then your weakest recorded question type or skill. No AI, no network.</p>`;
+  const head=`<h2 id="an-h-focus">Focus Next</h2>`;
+  const note=`<details class="an-how an-fold"><summary>How it works</summary><p class="mute an-fn">In order: overdue word reviews, today’s open tasks, notebook mistakes, then your weakest area. No AI, no network.</p></details>`;
   if(F.status==='unavailable')return `<section class="card an-panel an-focus" aria-labelledby="an-h-focus">${head}<p class="an-off">Unavailable: the saved data behind these priorities could not be read. Your saved data is not affected.</p></section>`;
-  if(F.status==='empty')return `<section class="card an-panel an-focus" aria-labelledby="an-h-focus">${head}<div class="an-emptybox"><p><strong>Nothing urgent right now.</strong> No overdue vocabulary reviews, unfinished tasks for today, notebook mistakes to revise or weak areas recorded yet.</p><p class="an-s">Keep logging study and practice and priorities will appear here. <a href="#reading">Reading Practice</a> · <a href="#vocabulary">Vocabulary Bank</a></p></div>${note}</section>`;
+  if(F.status==='empty')return `<section class="card an-panel an-focus" aria-labelledby="an-h-focus">${head}<p class="an-s"><strong>Nothing urgent right now.</strong></p>${note}</section>`;
   return `<section class="card an-panel an-focus" aria-labelledby="an-h-focus">${head}<ol class="an-fl">${F.items.map(i=>`<li><span class="an-rk" aria-hidden="true">${i.rank}</span><div class="an-ft"><strong>${esc(i.title)}</strong><span>${esc(i.detail)}</span></div><a class="an-btn" href="${i.route}">${esc(i.cta)}</a></li>`).join('')}</ol>${note}</section>`;
 }
 // Copy to the clipboard (or select-and-copy fallback). Never touches storage.
@@ -209,18 +209,18 @@ function sources(A){
 }
 
 function body(A,T,M,F){
-  const empty=A.hasData?'':`<div class="card an-empty"><h2>No progress recorded yet</h2><p>Your figures appear here as you study. Nothing is estimated in advance.</p><p><a href="#reading">Reading practice</a> · <a href="#bands">Band Score Engine</a> · <a href="#dashboard">Log a study session</a></p></div>`;
+  const empty=A.hasData?'':`<div class="card an-empty"><h2>Start tracking your progress</h2><p class="an-acts"><a class="an-act pri" href="#reading">Reading practice</a><a class="an-act" href="#dashboard">Log a session</a></p></div>`;
   const warn=A.errors.length?`<div class="notice" role="status"><strong>Some data could not be read:</strong> ${esc([...new Set(A.errors.map(e=>e.source))].join(', '))}. Those figures show “Unavailable”, not zero. Your saved data is not changed.</div>`:'';
   const hint=A.period.days&&!T.compareAvailable?`<p class="mute an-fn">Comparisons with the previous ${A.period.days} days appear once both periods have enough data.</p>`:'';
-  return `${warn}${empty}<div class="an-kpis">${kpis(A,T)}</div>${hint}${focusCard(F)}${studyPanel(M.study)}${historyPanel(A,T)}${breakdownPanel(A,T)}${snapshotGrid(M.snapshots)}${transparency(M.transparency)}<div class="card an-src"><h2>Data sources</h2><p class="mute">What each module has saved, all time. “None yet” means the module was read and is empty.</p><table><tbody>${sources(A)}</tbody></table></div>`;
+  return `${warn}${empty}<div class="an-kpis">${kpis(A,T)}</div>${hint}${focusCard(F)}${studyPanel(M.study)}${historyPanel(A,T)}${breakdownPanel(A,T)}${snapshotGrid(M.snapshots)}${transparency(M.transparency)}<details class="card an-src an-fold"><summary><h2>Data sources</h2></summary><p class="mute">What each module has saved, all time. “None yet” means the module was read and is empty.</p><table><tbody>${sources(A)}</tbody></table></details>`;
 }
 const periodText=P=>P.start?`${P.label}: ${dayLabel(P.start)} to ${dayLabel(P.end)}`:'All Time: every saved result';
 
 export async function analyticsPage(el,sections=null){
   let raw=null,seq=0,last=null;RANGE=rangeKey(RANGE);
-  el.innerHTML=`<section class="an"><div class="an-head"><div><h1>Progress &amp; Analytics</h1><p class="an-bn" lang="bn">অগ্রগতি ও বিশ্লেষণ</p></div>
+  el.innerHTML=`<section class="an"><div class="an-head"><div><h1>Progress &amp; Analytics</h1></div>
     <div class="an-meta"><span id="an-upd" role="status" aria-live="polite"></span><button type="button" id="an-ref" class="an-btn">Refresh</button><button type="button" id="an-copy" class="an-btn">Copy summary</button><button type="button" id="an-print" class="an-btn">Print / Save report</button><span id="an-cp" class="an-s" role="status" aria-live="polite"></span></div></div><div id="an-copybox"></div>
-    <p class="an-printonly" id="an-pr"></p><p class="mute an-note">A read-only summary of what you have saved in the other modules. Nothing here is edited, estimated or filled in for you.</p>
+    <p class="an-printonly" id="an-pr"></p>
     <div class="an-filter"><div class="an-seg" role="group" aria-label="Time period">${RANGES.map(r=>`<button type="button" data-r="${r.key}" aria-pressed="${r.key===RANGE}">${r.label}</button>`).join('')}</div><span id="an-per" class="an-s" aria-live="polite"></span></div>
     <div id="an-body" aria-busy="true"></div></section>`;
   // Recalculates from the records already read (no storage access, nothing written).
@@ -229,7 +229,7 @@ export async function analyticsPage(el,sections=null){
     const {A,T,M}=compute(raw,Date.now(),RANGE,sections),F=buildFocus(A,T,M),b=el.querySelector('#an-body');
     last={A,T,M,F};b.innerHTML=body(A,T,M,F);b.removeAttribute('aria-busy');
     el.querySelectorAll('.an-seg button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.r===RANGE)));
-    el.querySelector('#an-per').textContent='Showing '+periodText(A.period);
+    el.querySelector('#an-per').textContent=A.period.start?periodText(A.period):'';
     el.querySelector('#an-pr').textContent='IELTS Companion · Progress & Analytics report · '+periodText(A.period)+' · generated '+when(A.generatedAt);
     el.querySelector('#an-upd').textContent='Last updated '+when(A.generatedAt)+(A.latestActivity?' · latest activity '+when(A.latestActivity).split(',')[0]:'');
   };
@@ -251,7 +251,7 @@ export async function analyticsPage(el,sections=null){
     if(await copyText(text))say('Summary copied.');
     else{say('Could not copy automatically. Select the text below and copy it.');box.innerHTML=`<textarea class="an-copybox" readonly rows="12" aria-label="Summary text">${esc(text)}</textarea>`;box.querySelector('textarea').select()}
   };
-  el.querySelector('#an-print').onclick=()=>{try{if(typeof window.print!=='function')throw 0;say('');window.print()}catch{say('Printing is not available here. Use Copy summary instead.')}};
+  el.querySelector('#an-print').onclick=()=>{try{el.querySelectorAll('details.an-fold').forEach(d=>{d.open=true});if(typeof window.print!=='function')throw 0;say('');window.print()}catch{say('Printing is not available here. Use Copy summary instead.')}};
   el.querySelector('.an-seg').onclick=e=>{const b=e.target.closest('button[data-r]');if(!b)return;RANGE=rangeKey(b.dataset.r);paint()};
   await run();
 }
