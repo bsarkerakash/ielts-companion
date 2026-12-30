@@ -97,4 +97,29 @@ step('launcher icon aliases', () => {
   write(f, s);
   if (!javaOk) return 'ok (plugin step was skipped, so the icon cannot be switched in the app; default icon works)';
 });
+step('Today widget', () => {
+  let act;
+  (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); e.isDirectory() ? walk(p) : e.name === 'MainActivity.java' && (act = p); } })(path.join(main, 'java'));
+  let src = read(act);
+  const pkg = src.match(/^package\s+([\w.]+);/m)[1];
+  if (!src.includes('super.onCreate')) throw new Error('MainActivity has no onCreate');
+  for (const n of ['HomeWidgetPlugin', 'TodayWidget', 'CardWidget']) write(path.join(path.dirname(act), n + '.java'), read(path.join(here, 'java', n + '.java.tpl')).replaceAll('__PACKAGE__', pkg));
+  if (!src.includes('HomeWidgetPlugin')) write(act, src.replace('super.onCreate', 'registerPlugin(HomeWidgetPlugin.class);\n        super.onCreate'));
+  const f = path.join(main, 'AndroidManifest.xml');
+  const m = read(f);
+  if (!m.includes('.TodayWidget')) write(f, m.replace('</application>', `    <receiver android:name=".TodayWidget" android:label="Today" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_today_info" />
+        </receiver>
+    </application>`));
+  let x = read(f);
+  for (const [cls, k, label] of [['Word', 'word', 'Daily Word'], ['Lessons', 'learn', 'Continue Learning'], ['Twister', 'twist', 'Tongue Twister'], ['Tools', 'tools', 'Word Tools']]) {
+    if (!x.includes('.CardWidget$' + cls + '"')) x = x.replace('</application>', () => `    <receiver android:name=".CardWidget$${cls}" android:label="${label}" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_${k}_info" />
+        </receiver>
+    </application>`);
+  }
+  write(f, x);
+});
 process.exit(0);
