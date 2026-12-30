@@ -14,7 +14,7 @@
 :root:root .pn .pn-tl{display:grid;grid-template-columns:1fr 1fr}:root:root .pn .pn-tl [role=tab]{white-space:normal;min-width:0;padding:10px 6px}
 :root:root .pn .pn-ov ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Challenge layout */
-.pn:has(#pn-tab-twisters[aria-selected=true])>.pn-ov{display:none}
+.pn:has(#pn-tab-twisters[aria-selected=true]) .pn-ov{display:none}
 .pn .tt-arena{grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);align-items:stretch}
 .pn .tt-arena>:is(.tt-opts,.tt-res){grid-column:1/-1}
 .pn .tt-arena .card{margin:0}.pn [hidden]{display:none!important}
