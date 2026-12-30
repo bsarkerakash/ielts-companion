@@ -60,8 +60,8 @@ export function arenaHtml(){
       <details class="tt-miss"><summary>Common mistakes</summary><ul data-miss></ul></details>
     </div>
     <div class="card tt-play">
-      <div class="pn-fp tt-mode" role="group" aria-label="How to count reps"><button type="button" data-mode="after">Enter total after</button><button type="button" data-mode="tap">Tap each rep</button></div>
-      <button type="button" class="tt-choose" data-watch-open aria-haspopup="dialog"><span>Watch<strong data-watch-name></strong></span><b>Change</b></button>
+      <div class="tt-setup"><div class="pn-fp tt-mode" role="group" aria-label="How to count reps"><button type="button" data-mode="after">Enter total after</button><button type="button" data-mode="tap">Tap each rep</button></div>
+      <button type="button" class="tt-choose" data-watch-open aria-haspopup="dialog"><span>Watch<strong data-watch-name></strong></span><b>Change</b></button></div>
       <div class="tt-skin" data-skin hidden></div>
       <div class="tt-watch">
         <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="ticks" cx="100" cy="100" r="94" pathLength="240"/><circle class="track" cx="100" cy="100" r="82"/><circle class="arc" cx="100" cy="100" r="82" pathLength="100" data-bar/></svg>
