@@ -1,0 +1,11 @@
+<resources>
+  <color name="widget_word_a">#E6F1FF</color>
+  <color name="widget_word_b">#CFE3FD</color>
+  <color name="widget_learn_a">#F5ECFE</color>
+  <color name="widget_learn_b">#E9D7FB</color>
+  <color name="widget_twist_a">#FDE7F1</color>
+  <color name="widget_twist_b">#FBD0E4</color>
+  <color name="widget_tools_a">#E3F8EE</color>
+  <color name="widget_tools_b">#C6EFDC</color>
+  <color name="widget_chip">#CCFFFFFF</color>
+</resources>
