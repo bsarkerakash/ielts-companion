@@ -4091,3 +4091,9 @@ body.wx-open{overflow:hidden}
 .vocab .unc-card.lw-flash{--tc:var(--t)}
 @media(prefers-reduced-motion:reduce){.vocab .lw-flash{animation:none;outline:3px solid var(--acc);outline-offset:2px}}
 .vocab .lw-row>.vlast.lw{color:var(--acc)!important;background:var(--acc-soft)!important;border:1px solid color-mix(in srgb,var(--acc) 35%,var(--line))!important;border-radius:12px!important;padding:0 12px}
+
+/* v357: from 700px up, Phrases filters and accent button wrap to a second row instead of spilling out. */
+@media(min-width:700px){
+  .vocab .phr .vbar{flex-wrap:wrap}
+  .vocab .phr .vbar select{flex:1 1 0;width:0;min-width:0}
+}
