@@ -10,7 +10,7 @@ import {TONGUE_TWISTERS} from '../pronunciation/tongue-twisters.js';
 import {PILLARS} from '../grammar-data.js';
 const some=(list,n=40)=>list.filter((_,i)=>i%Math.max(1,Math.floor(list.length/n))===0).slice(0,n);
 const content=()=>({
-  words:some(WORDS.split('\n').map(l=>l.split('|')).filter(f=>f[7])).map(f=>({w:f[0],pos:f[2],m:f[3],syn:f[7].split(/[;,]/)[0].trim()})),
+  words:some(WORDS.filter(f=>f[7])).map(f=>({w:f[0],pos:f[2],m:f[3],syn:f[7].split(/[;,]/)[0].trim()})),
   twisters:some(TONGUE_TWISTERS.map(t=>t.text)),
   up:some(UP.map(u=>u.upgradeWord+'\n'+u.commonWord)),
   ph:some(PHRASES.map(p=>p.phrase+'\n'+p.meaning)),
