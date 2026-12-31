@@ -1564,6 +1564,15 @@ button.pn-gs.playing,.pn-ipab.playing{box-shadow:0 0 0 3px color-mix(in srgb,var
 @keyframes vbuBump{0%{transform:scale(1);background-color:color-mix(in srgb,var(--tc) 16%,var(--panel));box-shadow:0 0 0 0 color-mix(in srgb,var(--tc) 55%,transparent)}22%{transform:scale(1.025);box-shadow:0 0 0 6px color-mix(in srgb,var(--tc) 28%,transparent),0 10px 24px color-mix(in srgb,var(--tc) 26%,transparent)}60%{background-color:color-mix(in srgb,var(--tc) 9%,var(--panel))}100%{transform:scale(1);background-color:var(--panel);box-shadow:0 0 0 0 transparent}}
 .vocab #vbu-list .vbu-row.vbu-flash{animation:vbuBump 1.9s ease-out 1;z-index:2}
 @media(prefers-reduced-motion:reduce){.vocab #vbu-list .vbu-row.vbu-flash{animation:none;background-color:color-mix(in srgb,var(--tc) 12%,var(--panel));box-shadow:0 0 0 3px color-mix(in srgb,var(--tc) 40%,transparent)}}
+/* Vocabulary Bank: "Last word" button and the glow on the card it slides to (same glow as Band Upgrades) */
+.vocab .vlast{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;width:38px;height:38px;padding:0;border:1px solid color-mix(in srgb,var(--acc) 35%,var(--line));border-radius:10px;background:var(--acc-soft);color:var(--acc);font-weight:600;font-size:.9rem;cursor:pointer}
+.vocab .vlast:hover{border-color:var(--acc)}
+.vocab .vlast[hidden]{display:none}
+.vocab .vlast svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:2}
+.vocab .vlast span{display:none}
+@media(min-width:700px){.vocab .vlast{width:auto;max-width:260px;padding:0 14px}.vocab .vlast span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+.vocab .wc.wc-flash{animation:vbuBump 1.9s ease-out 1;position:relative;z-index:2}
+@media(prefers-reduced-motion:reduce){.vocab .wc.wc-flash{animation:none}:root:root .vocab .wc.wc.wc-flash{box-shadow:0 0 0 3px color-mix(in srgb,var(--tc) 55%,transparent)}}
 /* Vocabulary Bank: Add word / Add starter words / Data sit below the Words filter bar (not in the header), so the title and tabs never move between tabs. */
 .vocab>.vact{margin:0 0 14px}
 
@@ -4063,3 +4072,22 @@ body.wx-open{overflow:hidden}
 .mc .mc-track .mc-filter input{flex:1 1 0;width:0}
 .mc .mc-track .mc-filter select{flex:0 0 8.5rem;width:8.5rem}
 @container (min-width:561px){.mc .mc-track .mc-prog{max-width:360px}}
+
+/* v353: the Last word button shares this row, so all four buttons are tighter on phones */
+@media(max-width:420px){
+  .vocab>.vact{gap:5px}
+  .vocab>.vact>.vbtn,.vocab>.vact .vmenuwrap>.vbtn{padding-left:6px;padding-right:6px;font-size:.78rem}
+  .vocab>.vact>.vlast{width:36px}
+}
+
+/* Last-item locator beside search: Phrases, Compound Words, Uncountable, Band Upgrades */
+.vocab .lw-row{display:flex;align-items:stretch;gap:6px;flex:1 0 100%;grid-column:1/-1;width:100%;min-width:0}
+.vocab .lw-row>:first-child{flex:1 1 0!important;min-width:0;margin:0}
+.vocab .lw-row>.vlast.lw{height:auto;min-height:38px;min-width:44px;align-self:stretch}
+.vocab .lw-row>.vlast.lw[hidden]{display:none}
+@media(min-width:700px){.vocab .cw-bar>.lw-row{flex:1 1 420px}}
+@media(max-width:640px){.vocab .vbu-bar2:has(.lw:not([hidden])) .vbu-count{right:68px}}
+.vocab .lw-flash{animation:vbuBump 1.9s ease-out 1;position:relative;z-index:2}
+.vocab .unc-card.lw-flash{--tc:var(--t)}
+@media(prefers-reduced-motion:reduce){.vocab .lw-flash{animation:none;outline:3px solid var(--acc);outline-offset:2px}}
+.vocab .lw-row>.vlast.lw{color:var(--acc)!important;background:var(--acc-soft)!important;border:1px solid color-mix(in srgb,var(--acc) 35%,var(--line))!important;border-radius:12px!important;padding:0 12px}
