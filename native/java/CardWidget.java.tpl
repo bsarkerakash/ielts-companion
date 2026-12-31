@@ -85,7 +85,7 @@ public abstract class CardWidget extends AppWidgetProvider {
             String lesson = d.optString("lesson");
             text(v, "CONTINUE LEARNING", lesson.isEmpty() ? "IELTS Masterclass" : lesson, "Grammar: " + pick(d, "grammar", n));
             button(v, R.id.b0, "Masterclass", open(c, "masterclass"));
-            button(v, R.id.b1, "Grammar Academy", open(c, "grammar"));
+            button(v, R.id.b1, "Grammar", open(c, "grammar"));
         } else {
             JSONArray words = d.optJSONArray("words");
             if (words == null || words.length() < 3) { text(v, "DAILY WORD", "Open the app to sync", ""); v.setOnClickPendingIntent(R.id.root, open(c, "vocabulary")); return v; }
