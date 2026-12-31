@@ -1,3 +1,4 @@
+import {locators} from './vocab-locators.js';
 import * as DB from './db.js';
 import {canSpeak,speak,getAccent,setAccent} from './speech.js';
 import SEED_ROWS from './vocab-data.js';
@@ -92,6 +93,11 @@ const BUKEEP={live:null,take(){const first=bootBU;bootBU=false;if(!first||!wasRe
 try{addEventListener('pagehide',()=>{const v=liveView,u=BUKEEP.live,here=location.hash==='#vocabulary';
   if(v&&v.root.isConnected&&here)saveView({tab:v.tab,ps:v.ps,src:v.src});else try{sessionStorage.removeItem(VIEWKEY)}catch{}
   try{if(u&&u.el.isConnected&&here)sessionStorage.setItem(BUKEY,JSON.stringify(u.snap()));else sessionStorage.removeItem(BUKEY)}catch{}})}catch{}
+
+// "Last word" button: the last word touched in the Words list is remembered on this device, so it survives closing the app.
+const LASTKEY='vocab:last-word';
+const readLast=()=>{try{return JSON.parse(localStorage.getItem(LASTKEY))}catch{return null}};
+const writeLast=v=>{try{localStorage.setItem(LASTKEY,JSON.stringify({id:v.id,word:v.word}))}catch{}};
 
 export async function vocab(el,start){
   const f={q:'',topic:'',set:'all'};let ps='all',pdata=null,hall=false,tab='words',bucket=null,shown=50,deck=null,at=0,flip=false,quiz=null,bee=false,words=[],accent=getAccent();const open=new Set();
@@ -199,16 +205,29 @@ export async function vocab(el,start){
       <select id="vtopic" aria-label="Topic">${opts([['','All topics'],...TOPICS.map(t=>[t,t])],'')}</select><select id="vset" aria-label="Word set">${opts([['all','All words'],['due','Due for review'],['new','New'],['bookmarked','Bookmarked'],['difficult','Difficult'],['unfamiliar','Unfamiliar'],['learned','Known']],'all')}</select>
       ${canSpeak?`<button class="vaccent" data-a="accent" title="Pronunciation accent" aria-label="Pronunciation accent"></button>`:''}</div>
     <div class="vact" id="vact"><button class="vbtn pri" data-a="add">+ Add word</button><button class="vbtn sec" data-a="seed">Starter words (${SEED.length})</button>
+        <button type="button" class="vlast" data-a="last" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span></span></button>
         <div class="vmenuwrap"><button class="vbtn ghost" data-a="menu" aria-haspopup="true" aria-expanded="false" aria-controls="vmenu">Data ▾</button><div class="vmenu" id="vmenu" hidden><button data-a="export">Export JSON</button><label class="vfile">Import JSON <input type="file" id="imp" accept=".json"></label></div></div></div>
     <div id="vbody"></div><dialog class="vmodal" id="vdlg" aria-labelledby="vmt"></dialog></div>`;
   const root=el.querySelector('.vocab'),$=x=>root.querySelector(x),dlg=$('#vdlg');
+  locators(root);
   const closeMenu=()=>{$('#vmenu').hidden=true;$('[data-a=menu]').setAttribute('aria-expanded','false')};
   const accentLabel=()=>{const b=$('[data-a=accent]');if(b)b.textContent=accent==='en-GB'?'🔊 UK':'🔊 US'};
+  // The saved id must still hold the same word (ids can change after erase or restore); otherwise look the word up by name.
+  const lastWord=()=>{const l=readLast();return l?words.find(w=>w.id===l.id&&key(w.word)===key(l.word))||words.find(w=>key(w.word)===key(l.word)):null};
+  const lastBtn=()=>{const b=$('.vlast'),w=tab==='words'&&lastWord();b.hidden=!w;if(w){b.querySelector('span').textContent='Last word: '+w.word;b.setAttribute('aria-label','Go to the last word, '+w.word);b.title='Last word: '+w.word}};
+  // Slide to the card, then glow once the page has stopped moving, so the glow is not used up during the slide.
+  const goLast=()=>{const w=lastWord();if(!w)return lastBtn();
+    if(!pool().some(x=>x.id===w.id)){Object.assign(f,{q:'',topic:'',set:'all'});draw()} // hidden by search or filters: clear them
+    const c=root.querySelector('.wc[data-id="'+w.id+'"]');if(!c)return;
+    c.classList.remove('wc-flash');c.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    let y=null,still=0,n=0;const wait=()=>{if(!c.isConnected)return;const t=Math.round(c.getBoundingClientRect().top);still=t===y?still+1:0;y=t;
+      if(still<8&&++n<240)return requestAnimationFrame(wait);
+      c.classList.add('wc-flash');clearTimeout(c.flashT);c.flashT=setTimeout(()=>c.classList.remove('wc-flash'),2200)};requestAnimationFrame(wait)};
   const draw=()=>{liveView={root,tab,ps,src:qs.src};accent=getAccent();const ph=tab==='phrases',up=tab==='upgrades',cw=tab==='compounds';const sb=tab==='quiz'&&bee;$('.vbar').hidden=ph||up||cw||tab==='uncountable';$('.vbar').classList.toggle('v1row',['cards','quiz','progress'].includes(tab));const g=cur(),list=mixed()?mixedRows():tab==='progress'?base():tab==='quiz'?qPool():pool();
     $('#vq').value=g.q;$('#vtopic').innerHTML=opts([['','All topics'],...(mixed()?mixedTopics():alt()?bank[qs.src]?.topics||[]:wordTopics()).map(t=>[t,t])],g.topic);$('#vset').innerHTML=opts(mixed()?[['all',ps==='all'?'All items':SETS[ps][0][1]]]:SETS[alt()?qs.src:'words'],g.set);if(sb){const unc=bee==='unc';$('#vbody').innerHTML=`<div class="vpanel vq-setup"><h2>Quizzes</h2><p>${unc?'Questions come from your current search and filters.':'Hear a word and spell it, or pick the correct spelling.'}</p>${Q.sourceTabs(unc?'unc':'bee')}<div class="sbee"></div></div>`;const host=$('#vbody .sbee'),opt={q:g.q,topic:g.topic,onState:barState(host,unc)};(unc?import('./vocab/uncountable-quiz.js').then(m=>{if(host.isConnected)m.uncountableQuiz(host,opt)}):import('./spelling-bee.js?v=262').then(m=>m.spellingBee(host,words,opt))).catch(()=>{if(host.isConnected)host.textContent=unc?'This quiz could not load.':'Spelling Bee could not load. The other quizzes are not affected.'})}else if(tab==='uncountable'){$('#vbody').innerHTML='<div></div>';const host=$('#vbody').firstChild;import('./vocab/uncountable-ui.js').then(m=>{if(host.isConnected)m.uncountable(host)}).catch(()=>{host.textContent='This tab could not load.'})}else if(cw){$('#vbody').innerHTML='<div></div>';compounds($('#vbody').firstChild)}else if(ph){$('#vbody').innerHTML='<div></div>';phrases($('#vbody').firstChild)}else if(up){$('#vbody').innerHTML='<div></div>';const host=$('#vbody').firstChild;import('./vocab-upgrades.js?v=264').then(m=>{if(tab==='upgrades'&&host.isConnected)m.upgrades(host,undefined,{keep:BUKEEP})}).catch(()=>{if(host.isConnected)host.innerHTML='<p class="vbu-note warn" role="status">Band Upgrades could not load. The other tabs are not affected.</p>'})}else $('#vbody').innerHTML=body(list);
     $('#vcount').innerHTML=tab==='words'?`<b>${list.length}</b> of ${words.length} words`:`<b>${list.length}</b> ${mixed()?{all:'items',upgrades:'upgrades',phrases:'phrases'}[ps]:alt()?(qs.src==='phrases'?'phrases':'upgrades'):'words'} in this set`;
     $('#vact').hidden=tab!=='words';{const vs=$('#vset');vs.disabled=tab==='progress'||!!(quiz&&tab==='quiz');vs.title=tab==='progress'&&!sb?'Use the cards below instead':''}$('#vq').disabled=$('#vtopic').disabled=!!(quiz&&tab==='quiz');$('.vclear').hidden=!g.q||!!(quiz&&tab==='quiz');accentLabel();
-    root.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tab===tab))};
+    root.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tab===tab));lastBtn()};
   // Add / edit modal. Main fields first; the rest are in "More details". Saving is unchanged (same fields, same duplicate check).
   const form=v=>{const isNew=v.id==null,topics=wordTopics(),more=MORE.some(k=>v[k]&&k!=='ex');
     const inp=(k,ph='')=>`<label>${FIELDS[k]}<input name="${k}" value="${esc(k==='syn'||k==='ant'?toList(v[k]).join(', '):v[k])}" autocomplete="off"${ph?` placeholder="${ph}"`:''}></label>`;
@@ -233,7 +252,7 @@ export async function vocab(el,start){
   root.onsubmit=async e=>{e.preventDefault();const fm=e.target.closest('.vform');if(!fm)return;
     const old=words.find(w=>w.id===+fm.dataset.vid),n={...(old||{createdAt:Date.now()})};fm.querySelectorAll('[name]').forEach(i=>n[i.name]=i.value.trim());for(const k of['syn','ant'])n[k]=toStr(n[k]);
     if(!n.word||words.some(w=>w.id!==n.id&&key(w.word)===key(n.word)))return fm.querySelector('[role=alert]').textContent=n.word?'That word is already saved.':'Enter a word.';
-    await update(n);dlg.close();draw()};
+    await update(n);if(old&&readLast()?.id===old.id)writeLast(words.find(w=>w.id===old.id)||old);dlg.close();draw()};
   root.oninput=e=>{const k={vq:'q',vtopic:'topic',vset:'set'}[e.target.id];if(k){cur()[k]=e.target.value;deck=quiz=null;shown=50;draw()}const t=e.target;if(['qt','qn','qw'].includes(t.id)){if(t.id==='qt')qs.fmt=t.value;else if(t.id==='qn')qs.count=+t.value;else qs.weak=t.checked;draw();$('#'+t.id)?.focus()}};
   root.onchange=async e=>{if(e.target.dataset.a==='pst'){const id=+e.target.closest('[data-id]').dataset.id,v=words.find(w=>w.id===id);if(!v||!STATUS[e.target.value])return;await update(setStatus(v,e.target.value));draw();toast('“'+v.word+'” marked '+STATUS[e.target.value][0]+'.');(root.querySelector('.pw[data-id="'+id+'"] select')||$('#vdrill'))?.focus();return}
     if(e.target.id!=='imp')return;closeMenu();try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d))throw 0;const n=await addWords(d);await load();draw();toast(n+' new word(s) imported.')}catch{toast('That file is not a vocabulary JSON list.','err')}e.target.value=''};
@@ -259,6 +278,8 @@ export async function vocab(el,start){
     if(d.c!=null)return check(quiz.list[quiz.i].choices[d.c]);
     if(d.m){await update(schedule(words.find(w=>w.id===deck[at]),d.m));at++;flip=false;return draw()}
     const a=d.a;
+    if(a==='last')return goLast();
+    if(v&&(tab==='words'&&a!=='del'||a==='jump')){writeLast(v);lastBtn()}
     if(a==='close')return dlg.close();
     if(a==='resetprog')return resetStep(1);
     if(a==='reset2')return resetStep(2);

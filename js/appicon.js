@@ -28,21 +28,16 @@ export const ICONS = {
   'sym-target': { group: 'Symbol', label: 'Target Band', style: 'symbol', theme: 'target', accent: 'violet', res: 'sym_target' },
   'sym-test': { group: 'Symbol', label: 'Mock Test', style: 'symbol', theme: 'test', accent: 'violet', res: 'sym_test' },
   'sym-timer': { group: 'Symbol', label: 'Timed Test', style: 'symbol', theme: 'timer', accent: 'violet', res: 'sym_timer' },
-  'classic-violet': { group: 'Classic', label: 'Blue-Violet', style: 'classic', theme: 'violet', accent: 'violet', res: 'violet' },
-  'classic-mint': { group: 'Classic', label: 'Mint Green', style: 'classic', theme: 'mint', accent: 'mint', res: 'mint' },
-  'minimal-violet': { group: 'Minimal', label: 'Blue-Violet', style: 'minimal', theme: 'violet', accent: 'violet', res: 'min_violet' },
   'minimal-mint': { group: 'Minimal', label: 'Mint Green', style: 'minimal', theme: 'mint', accent: 'mint', res: 'min_mint' },
-  'bubble-original': { group: 'Bubble', label: 'Original', note: 'Multi-colour', style: 'bubble', theme: 'original', accent: 'mint', res: 'bubble' },
-  'bubble-mint': { group: 'Bubble', label: 'Mint Green', style: 'bubble', theme: 'mint', accent: 'mint', res: 'bubble_mint' },
-  'bubble-violet': { group: 'Bubble', label: 'Blue-Violet', style: 'bubble', theme: 'violet', accent: 'violet', res: 'bubble_violet' },
 };
 export const DEFAULT_ICON = 'sym-skills';
+// Removed icons (Classic, Bubble, Minimal Blue-Violet). A saved choice of one of them becomes Minimal Mint Green.
+const RETIRED = Object.fromEntries(['classic-violet', 'classic-mint', 'minimal-violet', 'bubble-original', 'bubble-mint', 'bubble-violet'].map(k => [k, 'minimal-mint']));
 export const getIconId = () => {
   useNewDefault();
   try {
-    const id = localStorage.getItem('iconId'); if (ICONS[id]) return id;
-    const legacy = (localStorage.getItem('iconStyle') === 'minimal' ? 'minimal-' : 'classic-') + (localStorage.getItem('iconTheme') === 'mint' ? 'mint' : 'violet');
-    return ICONS[legacy] ? legacy : DEFAULT_ICON;
+    const saved = localStorage.getItem('iconId'), id = RETIRED[saved] || saved; if (ICONS[id]) return id;
+    return 'minimal-mint'; // older builds had no 'iconId' and showed a ring icon
   } catch { return DEFAULT_ICON; }
 };
 export const setIconId = id => { try { localStorage.setItem('iconId', ICONS[id] ? id : DEFAULT_ICON); } catch {} };
