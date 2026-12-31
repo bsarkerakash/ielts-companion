@@ -70,6 +70,10 @@ step('launcher icon aliases', () => {
   // [alias name, icon resource suffix, enabled]. Classic Blue-Violet is the default launcher entry.
   const BASE = [['IconVioletAlias', 'violet', 'true'], ['IconMintAlias', 'mint', 'false'], ['IconMinVioletAlias', 'min_violet', 'false'], ['IconMinMintAlias', 'min_mint', 'false'],
     ['IconBubbleAlias', 'bubble', 'false'], ['IconBubbleMintAlias', 'bubble_mint', 'false'], ['IconBubbleVioletAlias', 'bubble_violet', 'false']];
+  // Classic, Bubble and Minimal Blue-Violet are no longer offered, but their alias names stay (now drawn with the Minimal art): Android remembers which
+  // alias is switched on, and if an update drops it, the app disappears from the launcher.
+  const RETIRED = Object.fromEntries(['violet', 'mint', 'min_violet', 'bubble', 'bubble_mint', 'bubble_violet'].map(r => [r, 'min_mint']));
+  for (const a of BASE) a[1] = RETIRED[a[1]] || a[1];
   // The same 7 on a white background: alias IconWhite<Name>Alias, resources ic_launcher_w_<res> (js/appicon.js launcherRes).
   const WHITE = BASE.map(([n, r]) => [n.replace(/^Icon/, 'IconWhite'), 'w_' + r, 'false']);
   // Symbol icons have no target-band variants. Light Four Skills is the default launcher entry.
