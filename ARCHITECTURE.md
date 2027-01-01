@@ -1406,3 +1406,12 @@ Version label matches the sw.js cache. Appearance already precedes App Icon.
 
 ## v306: default starter words
 `seedOnce()` in `js/vocab.js` adds missing starter words the first time the Vocabulary Bank opens, then sets kv `vocabSeeded`. No database version change.
+
+## Word Tools widget: tile swells and background
+- `wp_wave_*` now fill each tile (`match_parent`); tiles use `wp_tile_*` (soft gradient). `wp_bg_tools` redrawn; new `wp_leaf`, `wp_spark`. Daily Word widget unchanged. Native only.
+- Tile shades now follow the pastel reference: a small left-corner sliver and a low right swell.
+
+## Premium Today and Continue Learning widgets (native only)
+- Same style as Daily Word, Tongue Twister and Word Tools: wave vector backgrounds (`wp_bg_td`, `wp_bg_ln`), icon badge header, soft tiles (`wp_tile_ex`, `wp_tile_st`), `wp_study` illustration. Colours in `widget_premium3_colors.xml` (light and dark).
+- Today now redraws on resize. Under 150dp high the header is hidden; under 320dp wide the tile icons are hidden. Continue Learning hides header and grammar line when short, illustration under 300dp wide.
+- Data sent to the widgets, tap targets and stores are unchanged.
