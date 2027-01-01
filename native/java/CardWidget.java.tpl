@@ -33,8 +33,9 @@ public abstract class CardWidget extends AppWidgetProvider {
         if (!"widget.ACT".equals(i.getAction())) { super.onReceive(c, i); return; }
         SharedPreferences p = c.getSharedPreferences("home_widget", 0);
         int act = i.getIntExtra("act", -1);
-        if (act == 9) { countdown(c); return; }
-        p.edit().remove("run").apply();
+        if (act == 9) { toggle(c); return; }
+        if (kind().equals("twist")) p.edit().remove("run").remove("used").apply();
+        if (act == 10) { AppWidgetManager w = AppWidgetManager.getInstance(c); onUpdate(c, w, w.getAppWidgetIds(new ComponentName(c, getClass()))); return; }
         if (act < 0) p.edit().putInt("n_" + kind(), p.getInt("n_" + kind(), 0) + 1).remove("pick").apply();
         else p.edit().putInt("pick", act).apply();
         AppWidgetManager m = AppWidgetManager.getInstance(c);
@@ -50,40 +51,62 @@ public abstract class CardWidget extends AppWidgetProvider {
         return android.graphics.BitmapFactory.decodeFile(new java.io.File(c.getFilesDir(), "watch/" + i + ".png").getPath());
     }
 
-    private void countdown(Context c) {
-        AppWidgetManager m = AppWidgetManager.getInstance(c);
-        int[] ids = m.getAppWidgetIds(new ComponentName(c, getClass()));
+    private static long total(SharedPreferences p) { return p.getInt("secs", 30) * 1000L; }
+
+    private static long elapsed(SharedPreferences p) {
+        long run = p.getLong("run", 0), now = android.os.SystemClock.elapsedRealtime();
+        long t = p.getLong("used", 0) + (run > 0 && now >= run ? now - run : 0);
+        return t >= total(p) ? 0 : t; // finished: back to the start
+    }
+
+    private void clock(Context c, RemoteViews v) {
         SharedPreferences p = c.getSharedPreferences("home_widget", 0);
-        long start = android.os.SystemClock.elapsedRealtime();
-        p.edit().putLong("run", start).apply();
-        final int count = p.getInt("frames", 0);
-        if (count > 1) {
-            final PendingResult pending = goAsync();
-            final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
-            h.post(new Runnable() {
-                public void run() {
-                    if (p.getLong("run", 0) != start) { pending.finish(); return; }
-                    int i = (int) ((android.os.SystemClock.elapsedRealtime() - start) / 200);
+        long used = elapsed(p);
+        boolean running = p.getLong("run", 0) > 0 && used > 0, frames = p.getInt("frames", 0) > 1;
+        // Every state is set each time: the home screen keeps old values otherwise.
+        v.setViewVisibility(R.id.chrono, frames ? View.GONE : View.VISIBLE);
+        if (frames) v.setImageViewBitmap(R.id.face, frame(c, (int) Math.min(used / 200, p.getInt("frames", 0) - 1)));
+        else v.setImageViewResource(R.id.face, R.drawable.wp_dial);
+        v.setChronometer(R.id.chrono, android.os.SystemClock.elapsedRealtime() + total(p) - used + (used > 0 ? 0 : 500), null, running);
+        v.setChronometerCountDown(R.id.chrono, true);
+        v.setImageViewResource(R.id.play, running ? R.drawable.wp_pause : R.drawable.wp_play);
+        v.setOnClickPendingIntent(R.id.play, act(c, 9));
+        v.setOnClickPendingIntent(R.id.clock, act(c, 9));
+        v.setOnClickPendingIntent(R.id.reset, act(c, 10));
+    }
+
+    private static android.graphics.Bitmap frame(Context c, int i) {
+        return android.graphics.BitmapFactory.decodeFile(new java.io.File(c.getFilesDir(), "watch/" + i + ".png").getPath());
+    }
+
+    private void toggle(Context c) {
+        AppWidgetManager m = AppWidgetManager.getInstance(c);
+        SharedPreferences p = c.getSharedPreferences("home_widget", 0);
+        long used = elapsed(p), now = android.os.SystemClock.elapsedRealtime();
+        boolean pause = p.getLong("run", 0) > 0 && used > 0;
+        p.edit().putLong("used", used).putLong("run", pause ? 0 : now).apply();
+        int[] ids = m.getAppWidgetIds(new ComponentName(c, getClass()));
+        onUpdate(c, m, ids);
+        if (pause) return;
+        final PendingResult pending = goAsync();
+        final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
+        h.post(new Runnable() {
+            public void run() {
+                if (p.getLong("run", 0) != now) { pending.finish(); return; }
+                long t = used + android.os.SystemClock.elapsedRealtime() - now;
+                int count = p.getInt("frames", 0);
+                if (count > 1) {
                     RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_twist);
-                    v.setImageViewBitmap(R.id.face, frame(c, Math.min(i, count - 1)));
+                    v.setImageViewBitmap(R.id.face, frame(c, (int) Math.min(t / 200, count - 1)));
                     for (int id : ids) m.partiallyUpdateAppWidget(id, v);
-                    if (i < count - 1) h.postDelayed(this, 200);
-                    else h.postDelayed(() -> { if (p.getLong("run", 0) == start) onUpdate(c, m, ids); pending.finish(); }, 2000);
                 }
-            });
-            return;
-        }
-        for (int id : ids) {
-            RemoteViews v = build(c, id);
-            v.setViewVisibility(R.id.hand, View.VISIBLE);
-            v.setChronometer(R.id.chrono, start + 30000, null, true);
-            m.updateAppWidget(id, v);
-        }
-        PendingResult done = goAsync();
-        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
-            if (p.getLong("run", 0) == start) onUpdate(c, m, ids);
-            done.finish();
-        }, 30000);
+                if (t < total(p)) h.postDelayed(this, 200);
+                else h.postDelayed(() -> {
+                    if (p.getLong("run", 0) == now) { p.edit().remove("run").remove("used").apply(); onUpdate(c, m, ids); }
+                    pending.finish();
+                }, 1500);
+            }
+        });
     }
 
     private PendingIntent open(Context c, String route) {
@@ -112,7 +135,7 @@ public abstract class CardWidget extends AppWidgetProvider {
         try { d = new JSONObject(p.getString("data", "{}")); } catch (JSONException e) { d = new JSONObject(); }
         int n = (int) (System.currentTimeMillis() / 86400000L) + p.getInt("n_" + kind(), 0);
         boolean tools = kind().equals("tools");
-        RemoteViews v = new RemoteViews(c.getPackageName(), tools ? R.layout.widget_tools
+        RemoteViews v = new RemoteViews(c.getPackageName(), tools ? (high >= 200 || (wide > 0 && wide < 300) ? R.layout.widget_tools_tall : R.layout.widget_tools)
             : kind().equals("word") ? (sq ? R.layout.widget_word_sq : R.layout.widget_word)
             : kind().equals("twist") ? (sq ? R.layout.widget_twist_sq : R.layout.widget_twist) : R.layout.widget_learn);
         if (tools) {
@@ -121,11 +144,12 @@ public abstract class CardWidget extends AppWidgetProvider {
             String[] routes = {"vocabulary:upgrades", "vocabulary:phrases", "vocabulary-compounds:compounds", "vocabulary:uncountable"};
             int[] ids = {R.id.b0, R.id.b1, R.id.b2, R.id.b3};
             for (int k = 0; k < 4; k++) {
-                android.text.SpannableString t = new android.text.SpannableString(names[k] + " \u203a\n" + pick(d, keys[k], n));
-                int end = names[k].length() + 2;
-                t.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, end, 0);
-                t.setSpan(new android.text.style.ForegroundColorSpan(c.getColor(R.color.wp_ink)), 0, end, 0);
-                v.setTextViewText(ids[k], t);
+                boolean tall = high >= 200 || (wide > 0 && wide < 300);
+                int[] heads = {R.id.t0, R.id.t1, R.id.t2, R.id.t3}, egs = {R.id.e0, R.id.e1, R.id.e2, R.id.e3};
+                String[] two = {"Band\nUpgrades", "Phrases &\nIdioms", "Compound\nWords", "Uncountable &\nZero-Plural"};
+                String[] tips = {"", "", "\nBuild better vocabulary", "\nCount what you can\u2019t count"};
+                v.setTextViewText(heads[k], tall ? two[k] : k == 3 ? "Uncountable &\nZero-Plural" : names[k]);
+                v.setTextViewText(egs[k], pick(d, keys[k], n) + tips[k]);
                 v.setOnClickPendingIntent(ids[k], open(c, routes[k]));
             }
             v.setOnClickPendingIntent(R.id.next, act(c, -1));
@@ -139,18 +163,15 @@ public abstract class CardWidget extends AppWidgetProvider {
             text(v, "TONGUE TWISTER", pick(d, "twisters", n), "");
             button(v, R.id.b0, sq ? "Listen" : "Listen in app", open(c, "pronunciation"));
             button(v, R.id.b1, "Shuffle", act(c, -1));
-            v.setChronometer(R.id.chrono, android.os.SystemClock.elapsedRealtime() + 30000, null, false);
-            v.setChronometerCountDown(R.id.chrono, true);
-            v.setOnClickPendingIntent(R.id.clock, act(c, 9));
-            if (p.getInt("frames", 0) > 1) {
-                v.setImageViewBitmap(R.id.face, frame(c, 0));
-                v.setViewVisibility(R.id.chrono, View.GONE);
-            }
+            clock(c, v);
         } else if (kind().equals("learn")) {
             String lesson = d.optString("lesson");
             text(v, "CONTINUE LEARNING", lesson.isEmpty() ? "IELTS Masterclass" : lesson, "Grammar: " + pick(d, "grammar", n));
             button(v, R.id.b0, "Masterclass", open(c, "masterclass"));
             button(v, R.id.b1, "Grammar", open(c, "grammar"));
+            v.setViewVisibility(R.id.head, high > 0 && high < 150 ? View.GONE : View.VISIBLE);
+            v.setViewVisibility(R.id.art, wide > 0 && wide < 300 ? View.GONE : View.VISIBLE);
+            v.setViewVisibility(R.id.note, high > 0 && high < 150 ? View.GONE : View.VISIBLE);
         } else {
             v.setOnClickPendingIntent(R.id.more, open(c, "vocabulary:words"));
             JSONArray words = d.optJSONArray("words");

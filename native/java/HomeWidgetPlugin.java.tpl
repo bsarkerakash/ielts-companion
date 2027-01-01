@@ -24,7 +24,7 @@ public class HomeWidgetPlugin extends Plugin {
                 try (java.io.FileOutputStream out = new java.io.FileOutputStream(new java.io.File(dir, i + ".png"))) {
                     out.write(android.util.Base64.decode(f.getString(i), 0));
                 }
-            getContext().getSharedPreferences("home_widget", 0).edit().putInt("frames", f.length()).apply();
+            getContext().getSharedPreferences("home_widget", 0).edit().putInt("frames", f.length()).putInt("secs", call.getInt("seconds", 30)).remove("run").remove("used").apply();
             CardWidget.refreshAll(getContext());
             call.resolve();
         } catch (Exception e) {
