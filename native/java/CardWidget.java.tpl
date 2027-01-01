@@ -75,10 +75,6 @@ public abstract class CardWidget extends AppWidgetProvider {
         v.setOnClickPendingIntent(R.id.reset, act(c, 10));
     }
 
-    private static android.graphics.Bitmap frame(Context c, int i) {
-        return android.graphics.BitmapFactory.decodeFile(new java.io.File(c.getFilesDir(), "watch/" + i + ".png").getPath());
-    }
-
     private void toggle(Context c) {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
         SharedPreferences p = c.getSharedPreferences("home_widget", 0);
@@ -180,8 +176,6 @@ public abstract class CardWidget extends AppWidgetProvider {
             JSONObject word = words.optJSONObject(at);
             String note = word.optString("m") + "\nClosest in meaning?";
             if (chosen >= 0) note = (chosen == right ? "Correct! " : "Not quite: " + word.optString("syn") + ". ") + word.optString("m");
-            v.setTextViewText(R.id.ask, chosen < 0 ? "Closest in meaning?" : chosen == right ? "Correct!" : "Not quite: " + word.optString("syn"));
-            if (!sq) note = word.optString("m");
             v.setTextViewText(R.id.ask, chosen < 0 ? "Closest in meaning?" : chosen == right ? "Correct!" : "Not quite: " + word.optString("syn"));
             if (!sq) note = word.optString("m");
             text(v, sq ? "DAILY WORD" : "DAILY WORD \u00b7 " + word.optString("pos"), word.optString("w"), note);
