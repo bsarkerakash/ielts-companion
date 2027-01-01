@@ -4,7 +4,7 @@ export const FPS=5;
 const CSS='<style>text{font-family:ui-rounded,system-ui,sans-serif;font-weight:700;text-anchor:middle;dominant-baseline:central;font-variant-numeric:tabular-nums}</style>';
 export async function syncWatch(plugin){
   const id=localStorage.getItem('ttWatch')||'classic',seconds=Math.min(60,+localStorage.getItem('ttSeconds')||30),key=id+':'+seconds;
-  if(localStorage.getItem('wg:watch')===key)return;
+  if(localStorage.getItem('wg:watch2')===key)return;
   const box=document.createElement('div'),draw=mountWatch(box,id),frames=[];
   if(draw){
     const svg=box.querySelector('svg'),canvas=document.createElement('canvas'),g=canvas.getContext('2d'),img=new Image();
@@ -18,6 +18,6 @@ export async function syncWatch(plugin){
       frames.push(canvas.toDataURL('image/png').split(',')[1]);
     }
   }
-  await plugin.watch({frames});
-  localStorage.setItem('wg:watch',key);
+  await plugin.watch({frames,seconds});
+  localStorage.setItem('wg:watch2',key);
 }
