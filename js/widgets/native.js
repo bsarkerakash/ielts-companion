@@ -1,5 +1,7 @@
 // Sends Dashboard figures to the Android home screen widget. Read-only; does nothing in a browser.
 import * as DB from '../db.js';
+import {setIntent} from './intent.js';
+import {syncWatch} from './watch.js';
 import {study,exam,masterclass} from './model.js';
 import WORDS from '../vocab-data.js';
 import {VOCABULARY_UPGRADES as UP} from '../vocab-upgrades-data.js';
@@ -30,10 +32,16 @@ async function push(){
     const res=await plugin().update({...content(),lesson,examDate:e.date,target:String(e.target||''),goal:s.goal,
       days:[...new Set(sessions.map(x=>x.day))].join(','),
       minutes:sessions.reduce((m,x)=>(m[x.day]=(m[x.day]||0)+(+x.minutes||0),m),{})});
-    if(res?.route)location.hash=res.route;
+    if(res?.route){ // "page:tab" opens that Vocabulary Bank view
+      const [page,tab]=res.route.split(':');
+      if(tab)setIntent({tab});
+      if(location.hash==='#'+page)dispatchEvent(new HashChangeEvent('hashchange'));else location.hash=page;
+    }
+    syncWatch(plugin()).catch(err=>console.warn('widget watch failed',err));
   }catch(err){console.warn('widget update failed',err)}
 }
 const later=()=>{clearTimeout(timer);timer=setTimeout(push,800)};
 addEventListener(DB.CHANGED,later);
+addEventListener('ielts:watch',later);
 later();
 addEventListener('visibilitychange',()=>{if(!document.hidden)later()});

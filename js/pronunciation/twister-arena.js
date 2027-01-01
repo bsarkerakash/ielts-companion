@@ -119,12 +119,14 @@ export function bindArena(root,{store=twisterStore,au=audio,list=TONGUE_TWISTERS
     watch=WATCH_LIST.some(w=>w[0]===id)?id:'classic';
     if(label)label.textContent=WATCH_LIST.find(w=>w[0]===watch)[1];
     skin=box?mountWatch(box,watch):null;
+    try{localStorage.setItem('ttSeconds',seconds);dispatchEvent(new Event('ielts:watch'))}catch{}
     if(box)box.hidden=!skin;
     if(dial)dial.hidden=!!skin;
   }
   function clock(){
     const ms=round.msLeft();
     const cs=Math.ceil(ms/10);
+    try{if(localStorage.getItem('ttSeconds')!==String(seconds)){localStorage.setItem('ttSeconds',seconds);dispatchEvent(new Event('ielts:watch'))}}catch{}
     $('[data-time]').textContent=String(Math.floor(cs/100)).padStart(2,'0');
     $('[data-ms]').textContent='.'+String(cs%100).padStart(2,'0');
     $('[data-bar]').style.strokeDashoffset=String(100-ms/(seconds*10));
